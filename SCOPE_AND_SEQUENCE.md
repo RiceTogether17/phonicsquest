@@ -213,7 +213,7 @@ Prefixes, advanced suffixes, multi-syllabic words and high-frequency irregular s
 
 | Stage | Name | Target sounds | Sample words | Mastery to pass | Prerequisite |
 | --- | --- | --- | --- | --- | --- |
-| `prefixes` | Prefixes (re-, un-) | re- /ri/, un- /ʌn/ | redo, untie, unwrap, rewrite, unzip, … (8 total) | 70% | `suffix-est` |
+| `prefixes` | Prefixes (re-, un-, dis-, pre-) | re- /ri/, un- /ʌn/, dis- /dɪs/, pre- /pri/ | redo, untie, unwrap, rewrite, unzip, … (8 total) | 70% | `suffix-est` |
 | `suffixes-advanced` | Advanced Suffixes (-tion, -able) | -tion /ʃən/, -able /əbl/ | action, nation, readable, station, lovable, … (8 total) | 70% | `prefixes` |
 | `multisyllable` | Multi-syllabic Words | open syllable, closed syllable, consonant-le | science, market, energy, jungle, planet, … (8 total) | 70% | `suffixes-advanced` |
 | `sight-highfreq` | High-frequency Sight Words | irregular sight | their, because, enough, through, friend, … (8 total) | 70% | `multisyllable` |

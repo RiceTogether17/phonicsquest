@@ -10,7 +10,12 @@
  *   oralBlend → first → last → middle → soundCount → missing → segment
  */
 
-import { setupBlend, cleanup as cleanupBlend, getCurrentWord as getBlendWord } from './blend.js';
+import {
+  setupBlend,
+  cleanup as cleanupBlend,
+  getCurrentWord as getBlendWord,
+  speedRoundRecentIds,
+} from './blend.js';
 import {
   setupClassicBlend,
   cleanup as cleanupClassic,
@@ -132,6 +137,8 @@ import {
  * @property {(word: import('../data/words.js').Word, els: Record<string, HTMLElement | null>) => void} setup
  * @property {() => void} cleanup
  * @property {() => import('../data/words.js').Word | null} getCurrentWord
+ * @property {() => string[]} [recentUnscoredWords]  ids of words just shown without a
+ *   result (Blend It's speed round), for the word picker to pass over
  */
 
 /** @type {Record<string, Mode>} */
@@ -149,6 +156,7 @@ export const MODES = {
     setup: setupBlend,
     cleanup: cleanupBlend,
     getCurrentWord: getBlendWord,
+    recentUnscoredWords: speedRoundRecentIds,
   },
   classicBlend: {
     key: 'classicBlend',

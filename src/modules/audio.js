@@ -10,7 +10,13 @@
  */
 
 import { store } from './store.js';
-import { TH_VOICED_WORDS, phonemeKeyFor, splitBlend, isBankWordTiles } from '../data/words.js';
+import {
+  TH_VOICED_WORDS,
+  phonemeKeyFor,
+  blendSoundKeys,
+  isBankWordTiles,
+  spokenForm,
+} from '../data/words.js';
 
 /** Dev-mode logging helper */
 const devWarn = (...args) => {
@@ -358,7 +364,7 @@ export function tileSoundKeys(grapheme, type, ctx = {}) {
       else keys = ['d'];
     } else return null;
   } else if (type === 'bl') {
-    keys = splitBlend(g);
+    keys = blendSoundKeys(g);
   } else if (type === 'p') {
     keys = PREFIX_PRONUNCIATION[g.toLowerCase()] ?? [...g];
   } else {
@@ -658,9 +664,10 @@ class AudioManager {
     }
 
     // Blend components — speak each sound separately (handles 2- and 3-sound
-    // blends, and a digraph inside one: "shr" is /sh/ /r/, never /s/ /h/ /r/)
+    // blends, a digraph inside one: "shr" is /sh/ /r/, never /s/ /h/ /r/,
+    // and the /ng/ of "nk")
     if (type === 'bl') {
-      const parts = splitBlend(grapheme);
+      const parts = blendSoundKeys(grapheme);
       for (let i = 0; i < parts.length; i++) {
         if (i > 0) await this._delay(80);
         await this._playPhonemeAudio(parts[i]);
@@ -727,7 +734,8 @@ class AudioManager {
    */
   speakWord(word) {
     if (!store.get('teachingAudioEnabled')) return Promise.resolve();
-    return this._speak(word, store.get('voiceSpeed') ?? 0.8);
+    // "read" and "lead" have two pronunciations; say the one the tiles teach.
+    return this._speak(spokenForm(word), store.get('voiceSpeed') ?? 0.8);
   }
 
   /**
@@ -768,7 +776,7 @@ class AudioManager {
     // formants slightly, which matters when the child is trying to hear
     // WHICH vowel it is. The longer onset delay protects the first
     // consonant from engine clipping.
-    return this._speak(word, Math.min(userRate, 0.55), { pitch: 1.0, preDelayMs: 150 });
+    return this._speak(spokenForm(word), Math.min(userRate, 0.55), { pitch: 1.0, preDelayMs: 150 });
   }
 
   /**
@@ -875,9 +883,9 @@ class AudioManager {
   async speakWordTwiceClear(word) {
     if (!store.get('teachingAudioEnabled')) return;
     const userRate = store.get('voiceSpeed') ?? 0.8;
-    await this._speak(word, Math.min(userRate, 0.55), { pitch: 1.0, preDelayMs: 150 });
+    await this._speak(spokenForm(word), Math.min(userRate, 0.55), { pitch: 1.0, preDelayMs: 150 });
     await new Promise(r => setTimeout(r, 450));
-    await this._speak(word, Math.min(userRate, 0.7), { pitch: 1.0, preDelayMs: 80 });
+    await this._speak(spokenForm(word), Math.min(userRate, 0.7), { pitch: 1.0, preDelayMs: 80 });
   }
 
   /**
@@ -959,7 +967,7 @@ class AudioManager {
     }
 
     await this._delay(280);
-    await this._speak(word, slowRate);
+    await this._speak(spokenForm(word), slowRate);
   }
 
   /**

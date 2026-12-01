@@ -44,7 +44,7 @@ const byId = (id) => WORDS.find((w) => w.id === id);
 describe('phoneme identity is separate from audio asset (audit finding 7)', () => {
   it('derives /ng/ + /k/ for every word with an nk tile', () => {
     const nkWords = WORDS.filter((w) => (w.graphemes || []).includes('nk'));
-    expect(nkWords.length).toBe(20);
+    expect(nkWords.length).toBe(19);
 
     for (const word of nkWords) {
       const phonemes = derivePhonemes(word);

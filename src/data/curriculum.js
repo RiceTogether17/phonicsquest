@@ -1143,12 +1143,12 @@ export const CURRICULUM = [
   /* ── Phase 10: Morphology + multisyllabic + sight vocabulary ───── */
   {
     id: 'prefixes', phase: 10,
-    name: 'Prefixes (re-, un-)',
-    description: 'redo, untie, unwrap…',
+    name: 'Prefixes (re-, un-, dis-, pre-)',
+    description: 'redo, untie, dislike, preheat…',
     icon: '↩️', group: 'prefixes', level: 2,
     requiredMastery: 0.70, prerequisite: 'suffix-est',
-    learningOutcome: 'Read and spell base words with re- and un- prefixes and infer the meaning shift.',
-    targetSounds: ['re- /ri/', 'un- /ʌn/'],
+    learningOutcome: 'Read and spell base words with re-, un-, dis- and pre- prefixes and infer the meaning shift.',
+    targetSounds: ['re- /ri/', 'un- /ʌn/', 'dis- /dɪs/', 'pre- /pri/'],
     sampleWords: ['redo', 'untie', 'unwrap', 'rewrite', 'unzip', 'unsafe', 'reuse', 'unfold'],
     sentenceExamples: ['I will redo my work and untie my shoe.', 'Unwrap the gift and reuse the box.'],
     recommendedModes: ['classicBlend', 'hear', 'segment'],

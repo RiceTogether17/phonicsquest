@@ -75,7 +75,16 @@ const VOWEL_TYPES = new Set(['sv', 'lv', 'rc', 'dp']);
  * them. Nothing is lost: all 220 of them live there.
  */
 function hasDigraph(word) {
-  return Array.isArray(word?.types) && word.types.includes('d');
+  if (!Array.isArray(word?.types)) return false;
+  // A blend tile can carry a digraph too: "shr" in "shred" is /sh/ + /r/.
+  return word.types.some(
+    (t, i) => t === 'd' || (t === 'bl' && /sh|th|ch|ph|wh/.test(String(word.graphemes?.[i]))),
+  );
+}
+
+/** Silent-letter spellings (kn, wr, gn): no stage teaches them. */
+function hasSilentLetterDigraph(word) {
+  return Array.isArray(word?.graphemes) && word.graphemes.some((g) => /^(kn|wr|gn)$/i.test(g));
 }
 
 /**
@@ -92,6 +101,22 @@ function hasSoftCG(word) {
 }
 
 const FIVE_SHORT_VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
+
+/** Groups taught at the very end (Phase 10) or not decodable at all. */
+const LATE_GROUPS = new Set([
+  ...NON_DECODABLE_GROUPS,
+  'multisyllable',
+  'prefixes',
+  'suffixes-advanced',
+]);
+
+/**
+ * A stage whose words at the child's level are fewer than this serves its
+ * whole word set instead. Digraphs at level 1 used to be five words (thud,
+ * chug, shin, whim, than) and soft c / g a single word ("gem"), so a class
+ * on a fresh profile saw the same word again and again.
+ */
+const MIN_STAGE_POOL = 8;
 
 /**
  * Is this one of the five short vowels the structural stages teach?
@@ -264,8 +289,14 @@ class Progress {
     // The soft-c/g stage collects the rule wherever it appears, so "race"
     // and "ice" show up here as well as in their long-vowel stages — that
     // stage teaches a_e, this one teaches that c says /s/.
+    //
+    // It is a Phase 7 stage, so words that also need a later pattern stay
+    // out: "voice" needs oi (Phase 8), "science" and "energy" are Phase 10
+    // multi-syllable words, "once" is a sight word.
     if (group === 'cons-soft-cg') {
-      return WORDS.filter((w) => hasSoftCG(w) && lvl(w));
+      return WORDS.filter(
+        (w) => hasSoftCG(w) && !w.types.includes('dp') && !LATE_GROUPS.has(w.group) && lvl(w),
+      );
     }
 
     const structMatch = group.match(/^(cvc|ccvc|cvcc|ccvcc)-([aeiou])$/);
@@ -290,7 +321,17 @@ class Progress {
     if (longMatch) {
       const parent = longMatch[1];
       const pattern = longMatch[2];
-      return WORDS.filter((w) => w.group === parent && w.spellingPattern === pattern && lvl(w));
+      // Soft c and g (race, ice, huge) are taught after the long vowels, and
+      // no stage teaches a silent k (know). A child at this stage would read
+      // "race" with the /k/ of cat, so those words wait for their own stage.
+      return WORDS.filter(
+        (w) =>
+          w.group === parent &&
+          w.spellingPattern === pattern &&
+          !hasSoftCG(w) &&
+          !hasSilentLetterDigraph(w) &&
+          lvl(w),
+      );
     }
 
     // R-controlled micro-stages: rc-<spelling>[-<spelling>…]
@@ -338,16 +379,20 @@ class Progress {
 
     if (requestedGroup) {
       pool = this._filterByGroup(requestedGroup, maxLevel);
-    }
-
-    // Retry without level cap if the capped pool was empty
-    if (pool.length === 0 && requestedGroup) {
-      pool = this._filterByGroup(requestedGroup);
+      // Retry without the level cap when the capped pool is too small to
+      // practise with (or empty).
+      if (pool.length < MIN_STAGE_POOL) {
+        const whole = this._filterByGroup(requestedGroup);
+        if (whole.length > pool.length) pool = whole;
+      }
     }
 
     if (isBlendingMode) {
+      // Sounding out "bush" or "pull" with the u of "cup" gives the wrong
+      // word: a vowel that breaks its spelling's rule can't be blended.
       pool = pool.filter(
-        (word) => !NON_DECODABLE_GROUPS.has(word.group) && word.pattern !== 'sight',
+        (word) =>
+          !NON_DECODABLE_GROUPS.has(word.group) && word.pattern !== 'sight' && !word.irregularVowel,
       );
     }
 
@@ -410,6 +455,9 @@ class Progress {
     const history = store.get('wordHistory') || [];
     const windowSize = Math.min(pool.length - 1, Math.max(5, Math.floor(pool.length * 0.6)));
     const recentIds = new Set(history.slice(0, Math.max(0, windowSize)).map((h) => h.wordId));
+    // Words the caller has just shown without recording them (a Blend It
+    // speed round scores nothing, so they never reach wordHistory).
+    for (const id of opts.avoidIds || []) recentIds.add(id);
 
     // Highest-weight word not shown recently keeps the adaptive bias while the
     // wider window guarantees variety; fall back to the pool if every candidate
