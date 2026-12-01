@@ -908,6 +908,10 @@ class App {
         : (modeDiffs[this._mode] ?? store.get('difficulty') ?? 1);
       const opts = { maxLevel: effectiveDiff, mode: this._mode };
       if (group) opts.group = group;
+      // Words a mode showed without scoring (a Blend It speed round) never
+      // reach the history the picker reads, so it is told about them.
+      const unscored = MODES[this._mode]?.recentUnscoredWords?.() || [];
+      if (unscored.length) opts.avoidIds = unscored;
 
       if (this._mode === 'syllable') {
         // Phonological game — draw from its own always-available pool

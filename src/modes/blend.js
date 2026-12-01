@@ -53,7 +53,8 @@ let _round = 0;
 let _blendStyle = 'simultaneous'; // 'simultaneous' | 'cumulative'
 let _speedRound = false;
 let _recentSpeedWords = [];
-let _speedPasses = 0;
+/** How many just-read words a speed round keeps out of the next pick. */
+const RECENT_SPEED_WORDS = 6;
 
 const STYLE_LABELS = { simultaneous: '🔤 Sound by Sound', cumulative: '🔗 Build It Up' };
 const STYLE_DESCRIPTIONS = {
@@ -143,26 +144,39 @@ export function setupBlend(word, els) {
 
 // ── Controls rendering ────────────────────────────────────────────────────
 
+/** A silent e has no sound of its own; it turns over with the tile before it. */
+const _isSilentTile = (word, i) => word.types[i] === 'se';
+
+/** Sounding tiles among the first `n` tiles (all of them by default). */
+function _soundTiles(word, n = word.graphemes.length) {
+  let count = 0;
+  for (let i = 0; i < n; i++) if (!_isSilentTile(word, i)) count++;
+  return count;
+}
+
 function _renderControls(els, word, stage) {
-  const total = word.graphemes.length;
+  // Count sounds, not tiles: "cake" is three presses, not four with the
+  // last one playing silence.
+  const total = _soundTiles(word);
+  const done = _soundTiles(word, revealedCount);
 
   // Step dots
   const dots = Array.from({ length: total }, (_, i) => {
-    const filled = i < revealedCount ? 'filled' : '';
-    const active = i === revealedCount ? 'current' : '';
+    const filled = i < done ? 'filled' : '';
+    const active = i === done ? 'current' : '';
     return `<span class="step-dot ${filled} ${active}" aria-hidden="true"></span>`;
   }).join('');
 
   const dotsHtml = `
-    <div class="step-dots" role="img" aria-label="Progress: ${revealedCount} of ${total} sounds revealed">
+    <div class="step-dots" role="img" aria-label="Progress: ${done} of ${total} sounds revealed">
       ${dots}
     </div>
   `;
 
   if (stage === 'initial' || stage === 'revealing') {
-    const remaining = total - revealedCount;
+    const remaining = total - done;
     const btnLabel =
-      revealedCount === 0 ? '▶ First Sound' : remaining === 1 ? '▶ Last Sound' : '▶ Next Sound';
+      done === 0 ? '▶ First Sound' : remaining === 1 ? '▶ Last Sound' : '▶ Next Sound';
 
     // The style can only change before the first sound; the speed round can
     // be switched on at any point, so a teacher never has to wait for it.
@@ -174,7 +188,7 @@ function _renderControls(els, word, stage) {
           ${
             revealedCount === 0
               ? '👂 Listen to each sound and say it out loud!'
-              : `Sound ${revealedCount} of ${total} — keep going!`
+              : `Sound ${done} of ${total} — keep going!`
           }
         </div>
         ${dotsHtml}
@@ -252,16 +266,13 @@ function _renderControls(els, word, stage) {
 
 function _setupSpeedRound(word, els) {
   // Nothing is scored in a speed round, so the word picker learns nothing
-  // from it and can offer the same word again straight away. Pass over a
-  // word the class has just read (a bounded number of times, in case the
-  // stage only has a handful of words).
-  if (_recentSpeedWords.includes(word.word) && _speedPasses < 3) {
-    _speedPasses++;
-    queueMicrotask(() => els.btnSkip.click());
-    return;
-  }
-  _speedPasses = 0;
-  _recentSpeedWords = [..._recentSpeedWords, word.word].slice(-4);
+  // from it. The words the class has just read are handed back to it (see
+  // speedRoundRecentIds) so it picks a different one. It used to skip a
+  // repeat by pressing "skip" itself, which counted each skipped word in the
+  // "Word N" counter on screen.
+  _recentSpeedWords = [..._recentSpeedWords.filter((id) => id !== word.id), word.id].slice(
+    -RECENT_SPEED_WORDS,
+  );
 
   els.modeInstruction.textContent = 'Read the word together.';
 
@@ -307,7 +318,7 @@ function _setupSpeedRound(word, els) {
     isRevealing = true;
     const round = _round;
     try {
-      await _animateBlendSweep(els.phonemeRow, word);
+      await _animateBlendSweep(els.phonemeRow, word, round);
       if (round !== _round) return;
       renderWordImage(word, els.wordEmoji, true);
       await audio.speakWord(word.word);
@@ -335,6 +346,10 @@ async function _revealNext(word, els) {
 
   revealedCount++;
   const idx = revealedCount - 1;
+  // Turn a silent e over with the sound before it, so no press plays silence.
+  while (revealedCount < word.graphemes.length && _isSilentTile(word, revealedCount)) {
+    revealedCount++;
+  }
 
   // Update phoneme display
   renderPhonemes(word, els.phonemeRow, {
@@ -390,7 +405,7 @@ async function _doBlend(word, els) {
   });
 
   // Animated sweep: highlight each phoneme tile in sequence
-  await _animateBlendSweep(els.phonemeRow, word);
+  await _animateBlendSweep(els.phonemeRow, word, round);
   if (round !== _round) return;
 
   // Build word animation
@@ -412,9 +427,13 @@ async function _doBlend(word, els) {
  * Animate a left-to-right highlight sweep across phoneme tiles.
  * Each tile lights up in sequence, then all glow together at the end.
  */
-async function _animateBlendSweep(phonemeRow, word) {
+async function _animateBlendSweep(phonemeRow, word, round = _round) {
   const tiles = phonemeRow.querySelectorAll('.phoneme-tile');
   if (!tiles.length) return;
+  // Pressing "Next word" mid-sweep sets up a new word in the same row. The
+  // old sweep must stop there, or it plays the old word's sounds while
+  // lighting up the new word's tiles.
+  const stale = () => round !== _round;
 
   // Giri leads the sweep. Purely visual — the audio below still drives all
   // timing, so the guide can be removed without changing the lesson.
@@ -434,6 +453,7 @@ async function _animateBlendSweep(phonemeRow, word) {
       await _delay(perTile);
     } else {
       for (let i = 1; i < tiles.length; i++) {
+        if (stale()) return;
         tiles.forEach((t, ti) => t.classList.toggle('blend-highlight', ti < i));
         await audio.speakChunk(word, i);
         await _delay(150);
@@ -456,6 +476,7 @@ async function _animateBlendSweep(phonemeRow, word) {
   } else {
     // Sequential highlight
     for (let i = 0; i < tiles.length; i++) {
+      if (stale()) return;
       tiles[i].classList.add('blend-highlight');
       moveGuideTo(phonemeRow, i);
       const prev = i > 0 ? word.graphemes[i - 1] : null;
@@ -469,6 +490,7 @@ async function _animateBlendSweep(phonemeRow, word) {
     }
   }
 
+  if (stale()) return;
   // Flash all together for the "blend" moment — the whole word at once.
   tiles.forEach((t) => t.classList.add('blend-highlight-all'));
   celebrateGuide(phonemeRow);
@@ -482,6 +504,15 @@ const _delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function getCurrentWord() {
   return currentWord;
+}
+
+/**
+ * Ids of the words a speed round has just shown, for the word picker to
+ * pass over. Empty outside a speed round.
+ * @returns {string[]}
+ */
+export function speedRoundRecentIds() {
+  return store.get('blendSpeedRound') ? [..._recentSpeedWords] : [];
 }
 
 export function cleanup() {

@@ -87,10 +87,12 @@ export const keyboardManager = {
             }
             break;
           case 's':
+          case 'S': // Caps Lock on a classroom keyboard
             // "Say it" – hear the whole word (or its sounds, in a speed round).
             (document.getElementById('btn-speed-sounds') || els.btnSayIt)?.click();
             break;
           case 'h':
+          case 'H':
             // Hint – play the first phoneme.
             els.btnHint?.click();
             break;

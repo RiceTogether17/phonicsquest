@@ -149,6 +149,9 @@ export const WORD_GROUPS = {
  * @property {string}   group     - key into WORD_GROUPS
  * @property {number}   level     - 1 (easy) → 3 (hard)
  * @property {string}   emoji     - emoji illustration
+ * @property {string=}  say       - how the device voice should be given the word when the
+ *                                  spelling has two pronunciations ('read' → 'reed', so the
+ *                                  voice says the word the tiles teach, not past-tense /red/)
  * @property {string=}  spellingPattern - long-vowel / diphthong micro-stage selector
  *                                       ('ae', 'ai', 'ay', 'ee', 'ea', 'ie', 'igh', 'y',
  *                                        'oe', 'oa', 'ow', 'ue', 'uue', 'ew', 'oo', 'oi',
@@ -364,6 +367,18 @@ export function splitBlend(grapheme) {
 }
 
 /**
+ * The recorded sounds a blend tile plays, in order. Same as splitBlend,
+ * except that the n in "nk" is the /ng/ of "sing", not the /n/ of "net":
+ * "bank" is b-a-ng-k. Played letter by letter, the child heard /n/ /k/.
+ * @param {string} grapheme
+ * @returns {string[]}
+ */
+export function blendSoundKeys(grapheme) {
+  if (String(grapheme ?? '').toLowerCase() === 'nk') return ['ng', 'k'];
+  return splitBlend(grapheme);
+}
+
+/**
  * Phonemes contributed by a single grapheme of the given type.
  * @param {string} grapheme
  * @param {string} type
@@ -450,8 +465,13 @@ function _adjustEdSuffix(phonemes, lastStemPhoneme) {
   if (lastStemPhoneme === '/t/' || lastStemPhoneme === '/d/') {
     return ['/ɪ/', '/d/'];
   }
+  // After a voiceless sound -ed says /t/ (jumped, fished, packed). The audio
+  // already plays /t/ here; the printed sound has to say the same.
+  if (VOICELESS_BEFORE_ED.has(lastStemPhoneme)) return ['/t/'];
   return phonemes;
 }
+
+const VOICELESS_BEFORE_ED = new Set(['/p/', '/k/', '/f/', '/s/', '/sh/', '/ch/', '/th/']);
 
 /**
  * Derive the ordered phoneme array for a word from its graphemes + types.
@@ -918,7 +938,6 @@ export const WORDS = [
   { id:'him',  word:'him',  graphemes:['h','i','m'],   types:['c','sv','c'],  pattern:'CVC', group:'short-i', level:1, emoji:'👤' },
   { id:'dim',  word:'dim',  graphemes:['d','i','m'],   types:['c','sv','c'],  pattern:'CVC', group:'short-i', level:1, emoji:'🌑' },
   { id:'rim',  word:'rim',  graphemes:['r','i','m'],   types:['c','sv','c'],  pattern:'CVC', group:'short-i', level:1, emoji:'⭕' },
-  { id:'vim',  word:'vim',  graphemes:['v','i','m'],   types:['c','sv','c'],  pattern:'CVC', group:'short-i', level:1, emoji:'⚡' },
   { id:'dip',  word:'dip',  graphemes:['d','i','p'],   types:['c','sv','c'],  pattern:'CVC', group:'short-i', level:1, emoji:'🏊' },
   { id:'hip',  word:'hip',  graphemes:['h','i','p'],   types:['c','sv','c'],  pattern:'CVC', group:'short-i', level:1, emoji:'🕺' },
   { id:'nip',  word:'nip',  graphemes:['n','i','p'],   types:['c','sv','c'],  pattern:'CVC', group:'short-i', level:1, emoji:'✂️' },
@@ -967,7 +986,6 @@ export const WORDS = [
   { id:'job',  word:'job',  graphemes:['j','o','b'],   types:['c','sv','c'],  pattern:'CVC', group:'short-o', level:1, emoji:'💼' },
   { id:'lob',  word:'lob',  graphemes:['l','o','b'],   types:['c','sv','c'],  pattern:'CVC', group:'short-o', level:1, emoji:'🎾' },
   { id:'pod',  word:'pod',  graphemes:['p','o','d'],   types:['c','sv','c'],  pattern:'CVC', group:'short-o', level:1, emoji:'🫛' },
-  { id:'mod',  word:'mod',  graphemes:['m','o','d'],   types:['c','sv','c'],  pattern:'CVC', group:'short-o', level:1, emoji:'✏️' },
   { id:'rot',  word:'rot',  graphemes:['r','o','t'],   types:['c','sv','c'],  pattern:'CVC', group:'short-o', level:1, emoji:'🍂' },
   { id:'tot',  word:'tot',  graphemes:['t','o','t'],   types:['c','sv','c'],  pattern:'CVC', group:'short-o', level:1, emoji:'👶' },
   { id:'mom',  word:'mom',  graphemes:['m','o','m'],   types:['c','sv','c'],  pattern:'CVC', group:'short-o', level:1, emoji:'👩' },
@@ -1002,7 +1020,6 @@ export const WORDS = [
   { id:'yum',  word:'yum',  graphemes:['y','u','m'],   types:['c','sv','c'],  pattern:'CVC', group:'short-u', level:1, emoji:'😋' },
   { id:'cup',  word:'cup',  graphemes:['c','u','p'],   types:['c','sv','c'],  pattern:'CVC', group:'short-u', level:1, emoji:'☕' },
   { id:'pup',  word:'pup',  graphemes:['p','u','p'],   types:['c','sv','c'],  pattern:'CVC', group:'short-u', level:1, emoji:'🐶' },
-  { id:'sup',  word:'sup',  graphemes:['s','u','p'],   types:['c','sv','c'],  pattern:'CVC', group:'short-u', level:1, emoji:'🍵' },
   { id:'bus',  word:'bus',  graphemes:['b','u','s'],   types:['c','sv','c'],  pattern:'CVC', group:'short-u', level:1, emoji:'🚌' },
   { id:'hub',  word:'hub',  graphemes:['h','u','b'],   types:['c','sv','c'],  pattern:'CVC', group:'short-u', level:1, emoji:'🔵' },
   { id:'sub',  word:'sub',  graphemes:['s','u','b'],   types:['c','sv','c'],  pattern:'CVC', group:'short-u', level:1, emoji:'🥪' },
@@ -1091,15 +1108,14 @@ export const WORDS = [
   { id:'bean',  word:'bean',  graphemes:['b','ea','n'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'🫘' },
   { id:'lean',  word:'lean',  graphemes:['l','ea','n'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'💪' },
   { id:'mean',  word:'mean',  graphemes:['m','ea','n'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'😠' },
-  { id:'dean',  word:'dean',  graphemes:['d','ea','n'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'👨‍🏫' },
   { id:'heat',  word:'heat',  graphemes:['h','ea','t'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'🌡️' },
   { id:'beat',  word:'beat',  graphemes:['b','ea','t'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'🥁' },
   { id:'feat',  word:'feat',  graphemes:['f','ea','t'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'🏆' },
   { id:'meat',  word:'meat',  graphemes:['m','ea','t'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'🥩' },
   { id:'neat',  word:'neat',  graphemes:['n','ea','t'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'✨' },
   { id:'seat',  word:'seat',  graphemes:['s','ea','t'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'💺' },
-  { id:'lead',  word:'lead',  graphemes:['l','ea','d'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'➡️' },
-  { id:'read',  word:'read',  graphemes:['r','ea','d'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'📖' },
+  { id:'lead',  word:'lead',  graphemes:['l','ea','d'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'➡️', say:'leed' },
+  { id:'read',  word:'read',  graphemes:['r','ea','d'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'📖', say:'reed' },
   { id:'bead',  word:'bead',  graphemes:['b','ea','d'],   types:['c','lv','c'],  pattern:'other', group:'long-e', level:2, emoji:'📿' },
   { id:'each',  word:'each',  graphemes:['ea','ch'],      types:['lv','d'],      pattern:'other', group:'long-e', level:2, emoji:'🔢' },
   { id:'peach', word:'peach', graphemes:['p','ea','ch'],  types:['c','lv','d'],  pattern:'other', group:'long-e', level:2, emoji:'🍑' },
@@ -1191,9 +1207,9 @@ export const WORDS = [
   { id:'code',  word:'code',  graphemes:['c','o','d','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'💻' },
   { id:'rode',  word:'rode',  graphemes:['r','o','d','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'🏇' },
   { id:'mode',  word:'mode',  graphemes:['m','o','d','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'🔧' },
-  { id:'nose',  word:'nose',  graphemes:['n','o','s','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'👃' },
-  { id:'rose',  word:'rose',  graphemes:['r','o','s','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'🌹' },
-  { id:'pose',  word:'pose',  graphemes:['p','o','s','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'📸' },
+  { id:'nose',  word:'nose',  graphemes:['n','o','s','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'👃', phonemeKeys:{2:'z'} },
+  { id:'rose',  word:'rose',  graphemes:['r','o','s','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'🌹', phonemeKeys:{2:'z'} },
+  { id:'pose',  word:'pose',  graphemes:['p','o','s','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'📸', phonemeKeys:{2:'z'} },
   { id:'dove',  word:'dove',  graphemes:['d','o','v','e'],  types:['c','sv','c','se'], pattern:'CVCe', group:'sight-highfreq', level:2, emoji:'🕊️', irregularVowel:true, phonemeKeys:{1:'u'} },
   { id:'woke',  word:'woke',  graphemes:['w','o','k','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'⏰' },
   { id:'joke',  word:'joke',  graphemes:['j','o','k','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-o', level:2, emoji:'😄' },
@@ -1217,10 +1233,10 @@ export const WORDS = [
   { id:'coast', word:'coast', graphemes:['c','oa','st'],    types:['c','lv','bl'], pattern:'other', group:'long-o', level:2, emoji:'🏖️' },
   // Long O — ow pattern (long-o sound)
   { id:'low',   word:'low',   graphemes:['l','ow'],         types:['c','lv'],      pattern:'other', group:'long-o', level:2, emoji:'⬇️' },
-  { id:'row',   word:'row',   graphemes:['r','ow'],         types:['c','lv'],      pattern:'other', group:'long-o', level:2, emoji:'🚣' },
+  { id:'row',   word:'row',   graphemes:['r','ow'],         types:['c','lv'],      pattern:'other', group:'long-o', level:2, emoji:'🚣', say:'roe' },
   { id:'mow',   word:'mow',   graphemes:['m','ow'],         types:['c','lv'],      pattern:'other', group:'long-o', level:2, emoji:'🌿' },
   { id:'tow',   word:'tow',   graphemes:['t','ow'],         types:['c','lv'],      pattern:'other', group:'long-o', level:2, emoji:'🚗' },
-  { id:'sow',   word:'sow',   graphemes:['s','ow'],         types:['c','lv'],      pattern:'other', group:'long-o', level:2, emoji:'🌱' },
+  { id:'sow',   word:'sow',   graphemes:['s','ow'],         types:['c','lv'],      pattern:'other', group:'long-o', level:2, emoji:'🌱', say:'so' },
   { id:'flow',  word:'flow',  graphemes:['fl','ow'],        types:['bl','lv'],     pattern:'blend', group:'long-o', level:2, emoji:'💧' },
   { id:'glow',  word:'glow',  graphemes:['gl','ow'],        types:['bl','lv'],     pattern:'blend', group:'long-o', level:2, emoji:'✨' },
   { id:'slow',  word:'slow',  graphemes:['sl','ow'],        types:['bl','lv'],     pattern:'blend', group:'long-o', level:2, emoji:'🐢' },
@@ -1243,9 +1259,8 @@ export const WORDS = [
   { id:'huge',  word:'huge',  graphemes:['h','u','g','e'],  types:['c','lv','soft_g','se'], pattern:'CVCe', group:'long-u', level:2, emoji:'🐋' },
   { id:'dune',  word:'dune',  graphemes:['d','u','n','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-u', level:2, emoji:'🏜️' },
   { id:'June',  word:'June',  graphemes:['j','u','n','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-u', level:2, emoji:'📅', phonemeKeys:{1:'long_oo'} },
-  { id:'fuse',  word:'fuse',  graphemes:['f','u','s','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-u', level:2, emoji:'💥' },
-  { id:'muse',  word:'muse',  graphemes:['m','u','s','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-u', level:2, emoji:'💭' },
-  { id:'use',   word:'use',   graphemes:['u','s','e'],      types:['lv','c','se'],     pattern:'CVCe', group:'long-u', level:2, emoji:'✅' },
+  { id:'fuse',  word:'fuse',  graphemes:['f','u','s','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-u', level:2, emoji:'💥', phonemeKeys:{2:'z'} },
+  { id:'use',   word:'use',   graphemes:['u','s','e'],      types:['lv','c','se'],     pattern:'CVCe', group:'long-u', level:2, emoji:'✅', phonemeKeys:{1:'z'} },
   { id:'duke',  word:'duke',  graphemes:['d','u','k','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-u', level:2, emoji:'👑' },
   { id:'Luke',  word:'Luke',  graphemes:['l','u','k','e'],  types:['c','lv','c','se'], pattern:'CVCe', group:'long-u', level:2, emoji:'🌟', phonemeKeys:{1:'long_oo'} },
   { id:'flute', word:'flute', graphemes:['fl','u','t','e'], types:['bl','lv','c','se'],pattern:'CVCe', group:'long-u', level:2, emoji:'🪈', phonemeKeys:{1:'long_oo'} },
@@ -1405,7 +1420,6 @@ export const WORDS = [
   { id:'deck',  word:'deck',  graphemes:['d','e','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🃏' },
   { id:'neck',  word:'neck',  graphemes:['n','e','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🦒' },
   { id:'peck',  word:'peck',  graphemes:['p','e','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🐦' },
-  { id:'beck',  word:'beck',  graphemes:['b','e','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🌊' },
   // Short I + ck
   { id:'kick',  word:'kick',  graphemes:['k','i','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'⚽' },
   { id:'lick',  word:'lick',  graphemes:['l','i','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'👅' },
@@ -1420,11 +1434,9 @@ export const WORDS = [
   { id:'sock',  word:'sock',  graphemes:['s','o','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🧦' },
   { id:'dock',  word:'dock',  graphemes:['d','o','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🚢' },
   { id:'mock',  word:'mock',  graphemes:['m','o','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'😜' },
-  { id:'pock',  word:'pock',  graphemes:['p','o','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'⭕' },
   // Short U + ck
   { id:'duck',  word:'duck',  graphemes:['d','u','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🦆' },
   { id:'luck',  word:'luck',  graphemes:['l','u','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🍀' },
-  { id:'muck',  word:'muck',  graphemes:['m','u','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'💩' },
   { id:'tuck',  word:'tuck',  graphemes:['t','u','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🛏️' },
   { id:'buck',  word:'buck',  graphemes:['b','u','ck'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🦌' },
   // -ck with blends
@@ -1481,7 +1493,6 @@ export const WORDS = [
   { id:'gull',  word:'gull',  graphemes:['g','u','ll'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🐦' },
   { id:'hull',  word:'hull',  graphemes:['h','u','ll'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🚢' },
   { id:'lull',  word:'lull',  graphemes:['l','u','ll'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'😴' },
-  { id:'mull',  word:'mull',  graphemes:['m','u','ll'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🍵' },
   { id:'pull',  word:'pull',  graphemes:['p','u','ll'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'💪', irregularVowel:true, phonemeKeys:{1:'short_oo'} },
   { id:'bull',  word:'bull',  graphemes:['b','u','ll'],  types:['c','sv','d'],  pattern:'digraph', group:'digraphs', level:2, emoji:'🐂', irregularVowel:true, phonemeKeys:{1:'short_oo'} },
 
@@ -1501,7 +1512,6 @@ export const WORDS = [
   { id:'clip',  word:'clip',  graphemes:['cl','i','p'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'📎' },
   { id:'clog',  word:'clog',  graphemes:['cl','o','g'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'🚧' },
   { id:'glad',  word:'glad',  graphemes:['gl','a','d'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'😊' },
-  { id:'glob',  word:'glob',  graphemes:['gl','o','b'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'💧' },
   { id:'trip',  word:'trip',  graphemes:['tr','i','p'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'✈️' },
   { id:'trim',  word:'trim',  graphemes:['tr','i','m'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'✂️' },
   { id:'trap',  word:'trap',  graphemes:['tr','a','p'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'🪤' },
@@ -1540,7 +1550,6 @@ export const WORDS = [
   { id:'stub',  word:'stub',  graphemes:['st','u','b'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'🦶' },
   { id:'stud',  word:'stud',  graphemes:['st','u','d'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'💎' },
   { id:'cram',  word:'cram',  graphemes:['cr','a','m'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'📦' },
-  { id:'prim',  word:'prim',  graphemes:['pr','i','m'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'✨' },
   { id:'prop',  word:'prop',  graphemes:['pr','o','p'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'🎭' },
   { id:'prod',  word:'prod',  graphemes:['pr','o','d'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'👉' },
   { id:'pram',  word:'pram',  graphemes:['pr','a','m'],   types:['bl','sv','c'],  pattern:'blend', group:'blends', level:3, emoji:'👶' },
@@ -1588,9 +1597,7 @@ export const WORDS = [
   { id:'must',  word:'must',  graphemes:['m','u','st'],  types:['c','sv','bl'], pattern:'blend', group:'blends', level:2, emoji:'❗' },
   { id:'rust',  word:'rust',  graphemes:['r','u','st'],  types:['c','sv','bl'], pattern:'blend', group:'blends', level:2, emoji:'🟤' },
   { id:'hunt',  word:'hunt',  graphemes:['h','u','nt'],  types:['c','sv','bl'], pattern:'blend', group:'blends', level:2, emoji:'🏹' },
-  { id:'funk',  word:'funk',  graphemes:['f','u','nk'],  types:['c','sv','bl'], pattern:'blend', group:'blends', level:2, emoji:'🎸' },
   { id:'junk',  word:'junk',  graphemes:['j','u','nk'],  types:['c','sv','bl'], pattern:'blend', group:'blends', level:2, emoji:'🗑️' },
-  { id:'hulk',  word:'hulk',  graphemes:['h','u','lk'],  types:['c','sv','bl'], pattern:'blend', group:'blends', level:2, emoji:'💪' },
 
   /* ══════════════════════════════════════
      CCVCC – Short I  (level 2-3)
@@ -1646,7 +1653,6 @@ export const WORDS = [
   { id:'cow',   word:'cow',   graphemes:['c','ow'],          types:['c','dp'],       pattern:'other', group:'diphthongs', level:3, emoji:'🐄' },
   { id:'now',   word:'now',   graphemes:['n','ow'],          types:['c','dp'],       pattern:'other', group:'diphthongs', level:3, emoji:'⏰' },
   { id:'how',   word:'how',   graphemes:['h','ow'],          types:['c','dp'],       pattern:'other', group:'diphthongs', level:3, emoji:'❓' },
-  { id:'bow_dip', word:'bow', graphemes:['b','ow'],          types:['c','dp'],       pattern:'other', group:'diphthongs', level:3, emoji:'🎀' },
   { id:'town',  word:'town',  graphemes:['t','ow','n'],      types:['c','dp','c'],   pattern:'other', group:'diphthongs', level:3, emoji:'🏘️' },
   { id:'gown',  word:'gown',  graphemes:['g','ow','n'],      types:['c','dp','c'],   pattern:'other', group:'diphthongs', level:3, emoji:'👗' },
   { id:'down',  word:'down',  graphemes:['d','ow','n'],      types:['c','dp','c'],   pattern:'other', group:'diphthongs', level:3, emoji:'⬇️' },
@@ -1896,13 +1902,10 @@ export const WORDS = [
   { id:'ash',  word:'ash',  graphemes:['a','sh'],      types:['sv','d'],     pattern:'digraph', group:'short-a', level:1, emoji:'🌋' },
   { id:'gas',  word:'gas',  graphemes:['g','a','s'],   types:['c','sv','c'], pattern:'CVC',     group:'short-a', level:1, emoji:'⛽' },
   { id:'pal',  word:'pal',  graphemes:['p','a','l'],   types:['c','sv','c'], pattern:'CVC',     group:'short-a', level:1, emoji:'🤝' },
-  { id:'gal',  word:'gal',  graphemes:['g','a','l'],   types:['c','sv','c'], pattern:'CVC',     group:'short-a', level:1, emoji:'👧' },
   { id:'zap',  word:'zap',  graphemes:['z','a','p'],   types:['c','sv','c'], pattern:'CVC',     group:'short-a', level:1, emoji:'⚡' },
   { id:'nab',  word:'nab',  graphemes:['n','a','b'],   types:['c','sv','c'], pattern:'CVC',     group:'short-a', level:1, emoji:'🖐️' },
 
   // --- Short-E new ---
-  { id:'yep',  word:'yep',  graphemes:['y','e','p'],   types:['c','sv','c'], pattern:'CVC',     group:'short-e', level:1, emoji:'✅' },
-  { id:'rep',  word:'rep',  graphemes:['r','e','p'],   types:['c','sv','c'], pattern:'CVC',     group:'short-e', level:1, emoji:'🧑‍💼' },
   { id:'met', word:'met', graphemes:['m','e','t'], types:['c','sv','c'], pattern:'CVC', group:'short-e', level:1, emoji:'🤝' },
   { id:'led', word:'led', graphemes:['l','e','d'], types:['c','sv','c'], pattern:'CVC', group:'short-e', level:1, emoji:'🚩' },
   { id:'wed', word:'wed', graphemes:['w','e','d'], types:['c','sv','c'], pattern:'CVC', group:'short-e', level:1, emoji:'💍' },
@@ -1910,18 +1913,13 @@ export const WORDS = [
 
   // --- Short-I new ---
   { id:'gig',  word:'gig',  graphemes:['g','i','g'],   types:['c','sv','c'], pattern:'CVC',     group:'short-i', level:1, emoji:'🎸' },
-  { id:'kip',  word:'kip',  graphemes:['k','i','p'],   types:['c','sv','c'], pattern:'CVC',     group:'short-i', level:1, emoji:'😴' },
   { id:'kin',  word:'kin',  graphemes:['k','i','n'],   types:['c','sv','c'], pattern:'CVC',     group:'short-i', level:1, emoji:'👨‍👩‍👧' },
 
   // --- Short-O new ---
-  { id:'bob',  word:'bob',  graphemes:['b','o','b'],   types:['c','sv','c'], pattern:'CVC',     group:'short-o', level:1, emoji:'🪀' },
   { id:'cog',  word:'cog',  graphemes:['c','o','g'],   types:['c','sv','c'], pattern:'CVC',     group:'short-o', level:1, emoji:'⚙️' },
 
   // --- Short-U new ---
-  { id:'nub',  word:'nub',  graphemes:['n','u','b'],   types:['c','sv','c'], pattern:'CVC',     group:'short-u', level:1, emoji:'📍' },
   { id:'rub',  word:'rub',  graphemes:['r','u','b'],   types:['c','sv','c'], pattern:'CVC',     group:'short-u', level:1, emoji:'🧼' },
-  { id:'cud',  word:'cud',  graphemes:['c','u','d'],   types:['c','sv','c'], pattern:'CVC',     group:'short-u', level:1, emoji:'🐄' },
-  { id:'dub',  word:'dub',  graphemes:['d','u','b'],   types:['c','sv','c'], pattern:'CVC',     group:'short-u', level:1, emoji:'🎵' },
 
   // --- New digraphs (verified unique) ---
   { id:'thud',  word:'thud',  graphemes:['th','u','d'],   types:['d','sv','c'], pattern:'digraph', group:'digraphs', level:1, emoji:'💥' },
@@ -1933,7 +1931,7 @@ export const WORDS = [
   // ── Morphology + multisyllabic + high-frequency sight words ─────────────
   { id:'untie', word:'untie', graphemes:['un','t','ie'], types:['p','c','lv'], pattern:'prefix', group:'prefixes', level:2, emoji:'🎀' },
   { id:'redo', word:'redo', graphemes:['re','d','o'], types:['p','c','lv'], pattern:'prefix', group:'prefixes', level:2, emoji:'🔁', phonemeKeys:{2:'long_oo'} },
-  { id:'unable', word:'unable', graphemes:['un','a','b','le'], types:['p','sv','c','sf'], pattern:'prefix-suffix', group:'suffixes-advanced', level:3, emoji:'🚫', phonemeKeys:{1:'long_a'} },
+  { id:'unable', word:'unable', graphemes:['un','a','b','le'], types:['p','lv','c','sf'], pattern:'prefix-suffix', group:'suffixes-advanced', level:3, emoji:'🚫', phonemeKeys:{1:'long_a'} },
   { id:'readable', word:'readable', graphemes:['r','ea','d','able'], types:['c','lv','c','sf'], pattern:'suffix', group:'suffixes-advanced', level:3, emoji:'📘' },
   { id:'action', word:'action', graphemes:['a','c','tion'], types:['sv','c','sf'], pattern:'suffix', group:'suffixes-advanced', level:3, emoji:'🎬' },
   { id:'nation', word:'nation', graphemes:['n','a','tion'], types:['c','lv','sf'], pattern:'suffix', group:'suffixes-advanced', level:3, emoji:'🇸🇬' },
@@ -2049,8 +2047,6 @@ export const WORDS = [
   { id:'due',    word:'due',    graphemes:['d','ue'],          types:['c','lv'],         pattern:'other', group:'long-u', level:2, emoji:'📅' },
   { id:'cue',    word:'cue',    graphemes:['c','ue'],          types:['c','lv'],         pattern:'other', group:'long-u', level:2, emoji:'🎱', phonemeKeys:{1:'long_u'} },
   { id:'hue',    word:'hue',    graphemes:['h','ue'],          types:['c','lv'],         pattern:'other', group:'long-u', level:2, emoji:'🎨', phonemeKeys:{1:'long_u'} },
-  { id:'flue',   word:'flue',   graphemes:['fl','ue'],         types:['bl','lv'],        pattern:'other', group:'long-u', level:2, emoji:'🏭' },
-  { id:'rue',    word:'rue',    graphemes:['r','ue'],          types:['c','lv'],         pattern:'other', group:'long-u', level:2, emoji:'😔' },
   { id:'rescue', word:'rescue', graphemes:['r','e','s','c','ue'], types:['c','sv','c','c','lv'], pattern:'other', group:'long-u', level:3, emoji:'🛟', phonemeKeys:{4:'long_u'} },
   { id:'statue', word:'statue', graphemes:['st','a','t','ue'], types:['bl','sv','c','lv'], pattern:'other', group:'long-u', level:3, emoji:'🗽' },
 
@@ -2200,29 +2196,29 @@ export const NO_FAITHFUL_PICTURE = Object.freeze(new Set([
   'mat', 'sat', 'had', 'jam', 'ham', 'dam', 'gap', 'lap', 'nap', 'rap', 'sap', 'wag', 'rag',
   'lag', 'nag', 'jab', 'tab', 'pad', 'lad', 'tax', 'wax', 'fed', 'beg', 'peg', 'den', 'bet',
   'get', 'let', 'pet', 'set', 'wet', 'vet', 'hem', 'pep', 'hex', 'vex', 'big', 'fig', 'jig',
-  'wig', 'fin', 'bit', 'fit', 'hit', 'sit', 'lid', 'him', 'dim', 'rim', 'vim', 'dip', 'hip',
+  'wig', 'fin', 'bit', 'fit', 'hit', 'sit', 'lid', 'him', 'dim', 'rim', 'dip', 'hip',
   'nip', 'rip', 'tip', 'did', 'rid', 'bid', 'mix', 'fix', 'mob', 'rob', 'cod', 'nod', 'cot',
-  'got', 'lot', 'hop', 'mop', 'lob', 'mod', 'rot', 'tot', 'dug', 'rug', 'tug', 'but', 'gut',
-  'rut', 'gum', 'hum', 'sup', 'hub', 'dud', 'pun', 'nun', 'lug', 'make', 'take', 'came', 'same',
+  'got', 'lot', 'hop', 'mop', 'lob', 'rot', 'tot', 'dug', 'rug', 'tug', 'but', 'gut',
+  'rut', 'gum', 'hum', 'hub', 'dud', 'pun', 'nun', 'lug', 'make', 'take', 'came', 'same',
   'tame', 'gave', 'tail', 'bail', 'nail', 'main', 'gain', 'paid', 'maid', 'bait', 'way', 'bay',
   'may', 'ray', 'lay', 'stay', 'sway', 'wail', 'say', 'pay', 'feed', 'need', 'deep', 'lean',
-  'dean', 'feat', 'neat', 'lead', 'each', 'reach', 'meet', 'like', 'vine', 'line', 'side',
+  'feat', 'neat', 'lead', 'each', 'reach', 'meet', 'like', 'vine', 'line', 'side',
   'dine', 'site', 'mile', 'wipe', 'pipe', 'might', 'tight', 'my', 'by', 'try', 'fine', 'bite',
   'high', 'sigh', 'right', 'sight', 'why', 'give', 'live', 'zone', 'pole', 'mode', 'woke',
-  'wove', 'load', 'loan', 'mow', 'tow', 'sow', 'know', 'tone', 'mole', 'low', 'huge', 'muse',
+  'wove', 'load', 'loan', 'mow', 'tow', 'sow', 'know', 'tone', 'mole', 'low', 'huge', 
   'use', 'duke', 'Luke', 'fluke', 'few', 'drew', 'grew', 'tune', 'June', 'hood', 'room', 'took',
   'soot', 'shook', 'soon', 'catch', 'patch', 'fetch', 'ditch', 'edge', 'hedge', 'dodge', 'cage',
   'large', 'hinge', 'change', 'chin', 'shut', 'them', 'then', 'thin', 'that', 'much', 'wish',
   'rush', 'such', 'with', 'whip', 'when', 'whiz', 'back', 'hack', 'jack', 'lack', 'rack',
-  'sack', 'beck', 'nick', 'tick', 'pock', 'mock', 'muck', 'tuck', 'crack', 'stuck', 'pluck',
+  'sack', 'nick', 'tick', 'mock', 'tuck', 'crack', 'stuck', 'pluck',
   'gang', 'rang', 'sang', 'ding', 'long', 'sung', 'hung', 'hang', 'gong', 'fell', 'sell',
-  'tell', 'well', 'yell', 'fill', 'till', 'will', 'dull', 'full', 'lull', 'mull', 'pull',
+  'tell', 'well', 'yell', 'fill', 'till', 'will', 'dull', 'full', 'lull', 'pull',
   'gill', 'hull', 'fang', 'dash', 'gush', 'mush', 'lush', 'cloth', 'neck', 'peck', 'flat',
-  'flip', 'flop', 'slam', 'slim', 'plan', 'play', 'glob', 'trip', 'trim', 'grip', 'brag',
+  'flip', 'flop', 'slam', 'slim', 'plan', 'play', 'trip', 'trim', 'grip', 'brag',
   'brim', 'spot', 'step', 'stem', 'snap', 'skin', 'skim', 'skid', 'skip', 'span', 'sped',
-  'stub', 'stud', 'cram', 'prim', 'prop', 'prod', 'split', 'scrap', 'strip', 'drag', 'drab',
+  'stub', 'stud', 'cram', 'prop', 'prod', 'split', 'scrap', 'strip', 'drag', 'drab',
   'clog', 'hint', 'tilt', 'gist', 'sift', 'bond', 'fond', 'lost', 'cost', 'soft', 'loft',
-  'dust', 'just', 'must', 'rust', 'funk', 'hulk', 'flint', 'grind', 'brink', 'floss', 'prong',
+  'dust', 'just', 'must', 'rust', 'flint', 'grind', 'brink', 'floss', 'prong',
   'strong', 'clump', 'slump', 'blunt', 'stunk', 'clunk', 'flunk', 'now', 'how', 'out', 'jaw',
   'raw', 'law', 'far', 'tar', 'harm', 'bark', 'mark', 'hard', 'yard', 'part', 'start', 'smart',
   'march', 'term', 'verb', 'sir', 'firm', 'for', 'nor', 'born', 'worn', 'torn', 'form', 'ford',
@@ -2232,12 +2228,12 @@ export const NO_FAITHFUL_PICTURE = Object.freeze(new Set([
   'longest', 'bigger', 'biggest', 'boldest', 'kindest', 'sitting', 'wishing', 'blending',
   'helping', 'helped', 'helper', 'dashing', 'dashed', 'bumping', 'bumped', 'lifted', 'taller',
   'tallest', 'softer', 'softest', 'dampest', 'freshest', 'deeper', 'deepest', 'strongest',
-  'proudest', 'smartest', 'neatest', 'handed', 'rented', 'fresher', 'sender', 'pal', 'gal',
-  'zap', 'nab', 'yep', 'rep', 'met', 'led', 'yet', 'gig', 'kip', 'kin', 'bob', 'nub', 'cud',
-  'dub', 'thud', 'whim', 'chug', 'than', 'untie', 'redo', 'unable', 'readable', 'nation',
+  'proudest', 'smartest', 'neatest', 'handed', 'rented', 'fresher', 'sender', 'pal', 
+  'zap', 'nab', 'met', 'led', 'yet', 'gig', 'kin', 
+  'thud', 'whim', 'chug', 'than', 'untie', 'redo', 'unable', 'readable', 'nation',
   'energy', 'their', 'because', 'enough', 'should', 'could', 'would', 'ate', 'age', 'aim',
   'eel', 'joint', 'fled', 'bled', 'snug', 'club', 'swept', 'crept', 'spent', 'spelt', 'smelt',
-  'theft', 'twist', 'sly', 'sue', 'due', 'hue', 'flue', 'rue', 'chew', 'brew', 'cool', 'crawl',
+  'theft', 'twist', 'sly', 'sue', 'due', 'hue', 'chew', 'brew', 'cool', 'crawl',
   'dusted', 'unfit', 'refill', 'rerun', 'reset', 'distrust', 'preheat', 'pretest', 'retell',
   'fiction', 'motion', 'section', 'mention', 'lovable', 'washable', 'caption', 'helpful',
   'restless', 'endless', 'kindness', 'softly', 'picnic',
@@ -2328,6 +2324,20 @@ export function phonemeKeyFor(wordText, index, grapheme) {
   // No index: accept the grapheme only when it names exactly one overridden tile.
   const hits = Object.keys(entry.keys).filter((i) => entry.graphemes[i] === grapheme);
   return hits.length === 1 ? entry.keys[hits[0]] : null;
+}
+
+const SAY_BY_WORD = new Map(WORDS.filter((w) => w.say).map((w) => [w.word.toLowerCase(), w.say]));
+
+/**
+ * The text to hand the device voice for a bank word. A few spellings have
+ * two pronunciations (read, lead, row, sow); the voice gets a spelling that
+ * can only be said the way the word's tiles teach it.
+ * @param {string} wordText
+ * @returns {string}
+ */
+export function spokenForm(wordText) {
+  const text = String(wordText ?? '');
+  return SAY_BY_WORD.get(text.toLowerCase()) ?? text;
 }
 
 /**
