@@ -266,6 +266,8 @@ const DEFAULT_STATE = {
   // third time this fortnight" instead of treating every slip as new.
   // Pairs of sounds the child mixes up in the phonics games (soundConfusions.js).
   soundConfusions: {},
+  // Topic vocabulary (vocabTopicQuiz.js): { [topicId]: { [word]: { right, wrong, last } } }.
+  vocabTopicWords: {},
   misconceptionLog: {}, // { [misconceptionId]: { count, skills, modes, firstSeen, lastSeen, cleanStreak } }
 
   // Quest mastery + telemetry
