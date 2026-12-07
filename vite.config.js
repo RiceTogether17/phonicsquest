@@ -28,12 +28,14 @@ export default defineConfig({
             './src/data/grammarMcqExtra/early.js',
             './src/data/grammarMcqExtra/middle.js',
             './src/data/grammarMcqExtra/upper.js',
+            './src/data/grammarMcqExtra/units.js',
           ],
           // Same for the extra vocabulary MCQ rows.
           vocabMcqExtra: [
             './src/data/vocabMcqExtra/index.js',
             './src/data/vocabMcqExtra/lower.js',
             './src/data/vocabMcqExtra/upperWords.js',
+            './src/data/vocabMcqExtra/upperThemes.js',
             './src/data/vocabMcqExtra/upperTopics.js',
           ],
         },

@@ -55,6 +55,8 @@ export const GRAMMAR_CATEGORIES = {
   homophones:                { label: 'Homophones',                       icon: '👂', levels: ['P2', 'P3', 'P4', 'P5', 'P6'] },
   wordForms:                 { label: 'Word Forms',                       icon: '🔤', levels: ['P3', 'P4', 'P5', 'P6'] },
   gerundInfinitive:          { label: 'Gerund & Infinitive',              icon: '🔁', levels: ['P4', 'P5', 'P6'] },
+  punctuation:               { label: 'Capital Letters & Punctuation',    icon: '✏️', levels: ['P4', 'P5', 'P6'] },
+  nounClauses:               { label: 'Noun Clauses (what / that / whether)', icon: '🧱', levels: ['P5', 'P6'] },
 };
 
 /** Helper: does this category belong at the given level? */

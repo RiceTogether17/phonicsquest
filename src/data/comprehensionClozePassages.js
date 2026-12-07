@@ -135,6 +135,34 @@ const P4 = [
       { num: 5, answer: 'every', accept: ['each'], hint: 'A word meaning "all of them, one by one".', explanation: '"to congratulate every performer" — "every" emphasises that no performer was left out.', skill: 'grammar-clue' },
     ],
   },
+  {
+    id: 'cc-p4-04',
+    level: 'P4',
+    title: 'The Farm Visit',
+    text:
+      'Last Saturday, our class went {{1}} a farm visit in Lim Chu Kang. The farmer showed us how he fed {{2}} goats every morning. Some of the goats were so friendly {{3}} they ate grass right out of our hands. We {{4}} also allowed to collect eggs from the hen house. By the end of the day, all of us were tired {{5}} happy.',
+    blanks: [
+      { num: 1, answer: 'on', accept: ['for'], hint: 'Which short word comes after "went" before "a farm visit"?', explanation: '"went on a farm visit" — we go "on" a trip, a tour or a visit. "for a farm visit" is also accepted.', skill: 'collocation' },
+      { num: 2, answer: 'his', accept: ['the'], hint: 'A word that shows whose goats they were.', explanation: '"fed his goats" — the goats belong to the farmer, who is a "he". "the goats" is also accepted.', skill: 'reference' },
+      { num: 3, answer: 'that', accept: [], hint: 'Which word pairs with "so friendly" to show the result?', explanation: '"so friendly that they ate grass out of our hands" — "so … that" links a quality to its result.', skill: 'connector' },
+      { num: 4, answer: 'were', accept: [], hint: 'A past form of "be" that goes with "We".', explanation: '"We were also allowed" — the visit is in the past and "We" is plural, so we use "were".', skill: 'tense' },
+      { num: 5, answer: 'but', accept: ['and', 'yet'], hint: 'A joining word for two feelings at the end of a long day.', explanation: '"tired but happy" — "but" shows that the children were happy even though they were tired. "and" and "yet" are also accepted.', skill: 'connector' },
+    ],
+  },
+  {
+    id: 'cc-p4-05',
+    level: 'P4',
+    title: 'Lunch at the Food Court',
+    text:
+      'The food court was packed {{1}} office workers at noon. Mum told my brother and me to look {{2}} an empty table while she ordered our food. We waited patiently {{3}} a family finally stood up to leave. My brother quickly wiped the table clean {{4}} a tissue. When Mum came back with three bowls of noodles, she praised us for {{5}} so helpful.',
+    blanks: [
+      { num: 1, answer: 'with', accept: [], hint: 'Which short word follows "packed" to say what filled the place?', explanation: '"packed with office workers" — "packed with" means full of.', skill: 'collocation' },
+      { num: 2, answer: 'for', accept: [], hint: 'Which word follows "look" when you are searching?', explanation: '"look for an empty table" — "look for" means to search.', skill: 'collocation' },
+      { num: 3, answer: 'until', accept: ['till'], hint: 'A time word meaning "up to the moment that".', explanation: '"waited patiently until a family stood up" — "until" marks when the waiting ended.', skill: 'connector' },
+      { num: 4, answer: 'with', accept: ['using'], hint: 'Which word tells us what he used to wipe the table?', explanation: '"wiped the table clean with a tissue" — "with" names the thing used to do the job.', skill: 'preposition' },
+      { num: 5, answer: 'being', accept: [], hint: 'After "for", which form of "be" do we use?', explanation: '"praised us for being so helpful" — after a preposition like "for", the verb takes the -ing form.', skill: 'grammar-clue' },
+    ],
+  },
 ];
 
 const P5 = [
@@ -180,6 +208,76 @@ const P5 = [
       { num: 5, answer: 'with', accept: [], hint: 'Which short word follows "filled"?', explanation: '"filled our notebooks with observations" — "filled with" is the fixed pair.', skill: 'collocation' },
     ],
   },
+  {
+    id: 'cc-p5-04',
+    level: 'P5',
+    title: 'A Cruise to Remember',
+    text:
+      'During the June holidays, my family went on a four-day cruise {{1}} Penang and Phuket. On the first evening, we stood on the deck and watched the sun sink slowly {{2}} the horizon. The ship offered {{3}} many activities that my sister could not decide which to try first. On the second day, the sea became rough and several passengers felt seasick. {{4}}, the captain assured everyone that there was nothing to worry about. By the time we returned to Singapore, we {{5}} made friends with a family from Malaysia.',
+    blanks: [
+      { num: 1, answer: 'to', accept: ['via'], hint: 'Which short word tells us where the cruise went?', explanation: '"a cruise to Penang and Phuket" — "to" shows the places the ship travelled to.', skill: 'preposition' },
+      { num: 2, answer: 'below', accept: ['beneath', 'under', 'behind', 'into'], hint: 'A position word for the sun going down past the horizon.', explanation: '"sink slowly below the horizon" — the sun drops lower than the line where sky meets sea.', skill: 'preposition' },
+      { num: 3, answer: 'so', accept: [], hint: 'Which word pairs with "that" later in the sentence?', explanation: '"so many activities that my sister could not decide" — "so … that" links an amount to its result.', skill: 'connector' },
+      { num: 4, answer: 'However', accept: ['Nevertheless', 'Still', 'Fortunately', 'Thankfully'], hint: 'A linking word that turns from the worry to something calming.', explanation: '"However, the captain assured everyone" — the passengers were worried, but the captain calmed them, so we need a word that shows a change of direction.', skill: 'connector' },
+      { num: 5, answer: 'had', accept: [], hint: '"By the time" points to something already finished earlier.', explanation: '"By the time we returned, we had made friends" — the past perfect shows the friendship happened before the return.', skill: 'tense' },
+    ],
+  },
+  {
+    id: 'cc-p5-05',
+    level: 'P5',
+    title: 'The Charity Run',
+    text:
+      'Our school organised a charity run to raise money {{1}} children with special needs. Each of us found sponsors who promised to donate two dollars for every lap {{2}} completed. Although the sun was blazing, nobody gave {{3}}. My best friend, {{4}} had hurt her ankle the week before, cheered us on from the side of the track. Altogether, we raised more than ten thousand dollars, {{5}} was far more than our principal had hoped for.',
+    blanks: [
+      { num: 1, answer: 'for', accept: [], hint: 'Which short word tells us who the money will help?', explanation: '"raise money for children with special needs" — "for" shows who will benefit.', skill: 'preposition' },
+      { num: 2, answer: 'we', accept: [], hint: 'Who ran the laps? Look at "Each of us".', explanation: '"every lap we completed" — the pupils telling the story ran the laps, so the word is "we".', skill: 'reference' },
+      { num: 3, answer: 'up', accept: [], hint: 'Which word follows "gave" to mean "stopped trying"?', explanation: '"nobody gave up" — "give up" means to stop trying. The hot sun made it hard, but everyone kept going.', skill: 'collocation' },
+      { num: 4, answer: 'who', accept: [], hint: 'A word that adds information about a person.', explanation: '"My best friend, who had hurt her ankle" — "who" starts the extra information about a person.', skill: 'reference' },
+      { num: 5, answer: 'which', accept: [], hint: 'After a comma, which word adds information about the whole amount?', explanation: '"ten thousand dollars, which was far more than hoped" — "which" after a comma adds information about the amount. "that" is not used after a comma.', skill: 'reference' },
+    ],
+  },
+  {
+    id: 'cc-p5-06',
+    level: 'P5',
+    title: 'Grandpa and the Radio',
+    text:
+      'Before television became common, many families gathered {{1}} the radio every evening. Grandpa told me that he used to listen {{2}} stories and songs with his brothers. Whenever a new episode of their favourite drama {{3}} broadcast, the whole street would fall silent. Today, Grandpa still prefers the radio {{4}} television because it lets him picture the scenes for himself. He says that {{5}} the pictures are in your head, every story feels more alive.',
+    blanks: [
+      { num: 1, answer: 'around', accept: ['round', 'near', 'by', 'beside'], hint: 'A position word for people sitting in a circle near something.', explanation: '"gathered around the radio" — the family sat in a group close to the radio.', skill: 'preposition' },
+      { num: 2, answer: 'to', accept: [], hint: 'Which short word always follows "listen"?', explanation: '"listen to stories" — we always "listen to" something.', skill: 'collocation' },
+      { num: 3, answer: 'was', accept: [], hint: 'The drama did not broadcast itself. Which past form of "be" fits one episode?', explanation: '"a new episode was broadcast" — the episode was sent out by the station, so we need the passive "was broadcast".', skill: 'tense' },
+      { num: 4, answer: 'to', accept: ['over'], hint: 'Which word follows "prefers A" before "B"?', explanation: '"prefers the radio to television" — we "prefer one thing to another". "over" is also accepted.', skill: 'collocation' },
+      { num: 5, answer: 'when', accept: ['if', 'because', 'since', 'as'], hint: 'A linking word that sets up the condition for the story feeling alive.', explanation: '"when the pictures are in your head, every story feels more alive" — the first part gives the situation that makes the second part true.', skill: 'connector' },
+    ],
+  },
+  {
+    id: 'cc-p5-07',
+    level: 'P5',
+    title: 'Staying Safe Online',
+    text:
+      'Our form teacher reminded us to be careful {{1}} we use the Internet. She explained that we should never share our passwords, {{2}} with our closest friends. If a stranger sends us a message, we should tell a trusted adult {{3}} replying. She also warned us that not everything we read online is true, {{4}} we must check facts with reliable sources. By the end of the lesson, all of us understood why staying safe online is {{5}} important as staying safe on the roads.',
+    blanks: [
+      { num: 1, answer: 'when', accept: ['whenever', 'while'], hint: 'A time word for the moments we go online.', explanation: '"be careful when we use the Internet" — "when" tells us the time to be careful.', skill: 'connector' },
+      { num: 2, answer: 'even', accept: [], hint: 'A word that shows the most surprising case: not even best friends.', explanation: '"never share our passwords, even with our closest friends" — "even" stresses that the rule has no exceptions.', skill: 'grammar-clue' },
+      { num: 3, answer: 'before', accept: [], hint: 'A time word: tell an adult first, reply later.', explanation: '"tell a trusted adult before replying" — "before" puts telling an adult first.', skill: 'connector' },
+      { num: 4, answer: 'so', accept: [], hint: 'A linking word that shows what we must do as a result.', explanation: '"not everything online is true, so we must check facts" — "so" introduces the result.', skill: 'connector' },
+      { num: 5, answer: 'as', accept: [], hint: 'Which word pairs with the "as" that comes after "important"?', explanation: '"as important as" — "as … as" compares two things that are equal.', skill: 'grammar-clue' },
+    ],
+  },
+  {
+    id: 'cc-p5-08',
+    level: 'P5',
+    title: "Grandma's Lucky Beliefs",
+    text:
+      'My grandmother has many old beliefs {{1}} luck. She will not sweep the floor on the first day of Chinese New Year {{2}} she might sweep the good luck away. When I asked {{3}} she really believed it, she laughed and said it was simply a family tradition. Even so, she {{4}} followed it every year since she was a little girl. I think traditions like these are worth keeping, {{5}} there is no proof that they work.',
+    blanks: [
+      { num: 1, answer: 'about', accept: [], hint: 'Which short word tells us what the beliefs are on?', explanation: '"beliefs about luck" — "about" introduces the topic of the beliefs.', skill: 'preposition' },
+      { num: 2, answer: 'because', accept: ['as', 'since'], hint: 'A linking word that gives her reason.', explanation: '"will not sweep … because she might sweep the good luck away" — "because" gives the reason.', skill: 'connector' },
+      { num: 3, answer: 'whether', accept: ['if'], hint: 'A word that starts a yes-or-no question inside a sentence.', explanation: '"asked whether she really believed it" — "whether" (or "if") brings in a yes-or-no question.', skill: 'connector' },
+      { num: 4, answer: 'has', accept: [], hint: '"Every year since she was a little girl" goes from the past up to now.', explanation: '"she has followed it every year since she was a little girl" — "since" with an action that is still going on needs the present perfect.', skill: 'tense' },
+      { num: 5, answer: 'although', accept: ['though', 'even though', 'even if'], hint: 'A linking word that shows a contrast: worth keeping, yet unproven.', explanation: '"worth keeping, although there is no proof that they work" — "although" brings in the surprising contrast.', skill: 'connector' },
+    ],
+  },
 ];
 
 const P6 = [
@@ -223,6 +321,76 @@ const P6 = [
       { num: 3, answer: 'but', accept: [], hint: 'A connector that contrasts a tired hand with a clearer mind.', explanation: '"her hand was tired but her mind was clearer" — "but" links two contrasting clauses.', skill: 'connector' },
       { num: 4, answer: 'until', accept: [], hint: 'A time connector meaning "up to the moment".', explanation: '"double-checking each response carefully until the final bell rang" — "until" marks the end-point of the action.', skill: 'connector' },
       { num: 5, answer: 'more', accept: [], hint: 'A short word that pairs with "than" in a comparison.', explanation: '"more encouraging than she had expected" — "more … than" is the fixed comparative pair.', skill: 'grammar-clue' },
+    ],
+  },
+  {
+    id: 'cc-p6-04',
+    level: 'P6',
+    title: 'Caught in the Storm',
+    text:
+      'When the storm broke, the four hikers were still halfway {{1}} the hill. Within minutes, the narrow trail had turned into a stream of mud, and they had no choice {{2}} to take shelter under a rocky ledge. Their phones had {{3}} signal, so they could not call for help. Fortunately, a park ranger {{4}} had been patrolling the area spotted the light of their torches. Had she not noticed them, they {{5}} have spent the whole night in the cold.',
+    blanks: [
+      { num: 1, answer: 'up', accept: ['down'], hint: 'A direction word that goes with "halfway" and "the hill".', explanation: '"halfway up the hill" — they had climbed part of the way. "halfway down" is also accepted.', skill: 'preposition' },
+      { num: 2, answer: 'but', accept: [], hint: 'Which word completes "no choice ___ to"?', explanation: '"had no choice but to take shelter" — "no choice but to" means it was the only thing they could do.', skill: 'collocation' },
+      { num: 3, answer: 'no', accept: [], hint: 'A word that shows there was none at all, which is why they could not call.', explanation: '"Their phones had no signal, so they could not call" — the result clause tells us there was no signal.', skill: 'grammar-clue' },
+      { num: 4, answer: 'who', accept: ['that'], hint: 'A word that adds information about the ranger, a person.', explanation: '"a park ranger who had been patrolling the area" — "who" introduces information about a person.', skill: 'reference' },
+      { num: 5, answer: 'would', accept: ['might', 'could', 'may'], hint: '"Had she not noticed them" imagines a past that did not happen.', explanation: '"Had she not noticed them, they would have spent the night in the cold" — an imagined past result takes "would have".', skill: 'grammar-clue' },
+    ],
+  },
+  {
+    id: 'cc-p6-05',
+    level: 'P6',
+    title: 'Marching on National Day',
+    text:
+      'For weeks, our school band had been rehearsing for the National Day Parade. Although the practices were long and the sun was harsh, none of us complained {{1}} we knew how much the performance meant. On the morning of the parade, our conductor gathered us together and told us to enjoy every moment {{2}} than worry about mistakes. As we marched {{3}} the stand where the President sat, my heart was pounding with pride. The roar of the crowd was {{4}} loud that I could hardly hear my own trumpet. It was an experience I {{5}} never forget.',
+    blanks: [
+      { num: 1, answer: 'because', accept: ['as', 'since'], hint: 'A linking word that gives the reason nobody complained.', explanation: '"none of us complained because we knew how much it meant" — "because" gives the reason.', skill: 'connector' },
+      { num: 2, answer: 'rather', accept: [], hint: 'Which word pairs with "than" to show a preference?', explanation: '"enjoy every moment rather than worry about mistakes" — "rather than" means "instead of".', skill: 'grammar-clue' },
+      { num: 3, answer: 'past', accept: ['towards', 'toward', 'before'], hint: 'A movement word for going by something.', explanation: '"marched past the stand" — "past" means moving by something and beyond it.', skill: 'preposition' },
+      { num: 4, answer: 'so', accept: [], hint: 'Which word pairs with "that" later in the sentence?', explanation: '"so loud that I could hardly hear" — "so … that" links a quality to its result.', skill: 'connector' },
+      { num: 5, answer: 'will', accept: ['shall', 'would', 'can'], hint: 'A helping verb for something you are sure about in the future.', explanation: '"an experience I will never forget" — the writer is sure the memory will last.', skill: 'tense' },
+    ],
+  },
+  {
+    id: 'cc-p6-06',
+    level: 'P6',
+    title: "A Day at Mum's Work",
+    text:
+      'During the school holidays, I followed my mother to the hospital {{1}} she works as a nurse. I had always imagined her job to be simple, but I was wrong. She hardly had time to sit down, let {{2}} eat her lunch. Every patient was treated with patience and care, regardless {{3}} how busy the ward became. When an elderly man grew anxious, she held his hand and spoke gently until he calmed {{4}}. On the way home, I told her that I finally understood {{5}} she always comes home so tired.',
+    blanks: [
+      { num: 1, answer: 'where', accept: [], hint: 'A word that adds information about a place.', explanation: '"the hospital where she works" — "where" introduces information about a place.', skill: 'reference' },
+      { num: 2, answer: 'alone', accept: [], hint: 'Which word completes "let ___" meaning "and certainly not"?', explanation: '"hardly had time to sit down, let alone eat her lunch" — "let alone" means the second thing was even less possible.', skill: 'collocation' },
+      { num: 3, answer: 'of', accept: [], hint: 'Which short word always follows "regardless"?', explanation: '"regardless of how busy the ward became" — "regardless of" means "no matter".', skill: 'collocation' },
+      { num: 4, answer: 'down', accept: [], hint: 'Which word follows "calmed" to mean "became calm"?', explanation: '"until he calmed down" — "calm down" means to become calm.', skill: 'collocation' },
+      { num: 5, answer: 'why', accept: [], hint: 'A word that starts the reason the writer now understands.', explanation: '"understood why she always comes home so tired" — "why" introduces the reason.', skill: 'reference' },
+    ],
+  },
+  {
+    id: 'cc-p6-07',
+    level: 'P6',
+    title: 'The Army Open House',
+    text:
+      'Last month, my cousin, {{1}} is serving his National Service, invited our family to an army open house. We watched soldiers abseil down a tall tower and then {{2}} a demonstration of how they rescue people after a disaster. My younger brother was especially fascinated {{3}} the armoured vehicles and asked endless questions. My cousin explained that the training was tough, but it had taught him discipline and how to work {{4}} part of a team. {{5}} the end of the day, my brother announced that he could not wait to serve too.',
+    blanks: [
+      { num: 1, answer: 'who', accept: [], hint: 'After a comma, which word adds information about a person?', explanation: '"my cousin, who is serving his National Service" — "who" adds information about a person.', skill: 'reference' },
+      { num: 2, answer: 'watched', accept: ['saw', 'enjoyed', 'attended'], hint: 'A past-tense verb for what the family did at the demonstration.', explanation: '"and then watched a demonstration" — the verb must be in the past to match "We watched soldiers abseil".', skill: 'tense' },
+      { num: 3, answer: 'by', accept: ['with'], hint: 'Which short word follows "fascinated"?', explanation: '"fascinated by the armoured vehicles" — "fascinated by" names what held his interest.', skill: 'collocation' },
+      { num: 4, answer: 'as', accept: [], hint: 'Which word means "in the role of"?', explanation: '"work as part of a team" — "as" means in the role of.', skill: 'preposition' },
+      { num: 5, answer: 'By', accept: ['At', 'Towards'], hint: 'A time word for the moment the day finished.', explanation: '"By the end of the day" — by the time the day was over. "At the end of the day" is also accepted.', skill: 'preposition' },
+    ],
+  },
+  {
+    id: 'cc-p6-08',
+    level: 'P6',
+    title: 'Saving Injured Wildlife',
+    text:
+      'Every year, many wild animals are injured {{1}} speeding cars on roads that cut through forests. A group of volunteers has set up a centre to care for these animals {{2}} they are strong enough to return to the wild. Last week, they rescued a pangolin {{3}} leg had been badly hurt. The volunteers believe that {{4}} more drivers slowed down near forest roads, fewer animals would be harmed. They hope {{5}} building more wildlife bridges will help animals cross safely.',
+    blanks: [
+      { num: 1, answer: 'by', accept: [], hint: 'Which word names the cause after "are injured"?', explanation: '"are injured by speeding cars" — in a passive sentence, "by" names what did the action.', skill: 'preposition' },
+      { num: 2, answer: 'until', accept: ['till'], hint: 'A time word meaning "up to the moment that".', explanation: '"care for these animals until they are strong enough" — "until" marks when the care ends.', skill: 'connector' },
+      { num: 3, answer: 'whose', accept: [], hint: 'A word that shows the leg belongs to the pangolin.', explanation: '"a pangolin whose leg had been badly hurt" — "whose" shows belonging.', skill: 'reference' },
+      { num: 4, answer: 'if', accept: [], hint: '"would be harmed" later in the sentence tells you this is an imagined situation.', explanation: '"if more drivers slowed down, fewer animals would be harmed" — "if" with "would" imagines a situation.', skill: 'connector' },
+      { num: 5, answer: 'that', accept: [], hint: 'A word that introduces what they hope.', explanation: '"They hope that building more wildlife bridges will help" — "that" introduces the content of the hope.', skill: 'grammar-clue' },
     ],
   },
 ];

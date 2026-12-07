@@ -21201,3 +21201,32 @@ body.class-lesson-on .level-bar-wrapper {
   gap: 0.25rem 1.5rem;
   list-style: none;
 }
+
+/* Vocabulary by topic: word card list */
+.vt-word-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.vt-word {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  text-align: left;
+}
+.vt-say-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, #cbd5e1);
+  background: var(--color-surface, #fff);
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+.vt-word-text em {
+  opacity: 0.85;
+}

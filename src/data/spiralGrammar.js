@@ -1014,6 +1014,40 @@ export const SPIRAL_MATRIX = {
       questionDemand: 'Sentence whose context decides which of two real meanings is intended',
     },
   },
+  punctuation: {
+    P4: {
+      label: 'Capital Letters & Punctuation – Names, Lists and Speech',
+      focus: 'Capitalise proper nouns and punctuate lists and direct speech',
+      keyForms: ['Japan, Thursday, Mandarin', 'eggs, flour and sugar', '"I am home," said Mum.'],
+      questionDemand: 'Sentence with one missing capital or punctuation mark',
+    },
+    P5: {
+      label: 'Capital Letters & Punctuation – Apostrophes and Questions',
+      focus: 'Place apostrophes for ownership and missing letters, and tell real questions from reported ones',
+      keyForms: ["the pupils' bicycles", "it's vs its", 'I wonder where it is.'],
+      questionDemand: 'Sentence where the mark depends on meaning, not on one clue word',
+    },
+    P6: {
+      label: 'Capital Letters & Punctuation – Clauses and Colons',
+      focus: 'Punctuate opening clauses, extra information and lists after a full sentence',
+      keyForms: ['Although it rained, we played.', 'My friend, who lives nearby, is here.', 'three things: a, b and c'],
+      questionDemand: 'Longer sentence where a comma, colon or full stop must be chosen',
+    },
+  },
+  nounClauses: {
+    P5: {
+      label: 'Noun Clauses – That, Whether and What',
+      focus: 'Choose the word that starts a noun clause by what the clause is missing',
+      keyForms: ['told us that...', 'not sure whether...', 'what you heard'],
+      questionDemand: 'Sentence where only one linking word leaves the clause complete',
+    },
+    P6: {
+      label: 'Noun Clauses – Hidden Questions',
+      focus: 'Use statement order inside a bigger question or a reported question',
+      keyForms: ['where the bus stop is', 'what time the concert starts', 'where he had been'],
+      questionDemand: 'Question or report where word order and tense decide the answer',
+    },
+  },
   passiveVoice: {
     P5: {
       label: 'Passive Voice – Forming the Passive',

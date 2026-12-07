@@ -10,7 +10,16 @@ import { VOCAB_CATEGORIES, VOCAB_CATEGORY_KEYS } from '../data/vocabCategories.j
 import { checkPostAttempt } from '../modules/remediationRouter.js';
 import { getDueReviews, recordMcqAttempt } from '../modules/mcqReviewLane.js';
 import { getWordGloss } from '../data/vocabGlosses.js';
+import { VOCAB_TOPICS, getVocabTopic, topicWords } from '../data/vocabTopics.js';
+import {
+  buildTopicQuiz,
+  exampleSentence,
+  getTopicProgress,
+  isWordLearned,
+  recordTopicAnswer,
+} from '../modules/vocabTopicQuiz.js';
 import { escapeHtml, escapeAttr } from '../utils/escapeHtml.js';
+import { html } from '../utils/html.js';
 import { attachMcqAnswerLadder, attachGiriHint } from './mcqFeedback.js';
 import {
   filterMcqItemsForDifficulty,
@@ -202,6 +211,8 @@ export function showVocabMcqBrowser() {
         </section>`,
         })}
 
+        ${_renderTopicSection(selectedLevel)}
+
         <div class="sfq-actions"><button class="btn btn--ghost" id="vmcq-home">← Home</button></div>
       </div>`;
 
@@ -237,10 +248,117 @@ export function showVocabMcqBrowser() {
       });
     });
 
+    _container.querySelectorAll('[data-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        _renderTopicLesson(getVocabTopic(btn.dataset.topic), selectedLevel, selectedDifficulty);
+      });
+    });
+
     _container.querySelector('#vmcq-home')?.addEventListener('click', () => _onGoHome?.());
   };
 
   render();
+}
+
+function _topicsForLevel(level) {
+  return VOCAB_TOPICS.filter((t) => !level || t.levels.includes(level));
+}
+
+function _renderTopicSection(level) {
+  const topics = _topicsForLevel(level);
+  const body = topics.length
+    ? `<div class="mcq-skill-grid vt-topic-grid">
+        ${topics
+          .map((t) => {
+            const { learned, total } = getTopicProgress(t);
+            const done = learned === total;
+            return `
+            <button class="mcq-skill-card vt-topic-card" data-topic="${escapeAttr(t.id)}" aria-label="${escapeAttr(`${t.label}: ${learned} of ${total} words learned`)}">
+              <div class="mcq-skill-title">${t.icon} ${escapeHtml(t.label)}</div>
+              <p class="mcq-skill-sub"><span class="mcq-count-badge">${done ? '✅ ' : ''}${learned}/${total} words learned</span></p>
+            </button>`;
+          })
+          .join('')}
+      </div>`
+    : `<p class="mcq-browser-hint">Topic word sets start at P4. Choose P4, P5 or P6 above to see them.</p>`;
+  return `
+    <section class="mcq-browser-section" aria-labelledby="vt-topics-heading">
+      <h3 class="mcq-browser-heading" id="vt-topics-heading">📚 Learn Words by Topic</h3>
+      <p class="mcq-browser-hint">Pick a topic. First read the 12 words and what they mean, then answer a question on each one. A word is learned once you get it right twice.</p>
+      ${body}
+    </section>`;
+}
+
+const TOPIC_GROUP_LABELS = {
+  noun: 'Naming words (nouns)',
+  verb: 'Doing words (verbs)',
+  adjective: 'Describing words (adjectives)',
+  saying: 'Sayings',
+};
+
+function _renderTopicLesson(topic, level, difficulty) {
+  if (!_container || !topic) return showVocabMcqBrowser();
+  const words = topicWords(topic);
+  const groups = [...new Set(words.map((w) => w.group))];
+  const { learned, total } = getTopicProgress(topic);
+  const wordRow = (w) => html`
+    <li class="vt-word">
+      <button type="button" class="vt-say-btn" data-say="${w.word}" aria-label="${`Hear ${w.word}`}">🔊</button>
+      <span class="vt-word-text"><strong>${w.word}</strong>${isWordLearned(topic.id, w.word) ? ' ✅' : ''} — ${w.meaning}<br><em>${exampleSentence(w)}</em></span>
+    </li>`;
+  const groupBlock = (g) => html`
+    <div class="mcq-rule-section">
+      <p class="mcq-rule-label">${TOPIC_GROUP_LABELS[g] || g}</p>
+      <ul class="vt-word-list">${words.filter((w) => w.group === g).map(wordRow)}</ul>
+    </div>`;
+  _container.innerHTML = html`
+    <div class="mcq-rule-card vt-lesson" role="region" aria-label="${`Words for ${topic.label}`}">
+      <div class="mcq-rule-icon">${topic.icon}</div>
+      <h2 class="mcq-rule-title">${topic.label}</h2>
+      <p class="mcq-rule-intro">Read each word, what it means and how it is used. Tap 🔊 to hear it. Then try the quiz. (${learned}/${total} learned)</p>
+      ${groups.map(groupBlock)}
+      <div class="sfq-actions">
+        <button class="btn btn--primary" id="vt-start">Start the quiz →</button>
+        <button class="btn btn--ghost" id="vt-back">← Back to topics</button>
+      </div>
+    </div>`.toString();
+
+  // Open the word card at its first word, not wherever the topic list was scrolled to.
+  for (let el = _container; el; el = el.parentElement) el.scrollTop = 0;
+  window.scrollTo?.(0, 0);
+
+  _container.querySelectorAll('[data-say]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const entry = words.find((w) => w.word === btn.dataset.say);
+      if (!entry) return;
+      try {
+        const { audio } = await import('../modules/audio.js');
+        audio.cancelSpeech?.();
+        await audio.speakText(`${entry.word}. ${entry.meaning}. ${exampleSentence(entry)}`);
+      } catch {
+        /* no voice on this device: the words are still on screen */
+      }
+    });
+  });
+  _container
+    .querySelector('#vt-start')
+    ?.addEventListener('click', () => _startTopic(topic, level, difficulty));
+  _container.querySelector('#vt-back')?.addEventListener('click', () => showVocabMcqBrowser());
+}
+
+function _startTopic(topic, level, difficulty = _difficulty) {
+  _difficulty = MCQ_DIFFICULTIES[difficulty]?.key || 'normal';
+  _scope = { level, category: null, topic: topic.id, label: topic.label, difficulty: _difficulty };
+  _items = buildTopicQuiz(topic, { level });
+  _idx = 0;
+  _correct = 0;
+  _streak = 0;
+  _maxStreak = 0;
+  _missed = [];
+  _sessionSkillStats = {};
+  _isRecovery = false;
+  _ruleCardsShown = MAX_RULE_CARDS_PER_SESSION; // the word card was the lesson
+  _renderQuestion();
 }
 
 function _adaptiveShuffle(items) {
@@ -251,7 +369,14 @@ function _adaptiveShuffle(items) {
   });
 }
 
-function _startScope({ level = null, category = null, label = '', difficulty = _difficulty } = {}) {
+function _startScope({
+  level = null,
+  category = null,
+  label = '',
+  difficulty = _difficulty,
+  topic = null,
+} = {}) {
+  if (topic && getVocabTopic(topic)) return _startTopic(getVocabTopic(topic), level, difficulty);
   _difficulty = MCQ_DIFFICULTIES[difficulty]?.key || 'normal';
   _scope = {
     level,
@@ -353,7 +478,11 @@ function _renderQuestion() {
 
   // Teach before practice: the first time this profile meets a category in a
   // mixed session, show its rule card first (scoped sessions teach at start).
-  if (!_hasBeenTaught(item.category) && _ruleCardsShown < MAX_RULE_CARDS_PER_SESSION) {
+  if (
+    !item.topic &&
+    !_hasBeenTaught(item.category) &&
+    _ruleCardsShown < MAX_RULE_CARDS_PER_SESSION
+  ) {
     return _renderRuleCard(item.category, () => _renderQuestion());
   }
 
@@ -438,6 +567,7 @@ function _renderQuestion() {
       stat.total += 1;
       if (ok) stat.correct += 1;
 
+      if (item.topic) recordTopicAnswer(item.topic, item.answer, ok);
       questMastery.updateSkill('vocabMcq', item.category, ok);
       // Misses enter the spaced-review lane; recovered items leave it.
       // Recovery rounds hold the review box: answering correctly seconds
@@ -454,7 +584,7 @@ function _renderQuestion() {
     extraHtml: (_chosen, ok) => {
       // Teach the word itself on every reveal — a right guess is not yet
       // knowledge, and a wrong answer deserves the actual meaning.
-      const gloss = getWordGloss(item.answer);
+      const gloss = item.topicMeaning || getWordGloss(item.answer);
       let html = gloss
         ? `<p class="tf-section tf-section--wordcard"><span class="tf-section__icon" aria-hidden="true">📖</span> <strong>${escapeHtml(item.answer)}</strong> — ${escapeHtml(gloss)}</p>`
         : '';
@@ -622,10 +752,11 @@ function _renderDone() {
       <p class="sfq-instruction">${_correct}/${total} correct · ${accuracy}%</p>
       ${_maxStreak >= 3 ? `<p class="sfq-instruction">${_maxStreak >= 10 ? '🔥' : _maxStreak >= 5 ? '⚡' : '✨'} Best streak: ${_maxStreak} in a row</p>` : ''}
       <p class="sfq-instruction">${accuracy >= 90 ? 'Outstanding!' : accuracy >= 70 ? 'Great work — keep practising!' : accuracy > 0 ? 'Good effort — mistakes are how we learn!' : 'Keep trying — you can do it!'}</p>
-      ${skillRows}${focusTip}${nextStepHtml}
+      ${_topicDoneHtml()}${skillRows}${focusTip}${nextStepHtml}
       <div class="sfq-actions">
         ${hasMissed ? `<button class="btn btn--primary" id="vmcq-recovery">🔄 Recovery Round (${_missed.length})</button>` : ''}
         <button class="btn ${hasMissed ? 'btn--ghost' : 'btn--primary'}" id="vmcq-replay">Replay</button>
+        ${_scope.topic ? '<button class="btn btn--ghost" id="vt-words">📚 See the words again</button>' : ''}
         <button class="btn btn--ghost" id="vmcq-menu">Back to Skill Menu</button>
       </div>
     </div>`;
@@ -634,4 +765,20 @@ function _renderDone() {
     _container.querySelector('#vmcq-recovery')?.addEventListener('click', () => _startRecovery());
   _container.querySelector('#vmcq-replay')?.addEventListener('click', () => _startScope(_scope));
   _container.querySelector('#vmcq-menu')?.addEventListener('click', () => showVocabMcqBrowser());
+  _container
+    .querySelector('#vt-words')
+    ?.addEventListener('click', () =>
+      _renderTopicLesson(getVocabTopic(_scope.topic), _scope.level, _difficulty),
+    );
+}
+
+function _topicDoneHtml() {
+  const topic = _scope.topic ? getVocabTopic(_scope.topic) : null;
+  if (!topic) return '';
+  const { learned, total } = getTopicProgress(topic);
+  const next =
+    learned === total
+      ? 'You have learned every word in this topic. Try using three of them in your next piece of writing.'
+      : 'Play again: words you got right come back inside a sentence, so you practise using them.';
+  return `<p class="mcq-next-step">📚 <strong>${escapeHtml(topic.label)}:</strong> ${learned}/${total} words learned. ${escapeHtml(next)}</p>`;
 }
