@@ -9,11 +9,12 @@
 import { LOWER_ROWS } from './lower.js';
 import { UPPER_WORD_ROWS } from './upperWords.js';
 import { UPPER_TOPIC_ROWS } from './upperTopics.js';
+import { UPPER_THEME_ROWS } from './upperThemes.js';
 
 const LEVEL_ORDER = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
 
 /** All raw rows by plan category: [levels, q, answer, distractors, explanations][]. */
-export const VOCAB_EXTRA_ROWS = mergeRowSets([LOWER_ROWS, UPPER_WORD_ROWS, UPPER_TOPIC_ROWS]);
+export const VOCAB_EXTRA_ROWS = mergeRowSets([LOWER_ROWS, UPPER_WORD_ROWS, UPPER_TOPIC_ROWS, UPPER_THEME_ROWS]);
 
 function mergeRowSets(sets) {
   const out = {};

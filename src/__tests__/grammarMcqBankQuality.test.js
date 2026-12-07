@@ -91,14 +91,14 @@ describe('hand-written extra grammar rows', () => {
     list.map((row) => ({ category, row })),
   );
 
-  it('are well formed: a valid level range, 2 or 3 distractors, one feedback line per choice', () => {
+  it('are well formed: a valid level range, a blank or a question, 2 or 3 distractors, one feedback line per choice', () => {
     const bad = [];
     for (const { category, row } of rows) {
       const [range, q, answer, distractors, explanations] = row;
       const ok =
         levelsInRange(range).length > 0 &&
         typeof q === 'string' &&
-        q.includes('___') &&
+        /___|\?/.test(q) &&
         typeof answer === 'string' &&
         Array.isArray(distractors) &&
         distractors.length >= 2 &&

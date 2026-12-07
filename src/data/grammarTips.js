@@ -187,6 +187,16 @@ export const GRAMMAR_TIPS = {
     example: '"I enjoy swimming." — "She wants to swim." — "He avoided answering."',
     tip: 'Learn the verb pairs: enjoy/finish/avoid + -ing; want/hope/decide + to. After a preposition, always use -ing.',
   },
+  punctuation: {
+    rule: 'Capital letters start sentences and names (people, places, days, months, languages, and the word "I"). A comma separates list items and opening parts; a full stop, question mark or exclamation mark ends a sentence; an apostrophe shows ownership or missing letters.',
+    example: '"On Monday, Mei and I visited Japan." — "The girls\' bags" (many girls) — "It\'s raining" (it is).',
+    tip: 'Ask: is it a name? Then it needs a capital. Is it a question that the sentence itself asks? Then use a question mark. Can you say "it is"? Then write "it\'s".',
+  },
+  nounClauses: {
+    rule: 'A noun clause has its own subject and verb and works like a noun. Use "that" for a complete fact, "whether" for a yes or no idea, and "what" when the thing itself is missing.',
+    example: '"I know that she is honest." — "I wonder whether it will rain." — "What she wrote made us laugh."',
+    tip: 'Inside a bigger sentence, a hidden question uses statement order: "Can you tell me where the station is?", not "where is the station".',
+  },
   inversion: {
     rule: 'After negative openers like "Never", "Rarely", "Not only", or "Hardly", the auxiliary verb comes before the subject, like in a question.',
     example: '"Never have I seen such rain." — "Not only did she win, but she also set a record."',

@@ -9,11 +9,12 @@
 import { EARLY_ROWS } from './early.js';
 import { MIDDLE_ROWS } from './middle.js';
 import { UPPER_ROWS } from './upper.js';
+import { UNIT_ROWS } from './units.js';
 
 const LEVEL_ORDER = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
 
 /** All raw rows by category: [levels, q, answer, distractors, explanations][]. */
-export const GRAMMAR_EXTRA_ROWS = mergeRowSets([EARLY_ROWS, MIDDLE_ROWS, UPPER_ROWS]);
+export const GRAMMAR_EXTRA_ROWS = mergeRowSets([EARLY_ROWS, MIDDLE_ROWS, UPPER_ROWS, UNIT_ROWS]);
 
 function mergeRowSets(sets) {
   const out = {};
