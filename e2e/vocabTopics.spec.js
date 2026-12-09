@@ -49,21 +49,23 @@ test('a topic teaches its words, then quizzes them and counts what is learned', 
   page,
 }) => {
   await openVocab(page);
-  const card = page.locator('[data-topic="travel"]');
+  // A P5 child gets the harder set of each topic.
+  await expect(page.locator('[data-topic="travel"]')).toHaveCount(0);
+  const card = page.locator('[data-topic="travel-upper"]');
   await expect(card).toContainText('0/12 words learned');
   await card.click();
 
   // The word card comes first: every word, its meaning and a sentence.
   await expect(page.locator('.vt-lesson')).toBeVisible();
   await expect(page.locator('.vt-word')).toHaveCount(12);
-  await expect(page.locator('.vt-lesson')).toContainText('passport');
+  await expect(page.locator('.vt-lesson')).toContainText('destination');
 
   await page.locator('#vt-start').click();
 
   for (let i = 0; i < 12; i += 1) {
     await expect(page.locator('.mcq-game')).toBeVisible();
-    // A first round asks every word by its meaning.
-    await expect(page.locator('.mcq-game .sfq-instruction').last()).toContainText('means');
+    // A first round asks every word school-style: a sentence with a blank.
+    await expect(page.locator('.mcq-game .sfq-instruction').last()).toContainText('___');
     // Pick choices in turn until the answer is shown (only the first try counts).
     const choices = page.locator('.pt-choice-btn');
     await choices.first().click();

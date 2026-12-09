@@ -284,7 +284,7 @@ function _renderTopicSection(level) {
   return `
     <section class="mcq-browser-section" aria-labelledby="vt-topics-heading">
       <h3 class="mcq-browser-heading" id="vt-topics-heading">📚 Learn Words by Topic</h3>
-      <p class="mcq-browser-hint">Pick a topic. First read the 12 words and what they mean, then answer a question on each one. A word is learned once you get it right twice.</p>
+      <p class="mcq-browser-hint">Pick a topic. First read the 12 words and what they mean, then answer a question on each one: fill in the blank first, then find the word closest in meaning. A word is learned once you get it right twice.</p>
       ${body}
     </section>`;
 }
@@ -466,9 +466,21 @@ function _renderClueWords(item) {
 /** Explicit task instruction, the way a teacher frames a question before pupils
  *  attempt it. Fill-in-the-blank stems and direct questions need different framing. */
 function _taskInstruction(item) {
+  if (item.taskInstruction) return item.taskInstruction;
   return /___/.test(item.q || '')
     ? 'Read the whole sentence first, then choose the word that fits the blank.'
     : 'Read the question carefully, then choose the best answer.';
+}
+
+/** The stem, with the tested word underlined for closest-meaning questions. */
+function _questionHtml(item) {
+  const q = item.q || '';
+  const safe = (item.underline || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = safe ? new RegExp(`\\b${safe}\\b`).exec(q) : null;
+  if (!m) return escapeHtml(q);
+  const at = m.index;
+  const end = at + item.underline.length;
+  return `${escapeHtml(q.slice(0, at))}<u class="vmcq-underline">${escapeHtml(item.underline)}</u>${escapeHtml(q.slice(end))}`;
 }
 
 function _renderQuestion() {
@@ -503,7 +515,7 @@ function _renderQuestion() {
       <p class="mcq-category-tag">${item.isReview ? '🔄 Review · ' : ''}${escapeHtml(_categoryLabel(item.category))}${_difficulty === 'challenge' ? ' · PSLE Challenge' : ''}</p>
       ${_difficulty === 'guided' && item.explain ? `<div class="mcq-learn-tip"><strong>📖 Before you answer:</strong> ${item.explain}</div>` : ''}
       <p class="mcq-task-instruction">${_taskInstruction(item)}</p>
-      <p class="sfq-instruction">${escapeHtml(item.q)}</p>
+      <p class="sfq-instruction">${_questionHtml(item)}</p>
       ${_difficulty === 'guided' ? _renderClueWords(item) : ''}
       <div class="pt-choices" role="group" aria-label="Answer choices">
         ${displayChoices.map((c) => `<button class="pt-choice-btn" data-choice="${escapeAttr(c)}" aria-label="Choose ${escapeAttr(c)}">${escapeHtml(c)}</button>`).join('')}
@@ -567,7 +579,7 @@ function _renderQuestion() {
       stat.total += 1;
       if (ok) stat.correct += 1;
 
-      if (item.topic) recordTopicAnswer(item.topic, item.answer, ok);
+      if (item.topic) recordTopicAnswer(item.topic, item.topicWord || item.answer, ok);
       questMastery.updateSkill('vocabMcq', item.category, ok);
       // Misses enter the spaced-review lane; recovered items leave it.
       // Recovery rounds hold the review box: answering correctly seconds
@@ -585,8 +597,9 @@ function _renderQuestion() {
       // Teach the word itself on every reveal — a right guess is not yet
       // knowledge, and a wrong answer deserves the actual meaning.
       const gloss = item.topicMeaning || getWordGloss(item.answer);
+      const glossWord = item.topicWord || item.answer;
       let html = gloss
-        ? `<p class="tf-section tf-section--wordcard"><span class="tf-section__icon" aria-hidden="true">📖</span> <strong>${escapeHtml(item.answer)}</strong> — ${escapeHtml(gloss)}</p>`
+        ? `<p class="tf-section tf-section--wordcard"><span class="tf-section__icon" aria-hidden="true">📖</span> <strong>${escapeHtml(glossWord)}</strong> — ${escapeHtml(gloss)}</p>`
         : '';
       if (ok) return html;
       const suggestion = checkPostAttempt('vocabMcq', item.category, false);

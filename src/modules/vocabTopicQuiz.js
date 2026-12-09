@@ -2,10 +2,12 @@
  * Vocabulary by topic: builds a quiz round from a topic's word set and keeps
  * track of which words the child has learned.
  *
- * Teaching order for each word: first "which word means …?" (recognise the
- * meaning), and once the child has got a word right, the word in a sentence
- * (use it in context). Choices for a sentence come from the same group of
- * four words in the topic (same part of speech), so the sentence decides.
+ * Questions follow the shapes children meet in school papers. First the
+ * word's sentence with a blank (choose the word that fits); once the child
+ * has got a word right, the same sentence with the word underlined (choose
+ * the word or phrase closest in meaning). Choices always come from the same
+ * group of four words in the topic (same part of speech), so the child must
+ * know the meaning and cannot rule choices out by word class.
  *
  * A word counts as learned after two right first answers, the latest one
  * right. Progress is kept in the store key `vocabTopicWords`.
@@ -67,41 +69,52 @@ export function exampleSentence(entry) {
   return entry.sentence.replace('___', entry.word);
 }
 
+function _sameGroupOthers(entry, words, rng) {
+  const sameGroup = words.filter((w) => w.group === entry.group && w.word !== entry.word);
+  return _shuffle(sameGroup, rng).slice(0, 3);
+}
+
+/**
+ * Closest in meaning, as in school papers: the sentence with the word
+ * underlined, and four words or phrases that could stand in its place.
+ * The wrong choices stand for other words of the same group, so every
+ * choice fits the grammar and only the meaning decides.
+ */
 function _meaningItem(topic, entry, words, level, rng) {
-  const others = _shuffle(
-    words.filter((w) => w.word !== entry.word),
-    rng,
-  ).slice(0, 3);
+  const others = _sameGroupOthers(entry, words, rng);
   const choices = _shuffle([entry, ...others], rng);
-  const kind = entry.group === 'saying' ? 'saying' : 'word';
+  const sentence = exampleSentence(entry);
   return {
     id: `vt-${topic.id}-${entry.word}-meaning`,
     level,
-    category: 'definitionMatch',
+    category: 'synonymContrast',
     subskill: 'topic_vocabulary',
     seedId: `vt:${topic.id}:${entry.word}:meaning`,
-    q: `Which ${kind} means "${entry.meaning}"?`,
-    questionType: 'question-response',
-    choices: choices.map((c) => c.word),
-    answer: entry.word,
-    explain: `Topic words: ${topic.label}. Match the meaning to the word.`,
+    q: sentence,
+    underline: entry.word,
+    taskInstruction: `Choose the word or phrase closest in meaning to the underlined ${entry.group === 'saying' ? 'words' : 'word'}.`,
+    questionType: 'closest-meaning',
+    choices: choices.map((c) => c.close),
+    answer: entry.close,
+    explain: `Topic words: ${topic.label}. Put each choice in place of the underlined part and keep the one that means the same.`,
     optionExplanations: Object.fromEntries(
       choices.map((c) => [
-        c.word,
+        c.close,
         c.word === entry.word
-          ? `"${c.word}" is correct. It means ${c.meaning}.`
-          : `"${c.word}" means ${c.meaning}.`,
+          ? `"${c.close}" is correct. "${entry.word}" means ${entry.meaning}.`
+          : `"${c.close}" is closer to "${c.word}", which means ${c.meaning}.`,
       ]),
     ),
     topic: topic.id,
+    topicWord: entry.word,
     topicMeaning: entry.meaning,
-    contextType: 'definition',
+    contextType: 'sentence',
   };
 }
 
+/** Fill in the blank: the sentence decides between four words of one group. */
 function _sentenceItem(topic, entry, words, level, rng) {
-  const sameGroup = words.filter((w) => w.group === entry.group && w.word !== entry.word);
-  const others = _shuffle(sameGroup, rng).slice(0, 3);
+  const others = _sameGroupOthers(entry, words, rng);
   const choices = _shuffle([entry, ...others], rng);
   return {
     id: `vt-${topic.id}-${entry.word}-sentence`,
@@ -123,6 +136,7 @@ function _sentenceItem(topic, entry, words, level, rng) {
       ]),
     ),
     topic: topic.id,
+    topicWord: entry.word,
     topicMeaning: entry.meaning,
     contextType: 'sentence',
   };
@@ -130,14 +144,15 @@ function _sentenceItem(topic, entry, words, level, rng) {
 
 /**
  * One round: every word in the topic once. A word the child has never got
- * right is asked by meaning; a word they have got right is asked in a
- * sentence. With { mode: 'meaning' | 'sentence' } every word uses that kind.
+ * right is asked as a fill-in-the-blank sentence; a word they have got right
+ * is asked as "closest in meaning to the underlined word". With
+ * { mode: 'sentence' | 'meaning' } every word uses that kind.
  */
 export function buildTopicQuiz(topic, { level = null, rng = Math.random, mode = null } = {}) {
   const words = topicWords(topic);
   const items = words.map((entry) => {
     const seen = getWordProgress(topic.id, entry.word);
-    const kind = mode || (seen && seen.right > 0 ? 'sentence' : 'meaning');
+    const kind = mode || (seen && seen.right > 0 ? 'meaning' : 'sentence');
     return kind === 'sentence'
       ? _sentenceItem(topic, entry, words, level, rng)
       : _meaningItem(topic, entry, words, level, rng);
