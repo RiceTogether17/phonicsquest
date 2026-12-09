@@ -4,8 +4,9 @@
  *
  * Teaching order for each word: first "which word means …?" (recognise the
  * meaning), and once the child has got a word right, the word in a sentence
- * (use it in context). Choices for a sentence come from the same group of
- * four words in the topic (same part of speech), so the sentence decides.
+ * (use it in context). Choices for both kinds come from the same group of
+ * four words in the topic (same part of speech), so the child must know the
+ * meaning and cannot rule choices out by word class.
  *
  * A word counts as learned after two right first answers, the latest one
  * right. Progress is kept in the store key `vocabTopicWords`.
@@ -67,11 +68,15 @@ export function exampleSentence(entry) {
   return entry.sentence.replace('___', entry.word);
 }
 
+function _sameGroupOthers(entry, words, rng) {
+  const sameGroup = words.filter((w) => w.group === entry.group && w.word !== entry.word);
+  return _shuffle(sameGroup, rng).slice(0, 3);
+}
+
 function _meaningItem(topic, entry, words, level, rng) {
-  const others = _shuffle(
-    words.filter((w) => w.word !== entry.word),
-    rng,
-  ).slice(0, 3);
+  // Same part of speech only: "a set of pages" must not be answerable just
+  // by spotting the one naming word among three doing words.
+  const others = _sameGroupOthers(entry, words, rng);
   const choices = _shuffle([entry, ...others], rng);
   const kind = entry.group === 'saying' ? 'saying' : 'word';
   return {
@@ -100,8 +105,7 @@ function _meaningItem(topic, entry, words, level, rng) {
 }
 
 function _sentenceItem(topic, entry, words, level, rng) {
-  const sameGroup = words.filter((w) => w.group === entry.group && w.word !== entry.word);
-  const others = _shuffle(sameGroup, rng).slice(0, 3);
+  const others = _sameGroupOthers(entry, words, rng);
   const choices = _shuffle([entry, ...others], rng);
   return {
     id: `vt-${topic.id}-${entry.word}-sentence`,

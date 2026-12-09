@@ -88,11 +88,13 @@ describe('topic quiz', () => {
     }
   });
 
-  it('offers only same-group words as choices for a sentence', () => {
+  it('offers only same-group words as choices, so word class never gives the answer away', () => {
     for (const t of VOCAB_TOPICS) {
       const groupOf = Object.fromEntries(topicWords(t).map((w) => [w.word, w.group]));
-      for (const item of buildTopicQuiz(t, { mode: 'sentence' })) {
-        for (const c of item.choices) expect(groupOf[c]).toBe(groupOf[item.answer]);
+      for (const mode of ['meaning', 'sentence']) {
+        for (const item of buildTopicQuiz(t, { mode })) {
+          for (const c of item.choices) expect(groupOf[c]).toBe(groupOf[item.answer]);
+        }
       }
     }
   });
