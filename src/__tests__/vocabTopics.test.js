@@ -89,6 +89,34 @@ describe('topic word sets', () => {
   });
 });
 
+describe('topic word sets by level', () => {
+  const p4 = VOCAB_TOPICS.filter((t) => t.levels.includes('P4'));
+  const upper = VOCAB_TOPICS.filter((t) => t.levels.includes('P5'));
+
+  it('give P4 the common set and P5 and P6 a harder set for every topic', () => {
+    expect(p4.length).toBeGreaterThan(0);
+    for (const t of p4) {
+      expect(t.levels, t.id).toEqual(['P4']);
+      const hard = VOCAB_TOPICS.find((u) => u.id === `${t.id}-upper`);
+      expect(hard, t.id).toBeTruthy();
+      expect(hard.levels).toEqual(['P5', 'P6']);
+      expect(hard.label).toBe(t.label);
+    }
+    expect(upper.length).toBe(p4.length);
+  });
+
+  it('never repeat a P4 word in the harder set of the same topic', () => {
+    const bad = [];
+    for (const t of p4) {
+      const easy = new Set(topicWords(t).map((w) => w.word.toLowerCase()));
+      const hard = VOCAB_TOPICS.find((u) => u.id === `${t.id}-upper`);
+      for (const w of topicWords(hard))
+        if (easy.has(w.word.toLowerCase())) bad.push(`${t.id}: ${w.word}`);
+    }
+    expect(bad, bad.join('\n')).toEqual([]);
+  });
+});
+
 describe('topic quiz', () => {
   beforeEach(() => store.set('vocabTopicWords', {}));
 

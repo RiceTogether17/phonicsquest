@@ -14,7 +14,9 @@
  * Kept in its own lazy chunk (see vite.config.js).
  */
 
-export const VOCAB_TOPICS = [
+import { UPPER_TOPIC_WORDS } from './vocabTopicsUpper.js';
+
+const P4_TOPICS = [
   {
     id: 'competition',
     label: 'Sport and Competition',
@@ -44,12 +46,12 @@ export const VOCAB_TOPICS = [
       ['password', 'noun', 'a secret word that lets only you into an account', 'Never tell anyone your ___, not even your best friend.', 'secret code'],
       ['virus', 'noun', 'a harmful program that can damage a computer and spread', 'A nasty computer ___ deleted all of Dad\'s files.', 'harmful program'],
       ['website', 'noun', 'a set of pages on the Internet', 'The school ___ shows the dates of every holiday.', 'web page'],
-      ['screen', 'noun', 'the flat part of a device that shows pictures and words', 'Do not sit too close to the ___ when you use the tablet.', 'display'],
+      ['cursor', 'noun', 'the small arrow or line on a screen that shows where you are pointing', 'Move the ___ to the top corner and click the red cross.', 'pointer'],
       ['download', 'verb', 'to copy something from the Internet onto your device', 'Ask a parent before you ___ a new game.', 'get'],
       ['upload', 'verb', 'to send something from your device onto the Internet', 'Our teacher asked us to ___ our project to the class page.', 'post'],
-      ['delete', 'verb', 'to remove something so that it is gone', 'If you ___ that file, you will lose all your work.', 'erase'],
+      ['scroll', 'verb', 'to move up or down a page on a screen', 'You have to ___ down to see the last question.', 'slide'],
       ['browse', 'verb', 'to look through pages without searching for one thing', 'I like to ___ the library catalogue for new books.', 'look through'],
-      ['online', 'adjective', 'connected to the Internet', 'The ___ quiz will close at midnight.', 'Internet'],
+      ['wireless', 'adjective', 'working without cables', 'The ___ mouse runs on a small battery.', 'cordless'],
       ['digital', 'adjective', 'stored or shown by a computer, using numbers', 'This ___ watch shows the time in numbers instead of with hands.', 'electronic'],
       ['secure', 'adjective', 'safe and protected from danger', 'Use a long password to keep your account ___.', 'protected'],
       ['portable', 'adjective', 'light and small enough to carry around', 'A laptop is ___, so you can use it anywhere.', 'easy to carry'],
@@ -88,11 +90,11 @@ export const VOCAB_TOPICS = [
       ['stretch', 'verb', 'to make your body as long as possible to loosen it', 'Always ___ your legs before you start a run.', 'loosen'],
       ['recover', 'verb', 'to get better after an illness or injury', 'It took Ravi two weeks to ___ from his sprained ankle.', 'heal'],
       ['breathe', 'verb', 'to take air in and out of your body', 'Swimmers learn to ___ out slowly under the water.', 'blow'],
-      ['sweat', 'verb', 'to give out salty water through your skin when hot', 'After an hour of football, we began to ___ a lot.', 'perspire'],
+      ['perspire', 'verb', 'to give off drops of water through your skin when you are hot', 'After an hour of football, we began to ___ a lot.', 'sweat'],
       ['energetic', 'adjective', 'full of energy and very active', 'The ___ puppy ran round the garden ten times.', 'lively'],
       ['exhausted', 'adjective', 'extremely tired', 'After the long hike, we were so ___ that we fell asleep at once.', 'worn out'],
       ['nutritious', 'adjective', 'full of the things your body needs to grow', 'Brown rice is more ___ than white bread.', 'healthy'],
-      ['active', 'adjective', 'moving about and doing things a lot', 'Grandma stays ___ by walking in the park every day.', 'fit'],
+      ['agile', 'adjective', 'able to move quickly and easily', 'The ___ goalkeeper dived and caught the ball.', 'nimble'],
     ],
   },
   {
@@ -112,7 +114,7 @@ export const VOCAB_TOPICS = [
       ['hilarious', 'adjective', 'extremely funny', 'The comedy was so ___ that I laughed until I cried.', 'very funny'],
       ['thrilling', 'adjective', 'very exciting', 'The roller coaster ride was so ___ that we screamed with excitement the whole way.', 'exciting'],
       ['dull', 'adjective', 'boring and not interesting', 'The film was so ___ that half the audience fell asleep.', 'boring'],
-      ['famous', 'adjective', 'known by very many people', 'The ___ singer was surrounded by fans asking for photos.', 'well-known'],
+      ['spectacular', 'adjective', 'very exciting and impressive to look at', 'The fireworks display was ___.', 'dazzling'],
     ],
   },
   {
@@ -147,7 +149,7 @@ export const VOCAB_TOPICS = [
       ['craft', 'noun', 'making things skilfully with your hands', 'At the ___ fair, people sold handmade baskets and pottery.', 'handiwork'],
       ['relax', 'verb', 'to rest and become calm', 'After a busy week, I like to ___ with a good book.', 'unwind'],
       ['explore', 'verb', 'to travel around a place to find out about it', 'We spent the afternoon trying to ___ the old island.', 'look around'],
-      ['create', 'verb', 'to make something new', 'With some clay, you can ___ a little animal.', 'make'],
+      ['assemble', 'verb', 'to fit parts together to make something', 'It took me two hours to ___ the model plane.', 'put together'],
       ['gather', 'verb', 'to collect things together', 'At the beach, the children ___ shells for their art project.', 'collect'],
       ['keen', 'adjective', 'very interested in something and eager to do it', 'Priya is ___ on reading and finishes three books a week.', 'eager'],
       ['creative', 'adjective', 'good at thinking of new ideas and making things', 'The ___ girl turned old bottles into flower vases.', 'inventive'],
@@ -208,7 +210,7 @@ export const VOCAB_TOPICS = [
       ['renovate', 'verb', 'to repair and improve an old building', 'We will ___ our kitchen and put in new cabinets.', 'redo'],
       ['relocate', 'verb', 'to move to a different home or place', 'Next month, we will ___ to a bigger flat in Punggol.', 'move'],
       ['decorate', 'verb', 'to make a place look nicer with pretty things', 'We ___ the living room with lanterns every year.', 'brighten up'],
-      ['tidy', 'verb', 'to put things back in their places', 'Please ___ your room before your friends come over.', 'clean up'],
+      ['furnish', 'verb', 'to put furniture into a room or home', 'We will ___ the new flat with a sofa and two beds.', 'fit out'],
       ['spacious', 'adjective', 'having a lot of room inside', 'The new flat is ___, with three big bedrooms.', 'roomy'],
       ['cramped', 'adjective', 'too small for the people or things in it', 'Six of us in one small room felt very ___.', 'squashed'],
       ['cosy', 'adjective', 'warm, comfortable and safe', 'The little reading corner was ___, with soft cushions and a lamp.', 'snug'],
@@ -229,7 +231,7 @@ export const VOCAB_TOPICS = [
       ['simmer', 'verb', 'to cook gently, just below boiling', 'Let the soup ___ on a low fire for an hour.', 'cook gently'],
       ['grate', 'verb', 'to rub food on a rough tool to make thin shreds', 'Please ___ the cheese over the pasta.', 'shred'],
       ['marinate', 'verb', 'to soak meat in a sauce to add flavour', 'We ___ the chicken in soy sauce overnight.', 'soak'],
-      ['delicious', 'adjective', 'tasting very good', 'The durian cake was so ___ that I asked for another slice.', 'tasty'],
+      ['appetising', 'adjective', 'looking or smelling good enough to make you hungry', 'The ___ smell of fried chicken made my stomach rumble.', 'tempting'],
       ['bland', 'adjective', 'having very little taste', 'Without salt, the porridge was ___.', 'tasteless'],
       ['crispy', 'adjective', 'hard and dry in a pleasant way, making a crunch', 'The fried chicken skin was golden and ___.', 'crunchy'],
       ['raw', 'adjective', 'not cooked', 'Wash your hands after touching ___ meat.', 'uncooked'],
@@ -290,8 +292,8 @@ export const VOCAB_TOPICS = [
       ['speech', 'noun', 'a talk given to an audience', 'The class captain gave a short ___ on Teachers\' Day.', 'talk'],
       ['argument', 'noun', 'a talk between people who disagree, often angrily', 'The two boys had a loud ___ over who should go first.', 'quarrel'],
       ['talkative', 'adjective', 'liking to talk a lot', 'My ___ cousin chatted all the way to Malaysia.', 'chatty'],
-      ['silent', 'adjective', 'making no sound at all', 'The hall fell ___ when the results were read out.', 'quiet'],
-      ['polite', 'adjective', 'speaking with good manners', 'Always use a ___ voice when you ask for help.', 'courteous'],
+      ['hushed', 'adjective', 'very quiet', 'The hall fell ___ when the results were read out.', 'still'],
+      ['courteous', 'adjective', 'polite and respectful', 'Always use a ___ voice when you ask for help.', 'well-mannered'],
       ['blunt', 'adjective', 'saying exactly what you think, without being gentle', 'She was so ___ that she told him his drawing was ugly.', 'frank'],
     ],
   },
@@ -323,7 +325,7 @@ export const VOCAB_TOPICS = [
     words: [
       ['legend', 'noun', 'an old story about the past that may not be true', 'According to an old ___, a princess once lived on this island.', 'folk tale'],
       ['fable', 'noun', 'a short story, often about animals, that teaches a lesson', 'The ___ of the tortoise and the hare teaches us that slow and steady wins the race.', 'moral tale'],
-      ['hero', 'noun', 'a brave person admired for good deeds', 'The ___ of the story saved the village from the dragon.', 'main character'],
+      ['villain', 'noun', 'the bad character in a story', 'In the end, the ___ of the story was locked away forever.', 'wrongdoer'],
       ['creature', 'noun', 'any living animal, especially a strange one', 'A huge ___ with three heads guarded the cave.', 'beast'],
       ['exaggerate', 'verb', 'to make something sound bigger or better than it is', 'Fishermen often ___ the size of the fish they caught.', 'overstate'],
       ['vanish', 'verb', 'to disappear suddenly', 'With a puff of smoke, the wizard seemed to ___.', 'disappear'],
@@ -332,7 +334,7 @@ export const VOCAB_TOPICS = [
       ['ancient', 'adjective', 'very, very old', 'The ___ temple was built over a thousand years ago.', 'very old'],
       ['magical', 'adjective', 'having special powers that cannot be explained', 'The ___ sword glowed whenever danger was near.', 'enchanted'],
       ['far-fetched', 'adjective', 'very hard to believe', 'His story about riding a whale to school was ___.', 'hard to believe'],
-      ['enormous', 'adjective', 'extremely big', 'The giant had ___ feet that shook the ground.', 'huge'],
+      ['colossal', 'adjective', 'extremely large', 'The giant had ___ feet that shook the ground.', 'gigantic'],
     ],
   },
   {
@@ -472,7 +474,7 @@ export const VOCAB_TOPICS = [
       ['fertile', 'adjective', 'able to grow plenty of crops', 'The ___ soil near the river grows the best vegetables.', 'rich'],
       ['organic', 'adjective', 'grown without man-made chemicals', 'This farm sells ___ vegetables with no pesticides.', 'chemical-free'],
       ['ripe', 'adjective', 'ready to be picked and eaten', 'Only pick the tomatoes that are red and ___.', 'ready to eat'],
-      ['muddy', 'adjective', 'covered in wet, soft earth', 'After the rain, our boots were ___ from the pig pen.', 'dirty'],
+      ['withered', 'adjective', 'dried up and dying', 'After weeks without rain, the plants were brown and ___.', 'shrivelled'],
     ],
   },
   {
@@ -485,7 +487,7 @@ export const VOCAB_TOPICS = [
       ['queue', 'noun', 'a line of people waiting their turn', 'We joined the ___ and waited for twenty minutes.', 'line'],
       ['cutlery', 'noun', 'knives, forks and spoons', 'Please return your tray and ___ after eating.', 'spoons and forks'],
       ['hygiene', 'noun', 'keeping things clean to stop germs spreading', 'Hawkers must wear gloves for good ___.', 'cleanliness'],
-      ['order', 'verb', 'to ask for food you want to buy', 'What would you like to ___ for lunch?', 'ask for'],
+      ['savour', 'verb', 'to eat slowly to enjoy every bit', 'Eat slowly and ___ every bite of the chilli crab.', 'enjoy'],
       ['reserve', 'verb', 'to keep a seat by placing something on it', 'Some people use a tissue packet to ___ a table.', 'keep'],
       ['share', 'verb', 'to have part of something with others', 'We ordered one big plate of noodles to ___.', 'split'],
       ['recommend', 'verb', 'to suggest something because it is good', 'The uncle at the stall will ___ his fish soup.', 'suggest'],
@@ -495,6 +497,21 @@ export const VOCAB_TOPICS = [
       ['greasy', 'adjective', 'covered in a lot of oil', 'The fried noodles were too ___ for Grandma.', 'oily'],
     ],
   },
+];
+
+/**
+ * Each topic comes in two sets: the common words for P4, and a harder set
+ * for P5 and P6 (vocabTopicsUpper.js) with id `<topic>-upper`. Progress is
+ * kept per set, so a child moving from P4 to P5 meets new words.
+ */
+export const VOCAB_TOPICS = [
+  ...P4_TOPICS.map((t) => ({ ...t, levels: ['P4'] })),
+  ...P4_TOPICS.filter((t) => UPPER_TOPIC_WORDS[t.id]).map((t) => ({
+    ...t,
+    id: `${t.id}-upper`,
+    levels: ['P5', 'P6'],
+    words: UPPER_TOPIC_WORDS[t.id],
+  })),
 ];
 
 export const VOCAB_TOPIC_GROUPS = ['noun', 'verb', 'adjective', 'saying'];
