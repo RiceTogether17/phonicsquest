@@ -14,6 +14,7 @@ import { CURRICULUM, MASTERY_THRESHOLD, MIN_ATTEMPTS_FOR_MASTERY } from '../data
 import { normalizeAdaptiveConfig, getWordWeight } from './adaptiveSelection.js';
 import { getDueItems, countDueItems } from './reviewScheduler.js';
 import { evidenceCeilingForMode } from './evidence.js';
+import { PA_EXCLUDED_GROUPS, suitsSoundGame } from './paTargetSequencer.js';
 
 export const NON_DECODABLE_GROUPS = new Set(['sight-highfreq']);
 export const BLENDING_MODES = new Set(['blend', 'classicBlend']);
@@ -145,17 +146,11 @@ export function hasInteriorVowel(word) {
   return word.types.slice(1, -1).some((t) => VOWEL_TYPES.has(t));
 }
 
-// Groups that should not appear in phonemic-awareness activities because their
-// words are irregular, multisyllabic, or non-decodable at the phoneme level.
+// Groups kept out of sound games (PA_EXCLUDED_GROUPS) live beside the sound
+// game word picker in paTargetSequencer.js, which uses the same list.
 /** Modes whose answer choices are pictures (see NO_FAITHFUL_PICTURE). */
 const PICTURE_CHOICE_MODES = new Set(['oralBlend', 'oddOneOut', 'train']);
 
-const PA_EXCLUDED_GROUPS = new Set([
-  'sight-highfreq',
-  'multisyllable',
-  'prefixes',
-  'suffixes-advanced',
-]);
 const PHONEMIC_AWARENESS_MODES = new Set([
   'first',
   'last',
@@ -414,12 +409,16 @@ class Progress {
       pool = pool.filter(hasInteriorVowel);
     }
 
+    // First-sound games ask only about consonants and short vowels, and
+    // Last Sound only about words with one last sound (see suitsSoundGame).
+    pool = pool.filter((word) => suitsSoundGame(word, opts.mode));
+
     if (pool.length === 0) {
       pool = isBlendingMode
         ? WORDS.filter(
             (word) => !NON_DECODABLE_GROUPS.has(word.group) && word.pattern !== 'sight',
           ).slice(0, 20)
-        : WORDS.slice(0, 20);
+        : WORDS.filter((word) => suitsSoundGame(word, opts.mode)).slice(0, 20);
     }
 
     const stats = store.get('wordStats') || {};

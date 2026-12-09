@@ -20,7 +20,7 @@
 
 import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray } from '../data/words.js';
-import { firstPhoneme } from './phonemePosition.js';
+import { firstPhoneme, firstSoundKey, isFirstSoundTarget } from './phonemePosition.js';
 import { getFirstSoundDistractors } from './firstSound.js';
 import { createChoiceRound } from './choiceRound.js';
 import { renderWordImage } from '../components/phonemeDisplay.js';
@@ -45,12 +45,13 @@ export function setupOddOneOut(word, els) {
       w.group === word.group &&
       Array.isArray(w.graphemes) &&
       w.graphemes.length >= 2 &&
-      !w.noPicture,
+      !w.noPicture &&
+      isFirstSoundTarget(w),
   );
   const roundData = pickOddOneOutRound(
     word,
     stagePool,
-    WORDS.filter((w) => !w.noPicture),
+    WORDS.filter((w) => !w.noPicture && isFirstSoundTarget(w)),
   );
   if (!roundData) {
     // Vanishingly rare (a first grapheme with no second exemplar in the
@@ -179,7 +180,11 @@ export function pickOddOneOutRound(word, pool, fullList = WORDS) {
   // Match on the first PHONEME, not the first tile. Comparing tiles let a
   // round be built from clap / clip / clop with "crab" as the odd one —
   // and all four of those start with /k/, so the question had no answer.
-  const target = firstPhoneme(word).grapheme;
+  //
+  // And compare the SOUND, not the spelling: "kit" starts with the same /k/
+  // as "cat", "cent" does not (it starts /s/), and "ape" does not start
+  // like "ash".
+  const target = firstSoundKey(word);
   const seen = new Set([word.id]);
 
   // Two more same-first-sound words; fall back to the full word bank so
@@ -188,7 +193,7 @@ export function pickOddOneOutRound(word, pool, fullList = WORDS) {
   for (const source of [pool, fullList]) {
     for (const w of shuffleArray(source)) {
       if (matches.length >= 3) break;
-      if (seen.has(w.id) || firstPhoneme(w).grapheme !== target) continue;
+      if (seen.has(w.id) || firstSoundKey(w) !== target) continue;
       if (!Array.isArray(w.graphemes) || w.graphemes.length < 2) continue;
       matches.push(w);
       seen.add(w.id);
@@ -198,12 +203,14 @@ export function pickOddOneOutRound(word, pool, fullList = WORDS) {
   // Odd word: prefer a confusion-pair first sound so the discrimination
   // is instructionally meaningful, then any different first sound.
   const confusable = new Set(
-    getFirstSoundDistractors(target, firstPhoneme(word).type, word.level ?? 3).map(
-      (d) => d.grapheme,
-    ),
+    getFirstSoundDistractors(
+      firstPhoneme(word).grapheme,
+      firstPhoneme(word).type,
+      word.level ?? 3,
+    ).map((d) => d.grapheme),
   );
   const differs = (w) =>
-    Array.isArray(w.graphemes) && w.graphemes.length >= 2 && firstPhoneme(w).grapheme !== target;
+    Array.isArray(w.graphemes) && w.graphemes.length >= 2 && firstSoundKey(w) !== target;
   const odd =
     pool.find((w) => !seen.has(w.id) && differs(w) && confusable.has(firstPhoneme(w).grapheme)) ??
     pool.find((w) => !seen.has(w.id) && differs(w)) ??

@@ -88,10 +88,12 @@ export function lastSoundedIdx(word) {
 export function firstPhoneme(word) {
   const grapheme = word?.graphemes?.[0] ?? '';
   const type = word?.types?.[0] ?? 'c';
-  if (type !== 'bl') return { grapheme, type, index: 0, sound: tileSound(word, 0) };
+  // "kn" is stored as a one-sound tile, not a blend, but its first sound is
+  // still the /n/: the k is silent.
+  const onset = INITIAL_BLEND_ONSETS[grapheme.toLowerCase()];
+  if (type !== 'bl' && !onset) return { grapheme, type, index: 0, sound: tileSound(word, 0) };
 
-  const onset = INITIAL_BLEND_ONSETS[grapheme.toLowerCase()] ?? grapheme[0];
-  return { grapheme: onset, type: 'c', index: 0, sound: null };
+  return { grapheme: onset ?? grapheme[0], type: 'c', index: 0, sound: null };
 }
 
 /**
@@ -109,6 +111,86 @@ export function lastPhoneme(word) {
   // its own last sound — st→/t/, nd→/d/, mp→/p/, nk→/k/, ps→/s/ — so the
   // last letter needs no override table the way initial blends do.
   return { grapheme: grapheme[grapheme.length - 1], type: 'c', index, sound: null };
+}
+
+/**
+ * The sound a positioned phoneme makes, as one comparable string ("/k/").
+ *
+ * Two words start with the same sound when these match, whatever the
+ * spelling: c, k and ck are all /k/, wh is /w/, ph is /f/, a soft c is /s/
+ * and a soft g is /j/. Comparing spellings instead marked "kit" as NOT
+ * starting like "cat".
+ *
+ * @param {import('../data/words.js').Word} word
+ * @param {PositionedPhoneme} phoneme
+ * @returns {string}
+ */
+function soundOf(word, { grapheme, type, sound }) {
+  if (sound) return soundKeyNotation(sound);
+  const notation = phonemeNotation(grapheme, type, word?.word ?? '').join('');
+  // The printed notation keeps a vowel letter's spelling whether it is
+  // short or long ("ash" and "ape" both print /a/), so long, r-controlled
+  // and two-part vowels carry their type to stay apart from short ones.
+  return LONG_VOWEL_TYPES.has(type) ? `${notation}:${type}` : notation;
+}
+
+const LONG_VOWEL_TYPES = new Set(['lv', 'rc', 'dp']);
+
+/** The word's first sound as a comparable string: "cat" and "kit" both give "/k/". */
+export function firstSoundKey(word) {
+  return soundOf(word, firstPhoneme(word));
+}
+
+/** The word's last sound as a comparable string: "duck" and "milk" both give "/k/". */
+export function lastSoundKey(word) {
+  return soundOf(word, lastPhoneme(word));
+}
+
+/**
+ * Sound types a first-sound game may ask for: a consonant, a two-letter
+ * consonant sound (sh, ch, th, wh, ph) or a short vowel.
+ *
+ * Left out on purpose:
+ *   - long vowels, vowel teams, r-controlled vowels and oi/ou/ow (ape, eat,
+ *     oak, ice, arm, oil, out). A beginner hears the vowel's name and mixes
+ *     it up with the letter name; these are taught later, with print.
+ *   - a soft c or soft g (cent, gem). The letter does not make its usual
+ *     sound, which is the wrong thing to meet in a sound game for beginners.
+ *   - prefixes and suffixes, which are chunks of several sounds.
+ */
+const FIRST_SOUND_TYPES = new Set(['c', 'd', 'sv']);
+
+/**
+ * May this word be a target in a first-sound game (First Sound, Train
+ * Carriages, Sound Hunt, Odd One Out)?
+ *
+ * Its first sound must be one sound of a type above. "x" is two sounds
+ * (/k/ + /s/), so it never qualifies, and a tile that says something other
+ * than its spelling (the word's own phonemeKeys) is left out too.
+ *
+ * @param {import('../data/words.js').Word} word
+ * @returns {boolean}
+ */
+export function isFirstSoundTarget(word) {
+  const first = firstPhoneme(word);
+  if (first.sound || !FIRST_SOUND_TYPES.has(first.type)) return false;
+  return phonemeNotation(first.grapheme, first.type, word?.word ?? '').length === 1;
+}
+
+/**
+ * May this word be a target in Last Sound?
+ *
+ * Its last sound must be ONE sound. "fox" ends in x, which is /k/ + /s/, so
+ * its last sound is /s/ and an "x" answer button would be wrong. The same
+ * rule keeps out word endings that are several sounds (-ing, -tion).
+ *
+ * @param {import('../data/words.js').Word} word
+ * @returns {boolean}
+ */
+export function isLastSoundTarget(word) {
+  const last = lastPhoneme(word);
+  if (last.sound) return true;
+  return phonemeNotation(last.grapheme, last.type, word?.word ?? '').length === 1;
 }
 
 /**

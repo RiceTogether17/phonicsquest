@@ -922,8 +922,10 @@ class App {
         // First / Last / Middle Sound run through the target sequencer so the
         // child meets each target phoneme as a set of exemplars (alphabetical
         // ladder) before moving on, instead of bouncing around adaptively.
+        const groupWords = group ? progress.getWordsInGroup(group) : undefined;
         this._currentWord =
-          nextPaWord(this._paSeqState, { ...opts, wordList: WORDS }) || progress.getNextWord(opts);
+          nextPaWord(this._paSeqState, { ...opts, wordList: WORDS, groupWords }) ||
+          progress.getNextWord(opts);
       } else {
         // Every other mode (blend, segment, hear, missing, soundCount, …)
         // uses the adaptive picker. Must run unconditionally — checking

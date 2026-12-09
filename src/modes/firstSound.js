@@ -22,7 +22,7 @@ import { diagnosePhonicsSlip } from '../modules/phonicsDiagnosis.js';
 import { buildWordAnimation } from '../components/wheel.js';
 import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray } from '../data/words.js';
-import { firstPhoneme, soundDistinctPicker } from './phonemePosition.js';
+import { firstPhoneme, soundDistinctPicker, isFirstSoundTarget } from './phonemePosition.js';
 
 /**
  * Common phoneme confusion pairs for initial consonants and short vowels.
@@ -224,9 +224,13 @@ export function getFirstSoundDistractors(
     if (distractors.length >= 3) break;
   }
 
+  // Tiers 2 and 3 only draw from words a first-sound game may ask about, so
+  // a long vowel ("ai", "ee") or an x is never offered as a choice either.
   // Tier 2: same-type phonemes from the word list
   if (distractors.length < 3) {
-    for (const word of shuffleArray(WORDS.filter((w) => w.level <= maxLevel))) {
+    for (const word of shuffleArray(
+      WORDS.filter((w) => w.level <= maxLevel && isFirstSoundTarget(w)),
+    )) {
       const { grapheme: g, type: t, sound } = firstPhoneme(word);
       if (t === correctType && add(g, t, sound) && distractors.length >= 6) break;
     }
@@ -234,7 +238,9 @@ export function getFirstSoundDistractors(
 
   // Tier 3: any phoneme (fallback)
   if (distractors.length < 3) {
-    for (const word of shuffleArray(WORDS.filter((w) => w.level <= maxLevel))) {
+    for (const word of shuffleArray(
+      WORDS.filter((w) => w.level <= maxLevel && isFirstSoundTarget(w)),
+    )) {
       const { grapheme: g, type: t, sound } = firstPhoneme(word);
       if (add(g, t, sound) && distractors.length >= 6) break;
     }
