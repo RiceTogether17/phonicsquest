@@ -62,8 +62,8 @@ test('a topic teaches its words, then quizzes them and counts what is learned', 
 
   for (let i = 0; i < 12; i += 1) {
     await expect(page.locator('.mcq-game')).toBeVisible();
-    // A first round asks every word by its meaning.
-    await expect(page.locator('.mcq-game .sfq-instruction').last()).toContainText('means');
+    // A first round asks every word school-style: a sentence with a blank.
+    await expect(page.locator('.mcq-game .sfq-instruction').last()).toContainText('___');
     // Pick choices in turn until the answer is shown (only the first try counts).
     const choices = page.locator('.pt-choice-btn');
     await choices.first().click();

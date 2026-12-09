@@ -1,7 +1,8 @@
 /**
  * Vocabulary by topic: the word sets are well formed, every sentence has one
  * answer among the choices it can be offered, and the quiz moves a child
- * from "what does it mean?" to "use it in a sentence" as words are learned.
+ * from "fill in the blank" to "closest in meaning to the underlined word",
+ * the two shapes vocabulary questions take in school papers.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { VOCAB_TOPICS, VOCAB_TOPIC_GROUPS, topicWords } from '../data/vocabTopics.js';
@@ -64,6 +65,28 @@ describe('topic word sets', () => {
     }
     expect(bad, bad.join('\n')).toEqual([]);
   });
+
+  it('give every word a closest-meaning choice that does not give the word away', () => {
+    const bad = [];
+    for (const t of VOCAB_TOPICS) {
+      const words = topicWords(t);
+      if (new Set(words.map((w) => w.close)).size !== 12) bad.push(`${t.id}: repeated close`);
+      for (const w of words) {
+        if (typeof w.close !== 'string' || !w.close.trim()) bad.push(`${t.id}: ${w.word} no close`);
+        else if (w.close.toLowerCase().includes(w.word.toLowerCase()))
+          bad.push(`${t.id}: ${w.word} inside its close`);
+        // "a"/"an" before the underlined word must not rule a choice out.
+        if (/\ban ___/i.test(w.sentence) || /\ba ___/i.test(w.sentence)) {
+          const starts = new Set(
+            words.filter((o) => o.group === w.group).map((o) => /^[aeiou]/i.test(o.close)),
+          );
+          if (starts.size > 1)
+            bad.push(`${t.id}: ${w.word} article before closest-meaning choices`);
+        }
+      }
+    }
+    expect(bad, bad.join('\n')).toEqual([]);
+  });
 });
 
 describe('topic quiz', () => {
@@ -82,7 +105,12 @@ describe('topic quiz', () => {
           expect(new Set(item.choices).size).toBe(4);
           expect(item.choices.filter((c) => c === item.answer).length).toBe(1);
           for (const c of item.choices) expect(item.optionExplanations[c]).toBeTruthy();
-          expect(/___|\?$/.test(item.q)).toBe(true);
+          if (mode === 'sentence') expect(item.q).toContain('___');
+          else {
+            expect(item.q).not.toContain('___');
+            expect(item.q).toContain(item.underline);
+            expect(item.taskInstruction).toMatch(/closest in meaning to the underlined/);
+          }
         }
       }
     }
@@ -90,22 +118,27 @@ describe('topic quiz', () => {
 
   it('offers only same-group words as choices, so word class never gives the answer away', () => {
     for (const t of VOCAB_TOPICS) {
-      const groupOf = Object.fromEntries(topicWords(t).map((w) => [w.word, w.group]));
+      const groupOf = {};
+      for (const w of topicWords(t)) {
+        groupOf[w.word] = w.group;
+        groupOf[w.close] = w.group;
+      }
       for (const mode of ['meaning', 'sentence']) {
         for (const item of buildTopicQuiz(t, { mode })) {
-          for (const c of item.choices) expect(groupOf[c]).toBe(groupOf[item.answer]);
+          for (const c of item.choices) expect(groupOf[c]).toBe(groupOf[item.topicWord]);
         }
       }
     }
   });
 
-  it('asks by meaning first, then in a sentence once the word has been got right', () => {
+  it('asks fill-in-the-blank first, then closest in meaning once the word has been got right', () => {
     const first = buildTopicQuiz(topic);
-    expect(first.every((i) => i.category === 'definitionMatch')).toBe(true);
+    expect(first.every((i) => i.category === 'contextInference')).toBe(true);
+    expect(first.some((i) => /^Which /.test(i.q))).toBe(false);
     const word = topicWords(topic)[0].word;
     recordTopicAnswer(topic.id, word, true);
     const next = buildTopicQuiz(topic);
-    expect(next.find((i) => i.answer === word).category).toBe('contextInference');
+    expect(next.find((i) => i.topicWord === word).category).toBe('synonymContrast');
   });
 
   it('counts a word as learned after two right answers, the latest one right', () => {
