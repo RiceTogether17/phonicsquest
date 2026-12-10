@@ -987,6 +987,10 @@ class App {
     const setupMode = () => {
       mode.setup(this._currentWord, {
         ...this._els,
+        // A beginner's first trip round the Picture words sounds offers only
+        // choices that sound nothing alike; close pairs come in after that.
+        farContrasts:
+          this._currentWord?.group === PICTURE_GROUP && (this._paSeqState?.laps ?? 0) === 0,
         onResult: (correct, responseTime) => this._handleResult(correct, responseTime),
         onGroupChange: (group) => {
           // Teacher changed category in Listen & Blend — reload immediately

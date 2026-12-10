@@ -17,7 +17,7 @@
 import { renderWordImage } from '../components/phonemeDisplay.js';
 import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray, phonemeNotation } from '../data/words.js';
-import { getFirstSoundDistractors } from './firstSound.js';
+import { getFirstSoundDistractors, isFarContrast, isHeldSound } from './firstSound.js';
 import { firstPhoneme, firstSoundKey, isFirstSoundTarget } from './phonemePosition.js';
 import { sameStageWords } from '../modules/pictureWordBank.js';
 import { celebrateCorrect } from '../components/confettiHelper.js';
@@ -33,6 +33,7 @@ let _strikes = 0;
 let _collected = []; // word ids matched so far this round
 let _cards = []; // [{ word, isMatch, btn }]
 let _completed = false;
+let _hintToken = 0; // a newer wrong tap cancels the hint still playing
 
 /**
  * @param {import('../data/words.js').Word} word
@@ -61,6 +62,7 @@ export function setupTrainCarriages(word, els) {
   const round = pickTrainRound(_targetGrapheme, _targetType, stagePool, {
     cardCount: ROUND_CARD_COUNT,
     matchCount: ROUND_MATCH_COUNT,
+    farFirst: Boolean(els.farContrasts),
   });
 
   _cards = shuffleArray([
@@ -140,7 +142,33 @@ function _handleCardTap(card, btn, els) {
     setTimeout(() => btn.classList.remove('word-card--wrong'), 600);
     audio.playSfx('wrong');
     _strikes++;
+    _hintAfterWrongCard(card.word);
   }
+}
+
+/**
+ * After a wrong card, stretch that card's own first sound into its word
+ * ("b-b-b… bus"), then play the sound the train wants again. The child
+ * hears why the card doesn't fit without being told which card does.
+ */
+function _hintAfterWrongCard(word) {
+  const token = ++_hintToken;
+  const { grapheme, type, sound } = firstPhoneme(word);
+  setTimeout(async () => {
+    if (token !== _hintToken || _completed) return;
+    try {
+      await audio.sayStretchedOnset(grapheme, type, {
+        word: word.word,
+        held: isHeldSound(sound ?? grapheme),
+      });
+      if (token !== _hintToken || _completed) return;
+      await new Promise((r) => setTimeout(r, 400));
+      if (token !== _hintToken || _completed) return;
+      await audio.speakPhoneme(_targetGrapheme, _targetType);
+    } catch {
+      /* a hint is optional */
+    }
+  }, 350);
 }
 
 function _addCarriage(word) {
@@ -186,7 +214,7 @@ function _completeRound(els) {
  * @param {string} targetGrapheme
  * @param {string} targetType
  * @param {import('../data/words.js').Word[]} pool
- * @param {{cardCount?:number, matchCount?:number}} [opts]
+ * @param {{cardCount?:number, matchCount?:number, farFirst?:boolean}} [opts]
  * @returns {{ matches: Word[], distractors: Word[] }}
  */
 export function pickTrainRound(targetGrapheme, targetType, pool, opts = {}) {
@@ -213,6 +241,18 @@ export function pickTrainRound(targetGrapheme, targetType, pool, opts = {}) {
   const need = cardCount - matches.length;
 
   // Tier 1: confusion-pair distractors via the existing firstSound helper.
+  // A beginner's first trip round the sounds takes wrong cards that sound
+  // nothing like the target (/m/ against /t/ or /g/), before close pairs.
+  if (opts.farFirst) {
+    for (const w of shuffleArray(pool)) {
+      if (distractors.length >= need) break;
+      if (seen.has(w.id) || startsWithTarget(w)) continue;
+      if (!isFarContrast(targetSound, firstSoundKey(w))) continue;
+      distractors.push(w);
+      seen.add(w.id);
+    }
+  }
+
   const distractorGraphemes = getFirstSoundDistractors(targetGrapheme, targetType, 3);
   for (const dg of distractorGraphemes) {
     if (distractors.length >= need) break;
@@ -250,4 +290,5 @@ export function cleanup() {
   _cards = [];
   _strikes = 0;
   _completed = false;
+  _hintToken++;
 }

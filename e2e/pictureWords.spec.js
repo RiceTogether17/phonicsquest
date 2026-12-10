@@ -109,3 +109,32 @@ test('Skip goes straight to the game', async ({ page }) => {
   await expect(page.locator('#name-it-first')).toHaveCount(0);
   await expect(page.locator('#mode-area .choice-btn').first()).toBeVisible();
 });
+
+test('First Sound starts with an easy held sound and hints after a wrong tap', async ({ page }) => {
+  await seed(page);
+  const stage = await openPictureWords(page);
+  await stage.click();
+  await page.locator('.name-it-skip').click();
+
+  // The easy order starts with /m/: a moon, a man, a map, milk.
+  const choices = page.locator('#mode-area .choice-btn');
+  await expect(choices.first()).toBeVisible();
+  await expect(page.locator('#mode-area .choice-btn[data-correct="true"]')).toHaveAttribute(
+    'data-grapheme',
+    'm',
+  );
+  // First trip round: every wrong choice is a quick sound, nothing like /m/.
+  const wrong = await page
+    .locator('#mode-area .choice-btn[data-correct="false"]')
+    .evaluateAll((btns) => btns.map((b) => b.dataset.grapheme));
+  expect(wrong).toHaveLength(3);
+  for (const g of wrong) expect(['t', 'p', 'd', 'g', 'c']).toContain(g);
+
+  // A wrong tap shows the mouth shape for the first sound and says the word.
+  const before = await page.evaluate(() => window.__spoken.length);
+  await page.locator('#mode-area .choice-btn[data-correct="false"]').first().click();
+  await expect(page.locator('#reveal-mouth-cue, .mouth-cue').first()).toBeVisible();
+  await expect
+    .poll(() => page.evaluate((n) => window.__spoken.slice(n).join(' | '), before))
+    .toMatch(/moon|man|map|milk/);
+});
