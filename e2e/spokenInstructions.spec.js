@@ -59,7 +59,9 @@ async function openFirstSound(page) {
   if (await tour.isVisible().catch(() => false)) await page.locator('#ob-skip-btn').click();
   await page.locator('#home-tab-learn').click();
   await page.locator('.mode-card[data-mode="first"]').click();
-  const stage = page.locator('.bp-stage:not(.bp-stage--locked)').first();
+  const stage = page
+    .locator('.bp-stage:not(.bp-stage--locked):not([data-group="picture-words"])')
+    .first();
   await expect(stage.or(page.locator('#screen-game.active'))).toBeVisible();
   if (await stage.isVisible()) await stage.click();
 }

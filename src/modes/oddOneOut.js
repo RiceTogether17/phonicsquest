@@ -21,6 +21,7 @@
 import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray } from '../data/words.js';
 import { firstPhoneme, firstSoundKey, isFirstSoundTarget } from './phonemePosition.js';
+import { PICTURE_GROUP, sameStageWords } from '../modules/pictureWordBank.js';
 import { getFirstSoundDistractors } from './firstSound.js';
 import { createChoiceRound } from './choiceRound.js';
 import { renderWordImage } from '../components/phonemeDisplay.js';
@@ -40,9 +41,8 @@ export function setupOddOneOut(word, els) {
   // usable first-sound information).
   // The cards are pictures, so every card needs one that shows its word:
   // a frog for "hop" would be named "frog" and judged on /f/.
-  const stagePool = WORDS.filter(
+  const stagePool = sameStageWords(word, WORDS).filter(
     (w) =>
-      w.group === word.group &&
       Array.isArray(w.graphemes) &&
       w.graphemes.length >= 2 &&
       !w.noPicture &&
@@ -51,7 +51,11 @@ export function setupOddOneOut(word, els) {
   const roundData = pickOddOneOutRound(
     word,
     stagePool,
-    WORDS.filter((w) => !w.noPicture && isFirstSoundTarget(w)),
+    // A picture-words round stays in the picture bank: every card is a
+    // picture the child has just named.
+    (word.group === PICTURE_GROUP ? stagePool : WORDS).filter(
+      (w) => !w.noPicture && isFirstSoundTarget(w),
+    ),
   );
   if (!roundData) {
     // Vanishingly rare (a first grapheme with no second exemplar in the

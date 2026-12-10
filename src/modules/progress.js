@@ -15,6 +15,7 @@ import { normalizeAdaptiveConfig, getWordWeight } from './adaptiveSelection.js';
 import { getDueItems, countDueItems } from './reviewScheduler.js';
 import { evidenceCeilingForMode } from './evidence.js';
 import { PA_EXCLUDED_GROUPS, suitsSoundGame } from './paTargetSequencer.js';
+import { PICTURE_GROUP, getPictureWords } from './pictureWordBank.js';
 
 export const NON_DECODABLE_GROUPS = new Set(['sight-highfreq']);
 export const BLENDING_MODES = new Set(['blend', 'classicBlend']);
@@ -230,6 +231,9 @@ class Progress {
    */
   _filterByGroup(group, maxLevel = null) {
     const lvl = (w) => maxLevel == null || w.level <= maxLevel;
+
+    // The pre-reading Picture words stage has its own bank (pictureWordBank).
+    if (group === PICTURE_GROUP) return getPictureWords().filter(lvl);
 
     if (group === 'struct-cvc') {
       return WORDS.filter(

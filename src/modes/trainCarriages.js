@@ -19,6 +19,7 @@ import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray, phonemeNotation } from '../data/words.js';
 import { getFirstSoundDistractors } from './firstSound.js';
 import { firstPhoneme, firstSoundKey, isFirstSoundTarget } from './phonemePosition.js';
+import { sameStageWords } from '../modules/pictureWordBank.js';
 import { celebrateCorrect } from '../components/confettiHelper.js';
 
 const ROUND_CARD_COUNT = 6;
@@ -50,9 +51,8 @@ export function setupTrainCarriages(word, els) {
   // Build the round pool from the same stage. Drop sight-only words —
   // they don't carry a phoneme tag and confuse the first-sound game.
   // Picture cards: each needs a picture of its own word (NO_FAITHFUL_PICTURE).
-  const stagePool = WORDS.filter(
+  const stagePool = sameStageWords(word, WORDS).filter(
     (w) =>
-      w.group === word.group &&
       Array.isArray(w.graphemes) &&
       w.graphemes.length >= 2 &&
       !w.noPicture &&

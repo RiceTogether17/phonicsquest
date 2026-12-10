@@ -15,6 +15,7 @@ import { renderPhonemes, renderWordImage } from '../components/phonemeDisplay.js
 import { buildWordAnimation } from '../components/wheel.js';
 import { audio } from '../modules/audio.js';
 import { getDistractors, shuffleArray } from '../data/words.js';
+import { PICTURE_GROUP, getPictureWords } from '../modules/pictureWordBank.js';
 import { createChoiceRound } from './choiceRound.js';
 
 let currentWord = null;
@@ -35,7 +36,12 @@ export function setupOralBlend(word, els) {
   els.modeInstruction.textContent = 'Listen to the sounds… which word is it?';
 
   // The choices are pictures, so each must show its own word.
-  const distractors = getDistractors(word, 3, { maxLevel: word.level, requirePicture: true });
+  const distractors = getDistractors(word, 3, {
+    maxLevel: word.level,
+    requirePicture: true,
+    // Picture words take their other pictures from the picture bank.
+    pool: word.group === PICTURE_GROUP ? getPictureWords() : undefined,
+  });
   const choices = shuffleArray([word, ...distractors]);
 
   // Render choice buttons: large emoji + word label (hidden until reveal)

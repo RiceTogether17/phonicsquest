@@ -135,6 +135,7 @@ import {
   paPositionForMode,
 } from './modules/paTargetSequencer.js';
 import { WORDS, wordPicture } from './data/words.js';
+import { PICTURE_GROUP, PICTURE_WORD_MODES, getPictureWords } from './modules/pictureWordBank.js';
 import { pickSyllableWord } from './data/syllableWords.js';
 import { SCREENS, QUEST_THRESHOLDS } from './constants.js';
 import { modalManager } from './modules/modalManager.js';
@@ -146,6 +147,7 @@ import { getQuestUnlockStatus } from './modules/questUnlocks.js';
 // chunk for every returning child who will never see it again — so it loads
 // on demand, like the Quick Check it sits beside.
 const placementTestMod = lazyModule(() => import('./modules/placementTest.js'));
+const nameItFirstMod = lazyModule(() => import('./modes/nameItFirst.js'));
 const quickCheckMod = lazyModule(() => import('./modules/primaryQuickCheck.js'));
 import {
   getReadingBand,
@@ -176,6 +178,12 @@ class App {
      * @type {import('./modules/paTargetSequencer.js').PaSequencerState}
      */
     this._paSeqState = createPaSequencerState();
+
+    /**
+     * Picture words named in "Name it first", played next in that order.
+     * @type {import('./data/words.js').Word[]}
+     */
+    this._pictureQueue = [];
 
     /**
      * Recently-shown ids for Clap the Syllables (most-recent first),
@@ -878,6 +886,18 @@ class App {
 
   /** Start a game round */
   _startGame(group) {
+    // Picture words belong to the pre-reading sound games only, and load on
+    // demand. Another game started from the saved group plays its default.
+    if (group === PICTURE_GROUP) {
+      if (!PICTURE_WORD_MODES.has(this._mode)) group = undefined;
+      else if (!getPictureWords().length) {
+        nameItFirstMod
+          .load()
+          .then((m) => m.loadPictureWords())
+          .then(() => this._startGame(group));
+        return;
+      }
+    }
     // Word Workout rounds pin a mode per round (the same word seen through
     // 3–4 different cues). Handle this branch first so the mode-switch is
     // applied before any setup is dispatched.
@@ -913,7 +933,10 @@ class App {
       const unscored = MODES[this._mode]?.recentUnscoredWords?.() || [];
       if (unscored.length) opts.avoidIds = unscored;
 
-      if (this._mode === 'syllable') {
+      if (group === PICTURE_GROUP && this._pictureQueue.length) {
+        // The pictures the child just named in "Name it first", in order.
+        this._currentWord = this._pictureQueue.shift();
+      } else if (this._mode === 'syllable') {
         // Phonological game — draw from its own always-available pool
         // that ramps 1→4 syllables, ignoring the decoding curriculum.
         this._currentWord = pickSyllableWord(this._syllableHistory);
@@ -2969,9 +2992,25 @@ class App {
         const group = btn.dataset.group;
         store.set('currentGroup', group);
         modal.remove();
+        this._pictureQueue = [];
         this._startGame(group);
       });
     });
+
+    // The pre-reading sound games open with an always-open Picture words
+    // stage, added from its own small chunk (see modes/nameItFirst.js).
+    if (PICTURE_WORD_MODES.has(mode)) {
+      nameItFirstMod.load().then((m) =>
+        m.addPictureStage(modal, {
+          recommended: !!store.get('placementProfile')?.startWithPictureWords,
+          onPick: () => {
+            store.set('currentGroup', PICTURE_GROUP);
+            modal.remove();
+            this._startPictureWords();
+          },
+        }),
+      );
+    }
 
     document.getElementById('bp-close-btn')?.addEventListener('click', () => modal.remove());
     modal.addEventListener('click', (e) => {
@@ -2984,6 +3023,11 @@ class App {
         .querySelector('.bp-stage--recommended')
         ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 120);
+  }
+
+  /** Start a Picture words session (see modes/nameItFirst.js). */
+  _startPictureWords() {
+    nameItFirstMod.load().then((m) => m.startPictureWordsSession(this));
   }
 
   // ── Queued Sessions (Daily Challenge / Review) ──

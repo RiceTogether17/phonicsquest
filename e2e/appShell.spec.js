@@ -67,7 +67,9 @@ async function openActivity(page, mode) {
   await page.locator(`.mode-card[data-mode="${mode}"]`).click();
   // Most cards open a stage picker; some go straight to the game. isVisible
   // does not wait, so wait for whichever appears.
-  const stage = page.locator('.bp-stage:not(.bp-stage--locked)').first();
+  const stage = page
+    .locator('.bp-stage:not(.bp-stage--locked):not([data-group="picture-words"])')
+    .first();
   await expect(stage.or(page.locator('#screen-game.active'))).toBeVisible();
   if (await stage.isVisible()) await stage.click();
   // A stage may open with a mini-lesson first — one card or two, depending
