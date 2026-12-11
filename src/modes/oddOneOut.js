@@ -20,14 +20,17 @@
 
 import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray } from '../data/words.js';
-import { firstPhoneme } from './phonemePosition.js';
-import { getFirstSoundDistractors } from './firstSound.js';
+import { firstPhoneme, firstSoundKey, isFirstSoundTarget } from './phonemePosition.js';
+import { PICTURE_GROUP, sameStageWords } from '../modules/pictureWordBank.js';
+import { getFirstSoundDistractors, isFarContrast, isHeldSound } from './firstSound.js';
 import { createChoiceRound } from './choiceRound.js';
 import { renderWordImage } from '../components/phonemeDisplay.js';
 
 let _currentWord = null;
 let _round = null;
 let _namingTimer = 0;
+/** Each card button's word, for naming the cards with a stretched first sound. */
+const _cardWords = new WeakMap();
 
 /**
  * @param {import('../data/words.js').Word} word
@@ -40,17 +43,22 @@ export function setupOddOneOut(word, els) {
   // usable first-sound information).
   // The cards are pictures, so every card needs one that shows its word:
   // a frog for "hop" would be named "frog" and judged on /f/.
-  const stagePool = WORDS.filter(
+  const stagePool = sameStageWords(word, WORDS).filter(
     (w) =>
-      w.group === word.group &&
       Array.isArray(w.graphemes) &&
       w.graphemes.length >= 2 &&
-      !w.noPicture,
+      !w.noPicture &&
+      isFirstSoundTarget(w),
   );
   const roundData = pickOddOneOutRound(
     word,
     stagePool,
-    WORDS.filter((w) => !w.noPicture),
+    // A picture-words round stays in the picture bank: every card is a
+    // picture the child has just named.
+    (word.group === PICTURE_GROUP ? stagePool : WORDS).filter(
+      (w) => !w.noPicture && isFirstSoundTarget(w),
+    ),
+    { farFirst: Boolean(els.farContrasts) },
   );
   if (!roundData) {
     // Vanishingly rare (a first grapheme with no second exemplar in the
@@ -94,10 +102,11 @@ export function setupOddOneOut(word, els) {
       <span class="choice-btn-word choice-btn-word--hidden">${card.word.word}</span>
     `;
     btn.addEventListener('click', () => _round?.handleTap(card.isOdd, btn));
+    _cardWords.set(btn, card.word);
     grid.appendChild(btn);
   }
 
-  const nameCards = () => _nameCardsInSequence(cards, grid);
+  const nameCards = () => _nameCardsInSequence(grid);
   els.modeArea.querySelector('.ooo-replay')?.addEventListener('click', nameCards);
 
   _round = createChoiceRound({
@@ -105,8 +114,10 @@ export function setupOddOneOut(word, els) {
     grid,
     onResult: els.onResult,
     retryHint: 'Say each word slowly — listen to the very first sound.',
+    // After a wrong tap, name the cards again the way a teacher would,
+    // stretching each first sound into its word: "mmmm… moon".
     onRetry: () => {
-      setTimeout(nameCards, 200);
+      setTimeout(() => _nameCardsInSequence(grid, { stretch: true }), 200);
     },
     onReveal: () => _revealAnswer(roundData.odd, els),
   });
@@ -124,7 +135,7 @@ export function setupOddOneOut(word, els) {
  * each picture. Word length varies, so pacing is driven by each TTS
  * utterance finishing rather than a fixed stride.
  */
-function _nameCardsInSequence(cards, grid) {
+function _nameCardsInSequence(grid, { stretch = false } = {}) {
   const token = ++_namingTimer; // cancels any naming pass still running
   const btns = [...grid.querySelectorAll('.choice-btn')];
 
@@ -134,7 +145,16 @@ function _nameCardsInSequence(cards, grid) {
       const wordText = btn.getAttribute('aria-label')?.replace('Card: ', '') ?? '';
       btn.classList.add('previewing');
       try {
-        await audio.speakWordArticulated(wordText);
+        const card = _cardWords.get(btn);
+        if (stretch && card) {
+          const { grapheme, type, sound } = firstPhoneme(card);
+          await audio.sayStretchedOnset(grapheme, type, {
+            word: card.word,
+            held: isHeldSound(sound ?? grapheme),
+          });
+        } else {
+          await audio.speakWordArticulated(wordText);
+        }
       } catch {
         /* keep naming */
       }
@@ -175,11 +195,15 @@ function _revealAnswer(oddWord, els) {
  *
  * @returns {{ matches: Word[], odd: Word } | null}
  */
-export function pickOddOneOutRound(word, pool, fullList = WORDS) {
+export function pickOddOneOutRound(word, pool, fullList = WORDS, { farFirst = false } = {}) {
   // Match on the first PHONEME, not the first tile. Comparing tiles let a
   // round be built from clap / clip / clop with "crab" as the odd one —
   // and all four of those start with /k/, so the question had no answer.
-  const target = firstPhoneme(word).grapheme;
+  //
+  // And compare the SOUND, not the spelling: "kit" starts with the same /k/
+  // as "cat", "cent" does not (it starts /s/), and "ape" does not start
+  // like "ash".
+  const target = firstSoundKey(word);
   const seen = new Set([word.id]);
 
   // Two more same-first-sound words; fall back to the full word bank so
@@ -188,7 +212,7 @@ export function pickOddOneOutRound(word, pool, fullList = WORDS) {
   for (const source of [pool, fullList]) {
     for (const w of shuffleArray(source)) {
       if (matches.length >= 3) break;
-      if (seen.has(w.id) || firstPhoneme(w).grapheme !== target) continue;
+      if (seen.has(w.id) || firstSoundKey(w) !== target) continue;
       if (!Array.isArray(w.graphemes) || w.graphemes.length < 2) continue;
       matches.push(w);
       seen.add(w.id);
@@ -198,13 +222,23 @@ export function pickOddOneOutRound(word, pool, fullList = WORDS) {
   // Odd word: prefer a confusion-pair first sound so the discrimination
   // is instructionally meaningful, then any different first sound.
   const confusable = new Set(
-    getFirstSoundDistractors(target, firstPhoneme(word).type, word.level ?? 3).map(
-      (d) => d.grapheme,
-    ),
+    getFirstSoundDistractors(
+      firstPhoneme(word).grapheme,
+      firstPhoneme(word).type,
+      word.level ?? 3,
+    ).map((d) => d.grapheme),
   );
   const differs = (w) =>
-    Array.isArray(w.graphemes) && w.graphemes.length >= 2 && firstPhoneme(w).grapheme !== target;
+    Array.isArray(w.graphemes) && w.graphemes.length >= 2 && firstSoundKey(w) !== target;
+  // A beginner's first trip round the sounds: the odd word sounds nothing
+  // like the others (/m/ words against a /t/ word), so the round is about
+  // hearing a first sound at all, not about a close pair.
+  const far = (w) => differs(w) && isFarContrast(target, firstSoundKey(w));
   const odd =
+    (farFirst
+      ? (shuffleArray(pool).find((w) => !seen.has(w.id) && far(w)) ??
+        shuffleArray(fullList).find((w) => !seen.has(w.id) && far(w)))
+      : null) ??
     pool.find((w) => !seen.has(w.id) && differs(w) && confusable.has(firstPhoneme(w).grapheme)) ??
     pool.find((w) => !seen.has(w.id) && differs(w)) ??
     fullList.find((w) => !seen.has(w.id) && differs(w));

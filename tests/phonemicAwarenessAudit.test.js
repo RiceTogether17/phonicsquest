@@ -27,14 +27,15 @@ globalThis.SpeechSynthesisUtterance = class {
 };
 
 let WORDS, CURRICULUM, PHASES, progress, hasInteriorVowel, isStageHiddenForMode;
-let lastSoundedIdx, firstPhoneme, lastPhoneme;
+let lastSoundedIdx, firstPhoneme, lastPhoneme, firstSoundKey;
 
 beforeAll(async () => {
   ({ WORDS } = await import('../src/data/words.js'));
   ({ CURRICULUM, PHASES } = await import('../src/data/curriculum.js'));
   ({ progress, hasInteriorVowel, isStageHiddenForMode } =
     await import('../src/modules/progress.js'));
-  ({ lastSoundedIdx, firstPhoneme, lastPhoneme } = await import('../src/modes/phonemePosition.js'));
+  ({ lastSoundedIdx, firstPhoneme, lastPhoneme, firstSoundKey } =
+    await import('../src/modes/phonemePosition.js'));
 });
 
 /**
@@ -217,13 +218,12 @@ describe('Odd One Out contrasts sounds, not spellings', () => {
         WORDS.filter((x) => x.level <= 3),
       );
       if (!round) continue;
-      const targetSound = firstPhoneme(target).grapheme;
+      // Compared by sound: "kite" matches "clay", both start /k/.
+      const targetSound = firstSoundKey(target);
       for (const m of round.matches) {
-        expect(firstPhoneme(m).grapheme, `${m.word} should match ${target.word}`).toBe(targetSound);
+        expect(firstSoundKey(m), `${m.word} should match ${target.word}`).toBe(targetSound);
       }
-      expect(firstPhoneme(round.odd).grapheme, `${round.odd.word} vs ${target.word}`).not.toBe(
-        targetSound,
-      );
+      expect(firstSoundKey(round.odd), `${round.odd.word} vs ${target.word}`).not.toBe(targetSound);
     }
   });
 });

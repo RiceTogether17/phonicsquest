@@ -254,6 +254,39 @@ export const GATE_A_ITEMS = [
       { id: 'leaf', emoji: '🍃', label: 'Leaf' },
     ],
   },
+  // Saying the name, not only tapping it. A child who calls 🐔 "chicken"
+  // or does not know "sock" cannot show what they hear in those words, so
+  // the sound questions below use these same pictures. Marked by the adult.
+  {
+    id: 'a-name-1',
+    gate: 'A',
+    stage: 'picture-id',
+    section: 'naming',
+    kind: 'name-picture',
+    title: 'Say the picture name',
+    word: 'sock',
+    emoji: '🧦',
+  },
+  {
+    id: 'a-name-2',
+    gate: 'A',
+    stage: 'picture-id',
+    section: 'naming',
+    kind: 'name-picture',
+    title: 'Say the picture name',
+    word: 'hen',
+    emoji: '🐔',
+  },
+  {
+    id: 'a-name-3',
+    gate: 'A',
+    stage: 'picture-id',
+    section: 'naming',
+    kind: 'name-picture',
+    title: 'Say the picture name',
+    word: 'bus',
+    emoji: '🚌',
+  },
   // ─────────────────────────────────────────────────────────────────────────
   // STAGE 2 — Known vocabulary.  Slightly more advanced receptive vocab:
   // actions, attributes, categories.  Still oral / no print.
@@ -1620,6 +1653,48 @@ function _accuracy(results, section) {
   return rows.filter((r) => r.correct).length / rows.length;
 }
 
+/** The placement stages that ask about sounds and letters. */
+const SOUND_STAGES = new Set(['phonemic-awareness', 'letter-sounds', 'blending']);
+
+/**
+ * Does the child not yet know the names of the pictures?
+ *
+ * Half or less right across "tap the picture" and "say the name". Such a
+ * child is not asked the sound questions, which are all about pictures:
+ * a wrong answer there would say nothing about hearing sounds. They start
+ * with Picture words and "Name it first" instead.
+ *
+ * @param {Array<{section?: string, correct?: boolean, score?: number}>} results
+ * @returns {boolean}
+ */
+export function picturesNotYetKnown(results) {
+  const scores = [];
+  if (results.some((r) => r.section === 'vocab' && typeof r.correct === 'boolean')) {
+    scores.push(_accuracy(results, 'vocab'));
+  }
+  if (results.some((r) => r.section === 'naming' && typeof r.score === 'number')) {
+    scores.push(_teacherScore(results, 'naming'));
+  }
+  if (!scores.length) return false;
+  return scores.reduce((a, b) => a + b, 0) / scores.length <= 0.5;
+}
+
+/**
+ * The items still to come, without the sound questions, when the child
+ * has just finished the picture questions without knowing the pictures.
+ *
+ * @param {Array<{stage?: string}>} sequence
+ * @param {number} index  the item about to be shown
+ * @param {Array<object>} results
+ */
+export function skipSoundItemsIfPicturesUnknown(sequence, index, results) {
+  const justDone = sequence[index - 1];
+  const upcoming = sequence[index];
+  const leftPictures = justDone?.stage === 'picture-id' && upcoming?.stage !== 'picture-id';
+  if (!leftPictures || !picturesNotYetKnown(results)) return sequence;
+  return sequence.filter((item, i) => i < index || !SOUND_STAGES.has(item.stage));
+}
+
 function _teacherScore(results, section) {
   const rows = results.filter((r) => r.section === section && typeof r.score === 'number');
   if (!rows.length) return 0;
@@ -1759,9 +1834,11 @@ function _computeStageScores(results) {
 
   const stage1Vocab = _accuracy(results, 'vocab');
   const stage1Oral = _teacherScore(results, 'oral');
+  const stage1Naming = _teacherScore(results, 'naming');
   const stage1Composite = _weightedPresent([
     [stage1Vocab, 0.7, has('vocab')],
     [stage1Oral, 0.3, has('oral')],
+    [stage1Naming, 0.4, has('naming')],
   ]);
 
   const stage2 = _accuracy(results, 'knownVocab');
@@ -2249,6 +2326,9 @@ export function derivePlacementResult(results, intake = {}, schoolLevel = 'presc
       : typeof lsComposite === 'number' && lsComposite < 0.6
         ? '0b'
         : null;
+  // A child who does not know the picture names yet starts there.
+  result.startWithPictureWords = picturesNotYetKnown(results);
+  if (result.startWithPictureWords) result.startPrePhase = '0a';
   result.bandDescription = BAND_DESCRIPTION[readingBand] || BAND_DESCRIPTION['pre-reader'];
 
   result.recommendedHomePath = _recommendedPath(result);
@@ -2381,6 +2461,11 @@ export function renderPlacementReportHtml(result) {
         <ol class="pt-profile-list" role="list">${profileRowsHtml}</ol>
       </section>
 
+      ${
+        result.startWithPictureWords
+          ? `<p class="pt-result-desc pt-result-pictures">🖼️ Start with <strong>Picture words</strong> in the sound games. Name each picture together first; the sound questions were skipped because the picture names are still new.</p>`
+          : ''
+      }
       ${nonwordHtml}
 
       <section class="pt-gaps" aria-label="Skill gaps and recommendations">
@@ -2644,6 +2729,7 @@ export function showPlacementTest({ container, profile, onComplete }) {
 
   function next() {
     index += 1;
+    sequence = skipSoundItemsIfPicturesUnknown(sequence, index, responses);
     if (index >= sequence.length) return finish();
     renderCurrent();
   }
@@ -2739,6 +2825,36 @@ export function showPlacementTest({ container, profile, onComplete }) {
           <button class="pt-choice-btn" data-score="0">Not yet</button>
           <button class="pt-choice-btn" data-score="0.5">With support</button>
           <button class="pt-choice-btn" data-score="1">Independent</button>
+        </div>
+      </div>
+    `);
+    container.querySelectorAll('[data-score]').forEach((btn) => {
+      btn.addEventListener('click', () =>
+        answer(item, { score: Number(btn.getAttribute('data-score')) }),
+      );
+    });
+  }
+
+  /**
+   * Say the picture name, marked by the adult. The name is not spoken or
+   * printed for the child: saying it is the task. The adult sees it in the
+   * hint so they know what to listen for.
+   */
+  function renderNamePicture(item) {
+    renderFrame(`
+      <div class="pt-item">
+        <div class="pt-phase-tag">Gate ${item.gate} · ${item.title}</div>
+        <span class="pt-teacher-badge">Adult observation</span>
+        <p class="pt-question">What is this?</p>
+        <div class="pt-name-picture" role="img" aria-label="Picture to name">${item.emoji}</div>
+        <p class="pt-grammar-hint">
+          Grown-up: point to the picture and ask "What is this?" Listen for
+          <strong>${item.word}</strong>.
+        </p>
+        <div class="pt-choices" role="group" aria-label="Adult scoring options">
+          <button class="pt-choice-btn" data-score="0">Not yet</button>
+          <button class="pt-choice-btn" data-score="0.5">Close, or after a hint</button>
+          <button class="pt-choice-btn" data-score="1">Said ${item.word}</button>
         </div>
       </div>
     `);
@@ -2863,6 +2979,7 @@ export function showPlacementTest({ container, profile, onComplete }) {
     if (!item) return finish();
     if (item.kind === 'intake') return renderIntake();
     if (item.kind === 'teacher-scale') return renderTeacherScale(item);
+    if (item.kind === 'name-picture') return renderNamePicture(item);
     if (item.kind === 'pseudoword') return renderPseudoword(item);
     if (item.kind === 'picture-choice') return renderPictureChoice(item);
     if (item.kind === 'read-choice') return renderReadChoice(item);

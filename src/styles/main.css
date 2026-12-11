@@ -2733,6 +2733,51 @@ body:has(#screen-stories.screen.active) .mascot-float {
   box-shadow: var(--shadow-xl);
   animation: slide-up 0.35s var(--ease-bounce);
 }
+/* "Name it first": one big picture at a time, readable from the back of a
+   class. Centred rather than a bottom sheet so the picture is the focus. */
+.name-it {
+  align-items: center;
+  padding: 1rem;
+}
+.name-it-panel {
+  border-radius: var(--radius-xl);
+  max-width: 560px;
+  padding: 1.25rem 1.25rem 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+.name-it-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+.name-it-step {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+.name-it-picture {
+  font-size: clamp(7rem, 30vmin, 12rem);
+  line-height: 1.1;
+}
+.name-it-turn {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+.name-it-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.name-it-actions .btn {
+  min-height: 48px;
+  min-width: 8rem;
+}
+
 .modal-panel--wide {
   max-height: 90dvh;
 }
@@ -13998,6 +14043,12 @@ button.sst-word:hover,
 }
 
 /* Teacher-scored items: visually distinct from child-response items */
+.pt-name-picture {
+  font-size: clamp(5rem, 22vmin, 8rem);
+  line-height: 1.1;
+  text-align: center;
+  margin: 0.5rem 0;
+}
 .pt-teacher-badge {
   display: inline-flex;
   align-items: center;

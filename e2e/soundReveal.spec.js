@@ -53,7 +53,10 @@ async function revealFirstSound(page) {
 
   await page.locator('#home-tab-learn').click();
   await page.locator('[data-mode="first"]').click();
-  await page.locator('.bp-stage:not(.bp-stage--locked)').first().click();
+  await page
+    .locator('.bp-stage:not(.bp-stage--locked):not([data-group="picture-words"])')
+    .first()
+    .click();
 
   // The correct option is marked in the DOM, so the round can be driven
   // deterministically rather than guessing.

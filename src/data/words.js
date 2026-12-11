@@ -2371,7 +2371,9 @@ export function getDistractors(word, count = 3, opts = {}) {
   const maxLevel = Number(opts.maxLevel ?? word.level ?? 3);
   // opts.requirePicture: for picture choices, only words whose picture
   // shows the word itself (see NO_FAITHFUL_PICTURE).
-  const source = opts.requirePicture ? WORDS.filter(w => !w.noPicture) : WORDS;
+  // opts.pool: draw from these words instead of the whole bank.
+  const base = opts.pool ?? WORDS;
+  const source = opts.requirePicture ? base.filter(w => !w.noPicture) : base;
 
   // Prefer same-group + same pattern distractors within the learner's level,
   // then relax constraints gradually.

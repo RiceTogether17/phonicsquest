@@ -27,6 +27,8 @@ const devWarn = (...args) => {
 const BASE = import.meta.env.BASE_URL;
 const PHONEME_PATH = `${BASE}audio/phonemes/`;
 const SFX_PATH     = `${BASE}audio/sfx/`;
+// How much longer a held sound plays in the first-sound hint ("mmmm… moon").
+const HELD_EXTRA_SECONDS = 0.7;
 
 /** Phoneme to MP3 filename mapping */
 const PHONEME_FILES = {
@@ -689,6 +691,80 @@ class AudioManager {
     }
 
     return this._playPhonemeAudio(key);
+  }
+
+  /**
+   * Say a word's first sound the way a teacher hints at it, then the word.
+   *
+   * A sound that can be held is stretched ("mmmm… moon"); a quick sound
+   * that can't be held is bounced three times ("b-b-b… bus"). The held
+   * version loops the steady middle of the recording, so the sound is the
+   * same recorded voice, only longer.
+   *
+   * @param {string} grapheme   the first sound's spelling ('m', 'sh', 'c')
+   * @param {string} type       its tile type
+   * @param {object} opts
+   * @param {string} opts.word  the word to say after the sound
+   * @param {boolean} opts.held true for a sound that can be held
+   * @returns {Promise<void>}
+   */
+  async sayStretchedOnset(grapheme, type, { word, held }) {
+    if (!store.get('teachingAudioEnabled')) return;
+    let key = phonemeKeyFor(word, 0, grapheme) ?? phonemeAudioKey(grapheme, type);
+    if (key === 'th' && word && TH_VOICED_WORDS.has(String(word).toLowerCase())) key = 'th_voiced';
+    const buf = held ? await this._phonemeBuffer(key) : null;
+    if (buf) {
+      await this._playHeld(buf, HELD_EXTRA_SECONDS);
+    } else {
+      for (let i = 0; i < 3; i++) {
+        if (i > 0) await this._delay(140);
+        await this._playPhonemeAudio(key);
+      }
+    }
+    await this._delay(250);
+    if (word) await this.speakWord(word);
+  }
+
+  /** @private — the recorded buffer for a sound key, or null if there is none. */
+  async _phonemeBuffer(key) {
+    if (this._buffers.has(key)) return this._buffers.get(key);
+    const filename = PHONEME_FILES[key];
+    if (!filename) return null;
+    try {
+      const buf = await this._loadBuffer(`${PHONEME_PATH}${filename}.mp3`);
+      this._buffers.set(key, buf);
+      return buf;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * @private — play a recording with its steady middle looped, so it lasts
+   * `extra` seconds longer, then fade it out.
+   */
+  _playHeld(buffer, extra) {
+    return new Promise((resolve) => {
+      const ctx = this._ensureCtx();
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      // 30% to 55% of the way in is the steady part of every held-sound
+      // recording: past the onset, before any trailing silence.
+      source.loop = true;
+      source.loopStart = buffer.duration * 0.3;
+      source.loopEnd = buffer.duration * 0.55;
+      const total = buffer.duration + extra;
+      const t0 = ctx.currentTime;
+      gain.gain.setValueAtTime(0.8, t0);
+      gain.gain.setValueAtTime(0.8, t0 + total - 0.12);
+      gain.gain.linearRampToValueAtTime(0.0001, t0 + total);
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      source.onended = () => resolve();
+      source.start(t0);
+      source.stop(t0 + total);
+    });
   }
 
   /** @private */

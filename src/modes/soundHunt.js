@@ -25,6 +25,7 @@ import { createChoiceRound } from './choiceRound.js';
 import { audio } from '../modules/audio.js';
 import { shuffleArray } from '../data/words.js';
 import { getFirstSoundDistractors } from './firstSound.js';
+import { firstPhoneme } from './phonemePosition.js';
 
 let currentWord = null;
 let round = null;
@@ -36,8 +37,9 @@ let round = null;
 export function setupSoundHunt(word, els) {
   currentWord = word;
 
-  const targetGrapheme = word.graphemes[0];
-  const targetType = word.types[0];
+  // The first SOUND's letter, not the whole first tile: for "clap" the
+  // child hears /k/ and finds c, never the two-sound chunk "cl".
+  const { grapheme: targetGrapheme, type: targetType } = firstPhoneme(word);
 
   // No emoji, no printed word — either would leak the answer before the
   // child has done the sound-to-letter mapping themselves. Hide the image
@@ -89,7 +91,7 @@ export function setupSoundHunt(word, els) {
     onRetry: () => {
       setTimeout(playTarget, 200);
     },
-    onReveal: () => _revealAnswer(word, els),
+    onReveal: () => _revealAnswer(word, els, targetGrapheme, targetType),
   });
 
   els.btnCheck.style.display = 'none';
@@ -101,12 +103,12 @@ export function setupSoundHunt(word, els) {
 }
 
 /** Reveal an example word that starts with the target letter. */
-function _revealAnswer(word, els) {
+function _revealAnswer(word, els, targetGrapheme, targetType) {
   buildWordAnimation(word, els.wordDisplay);
   renderPhonemes(word, els.phonemeRow, { showDiacritics: true, showLabels: true });
 
   setTimeout(async () => {
-    await audio.speakPhoneme(word.graphemes[0], word.types[0]);
+    await audio.speakPhoneme(targetGrapheme, targetType);
     await new Promise((r) => setTimeout(r, 300));
     await audio.speakWord(word.word);
   }, 300);

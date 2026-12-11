@@ -22,7 +22,7 @@ import { diagnosePhonicsSlip } from '../modules/phonicsDiagnosis.js';
 import { buildWordAnimation } from '../components/wheel.js';
 import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray } from '../data/words.js';
-import { firstPhoneme, soundDistinctPicker } from './phonemePosition.js';
+import { firstPhoneme, soundDistinctPicker, isFirstSoundTarget } from './phonemePosition.js';
 
 /**
  * Common phoneme confusion pairs for initial consonants and short vowels.
@@ -61,6 +61,70 @@ const CONFUSION_MAP = {
   u: ['a', 'o'],
 };
 
+/**
+ * Three families of first sound, by how they are made:
+ *   held  - can be stretched for as long as you like ("mmmm", "ssss")
+ *   quick - a short pop that can't be held (/b/, /t/, /ch/)
+ *   vowel - a short vowel
+ * Anything else (/h/, /w/, /y/) is its own family.
+ */
+const HELD_SOUNDS = new Set(['m', 's', 'f', 'l', 'n', 'sh', 'r', 'v', 'z', 'th']);
+const QUICK_SOUNDS = new Set(['b', 'd', 'p', 't', 'g', 'k', 'ch', 'j']);
+const SHORT_VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
+const SAME_SOUND_SPELLINGS = { c: 'k', ck: 'k', wh: 'w', ph: 'f' };
+
+/** A sound's plain name from a spelling ('c') or a sound key ('/k/'): 'k'. */
+export function soundName(spellingOrKey) {
+  const bare = String(spellingOrKey ?? '')
+    .replace(/\//g, '')
+    .split(':')[0]
+    .toLowerCase();
+  return SAME_SOUND_SPELLINGS[bare] ?? bare;
+}
+
+function soundFamily(name) {
+  if (HELD_SOUNDS.has(name)) return 'held';
+  if (QUICK_SOUNDS.has(name)) return 'quick';
+  if (SHORT_VOWELS.has(name)) return 'vowel';
+  return 'other';
+}
+
+/** Can this first sound be stretched in a hint ("mmmm… moon")? Vowels can too. */
+export function isHeldSound(spellingOrKey) {
+  const name = soundName(spellingOrKey);
+  return HELD_SOUNDS.has(name) || SHORT_VOWELS.has(name);
+}
+
+/**
+ * Are two first sounds easy to tell apart? They must come from different
+ * families (a held sound against a quick one) and not be a pair children
+ * often mix up. Used for a beginner's first trip round the sounds, before
+ * the close pairs (/b/ and /p/, /f/ and /v/) come in.
+ */
+export function isFarContrast(a, b) {
+  const x = soundName(a);
+  const y = soundName(b);
+  if (!x || !y || x === y) return false;
+  if (soundFamily(x) === soundFamily(y)) return false;
+  return !(CONFUSION_MAP[x]?.includes(y) || CONFUSION_MAP[y]?.includes(x));
+}
+
+/** Sounds offered as easy-to-tell-apart choices, with their tile types. */
+const FAR_CHOICES = [
+  ['m', 'c'],
+  ['s', 'c'],
+  ['f', 'c'],
+  ['l', 'c'],
+  ['n', 'c'],
+  ['sh', 'd'],
+  ['t', 'c'],
+  ['p', 'c'],
+  ['b', 'c'],
+  ['d', 'c'],
+  ['g', 'c'],
+  ['c', 'c'],
+];
+
 let currentWord = null;
 let round = null;
 
@@ -87,6 +151,7 @@ export function setupFirstSound(word, els) {
     firstType,
     word.level,
     firstSound,
+    { farFirst: Boolean(els.farContrasts) },
   );
   const distractors = shuffleArray(distractorGraphemes).slice(0, 3);
 
@@ -131,8 +196,18 @@ export function setupFirstSound(word, els) {
         target: { grapheme: firstGrapheme, type: firstType },
         chosen: choice,
       }),
+    // The hint a teacher gives: show the mouth shape and stretch the first
+    // sound into the word ("mmmm… moon", "b-b-b… bus"). It gives the sound,
+    // not the letter, so the child still has to find which button it is.
     onRetry: () => {
-      audio.speakWordArticulated(word.word).catch(() => {});
+      renderRevealMouthCue(word, 0, els, { phoneme: firstGrapheme });
+      cancelChoicePreviews();
+      audio
+        .sayStretchedOnset(firstGrapheme, firstType, {
+          word: word.word,
+          held: isHeldSound(firstSound ?? firstGrapheme),
+        })
+        .catch(() => {});
     },
     onReveal: ({ mistake }) => _revealAnswer(word, els, firstGrapheme, firstType, mistake),
   });
@@ -208,11 +283,23 @@ export function getFirstSoundDistractors(
   correctType,
   maxLevel = 3,
   correctSound = null,
+  { farFirst = false } = {},
 ) {
   // Keyed by the SOUND each choice shows, not the letter: c and k are both
   // /k/, and a soft g is /j/. Letter keys let a round show /k/ twice, one of
   // them "wrong". See soundKeys.
   const { add, distractors } = soundDistinctPicker(correctGrapheme, correctType, correctSound);
+
+  // A beginner's first trip round the sounds: only choices that sound
+  // nothing like the answer (/m/ against /t/, /p/, /g/). The close pairs
+  // come in from the second trip.
+  if (farFirst) {
+    const target = correctSound ?? correctGrapheme;
+    for (const [g, t] of shuffleArray(FAR_CHOICES)) {
+      if (isFarContrast(target, g)) add(g, t);
+      if (distractors.length >= 3) return distractors;
+    }
+  }
 
   // Tier 1: confusion-pair phonemes — the most instructionally useful distractors
   const confusionTargets = CONFUSION_MAP[correctGrapheme.toLowerCase()] ?? [];
@@ -224,9 +311,13 @@ export function getFirstSoundDistractors(
     if (distractors.length >= 3) break;
   }
 
+  // Tiers 2 and 3 only draw from words a first-sound game may ask about, so
+  // a long vowel ("ai", "ee") or an x is never offered as a choice either.
   // Tier 2: same-type phonemes from the word list
   if (distractors.length < 3) {
-    for (const word of shuffleArray(WORDS.filter((w) => w.level <= maxLevel))) {
+    for (const word of shuffleArray(
+      WORDS.filter((w) => w.level <= maxLevel && isFirstSoundTarget(w)),
+    )) {
       const { grapheme: g, type: t, sound } = firstPhoneme(word);
       if (t === correctType && add(g, t, sound) && distractors.length >= 6) break;
     }
@@ -234,7 +325,9 @@ export function getFirstSoundDistractors(
 
   // Tier 3: any phoneme (fallback)
   if (distractors.length < 3) {
-    for (const word of shuffleArray(WORDS.filter((w) => w.level <= maxLevel))) {
+    for (const word of shuffleArray(
+      WORDS.filter((w) => w.level <= maxLevel && isFirstSoundTarget(w)),
+    )) {
       const { grapheme: g, type: t, sound } = firstPhoneme(word);
       if (add(g, t, sound) && distractors.length >= 6) break;
     }
