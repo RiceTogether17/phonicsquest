@@ -31,7 +31,7 @@ import {
   getLearningFunnelReport,
   getAdaptiveLessonQueue,
 } from '../modules/reporting.js';
-import { getWeakSkills } from '../modules/remediationRouter.js';
+import { getWeakSkills, getSkillSampleSizes } from '../modules/remediationRouter.js';
 import {
   buildParentReportCard,
   buildWhatsAppMessage,
@@ -274,10 +274,20 @@ function _renderParentReportCard() {
       }
     }
   }
+  const samples = getSkillSampleSizes();
   const strengths = allMastery
     .filter((s) => s.score >= 0.75)
     .sort((a, b) => b.score - a.score)
-    .map((s) => ({ skill: s.skill, label: _humaniseSkill(s.skill), score: s.score }));
+    .map((s) => ({
+      skill: s.skill,
+      label: _humaniseSkill(s.skill),
+      score: s.score,
+      // How many answers the score rests on decides whether it can show as
+      // secure; a high score from two answers is not yet a reliable skill.
+      // Left undefined when no answers are logged (older data), which caps
+      // the level below secure rather than calling the skill new.
+      attempts: samples.get(s.skill)?.attempts,
+    }));
 
   // Recent mistakes from word history
   const recentMistakes = (stats.recentHistory || [])
@@ -334,15 +344,26 @@ function _renderParentReportCard() {
         <div class="parent-report-card__cell">
           <h4>✅ Strengths</h4>
           <ul>
-            ${card.strengths.map((s) => `<li>${escapeHtml(s.label)}${s.pct ? ` <strong>(${s.pct}%)</strong>` : ''}</li>`).join('') || '<li>Steady effort across the board</li>'}
+            ${card.strengths.map((s) => `<li>${escapeHtml(s.label)}${s.levelLabel ? ` <strong>(${escapeHtml(s.levelLabel)})</strong>` : ''}</li>`).join('') || '<li>Steady effort across the board</li>'}
           </ul>
         </div>
         <div class="parent-report-card__cell">
           <h4>🎯 Needs Practice</h4>
           <ul class="needs-practice-list">
-            ${card.needsPractice.map((s) => `<li class="needs-practice-item needs-practice-item--${s.band || 'amber'}"><span class="needs-practice-dot" aria-hidden="true"></span>${escapeHtml(s.label)} <strong>${s.pct == null ? '(not enough practice yet)' : `(${s.pct}%)`}</strong>${_evidenceNote(s)}</li>`).join('') || '<li>Nothing has been measured yet — a few short sessions will show where things stand</li>'}
+            ${card.needsPractice.map((s) => `<li class="needs-practice-item needs-practice-item--${s.band || 'amber'}"><span class="needs-practice-name"><span class="needs-practice-dot" aria-hidden="true"></span>${escapeHtml(s.label)} <strong>(${escapeHtml(s.levelLabel)})</strong>${_evidenceNote(s)}</span>${_skillGuideLines(s)}</li>`).join('') || '<li>Nothing has been measured yet — a few short sessions will show where things stand</li>'}
           </ul>
         </div>
+        ${
+          card.sounds?.length
+            ? `
+        <div class="parent-report-card__cell parent-report-card__cell--sounds">
+          <h4>🔊 Sounds to tell apart</h4>
+          <ul class="needs-practice-list">
+            ${card.sounds.map((p) => `<li class="needs-practice-item"><span class="needs-practice-name">${escapeHtml(p.label)}</span>${_skillGuideLines(p)}</li>`).join('')}
+          </ul>
+        </div>`
+            : ''
+        }
         ${
           card.habits?.length
             ? `
@@ -451,10 +472,20 @@ function _renderParentReportCard() {
   });
 }
 
+/** Why it matters, where the child is now, and a two-minute home tip. */
+function _skillGuideLines(skill) {
+  if (!skill?.why) return '';
+  return `<dl class="skill-guide">
+    <dt>Why it matters</dt><dd>${escapeHtml(skill.why)}</dd>
+    <dt>Now</dt><dd>${escapeHtml(skill.now)}</dd>
+    <dt>2-minute home tip</dt><dd>${escapeHtml(skill.tip)}</dd>
+  </dl>`;
+}
+
 /**
- * The evidence behind a reported score: how many answers it rests on and
- * when the skill was last practised. Rendered small, under the percentage,
- * so a figure is never shown without the sample size that produced it.
+ * The evidence behind a reported level: how many answers it rests on and
+ * when the skill was last practised. Rendered small, next to the level,
+ * so a level is never shown without the sample size that produced it.
  */
 function _evidenceNote(skill) {
   const n = skill?.attempts ?? 0;
