@@ -171,39 +171,70 @@ describe('buildParentReportCard with exam risk', () => {
   });
 });
 
-describe('buildWhatsAppMessage with exam risk', () => {
-  it('inserts an Exam focus line between needs-practice and recent slips', () => {
-    const card = buildParentReportCard({
+describe('buildWhatsAppMessage', () => {
+  const card = () =>
+    buildParentReportCard({
       profile: { name: 'Ethan', primaryGrade: 'P3' },
-      weakSkills: [{ label: 'Connectors', score: 0.4, domain: 'vocab', attempts: 20 }],
-      strengths: [{ label: 'Synonyms', score: 0.85 }],
+      weakSkills: [
+        {
+          skill: 'svAgreement',
+          label: 'Subject-Verb Agreement',
+          score: 0.4,
+          domain: 'grammar',
+          attempts: 20,
+          independentAttempts: 20,
+        },
+      ],
+      strengths: [{ skill: 'pronouns', label: 'Pronouns', score: 0.9, attempts: 15 }],
       recentMistakes: [{ word: 'although' }],
       weekly: { days: 4, words: 25, accuracy: 0.7 },
+      soundConfusions: [{ sounds: ['/s/', '/sh/'], count: 4, words: ['ship'] }],
     });
-    const msg = buildWhatsAppMessage(card);
-    expect(msg).toContain('🚦 Exam focus:');
-    expect(msg).toContain('Needs support');
-    expect(msg).toContain('Connectors');
-    // Must appear after Needs practice and before Recent slips.
-    const needsIdx = msg.indexOf('🎯 Needs practice');
-    const focusIdx = msg.indexOf('🚦 Exam focus');
-    const slipsIdx = msg.indexOf('📝 Recent slips');
-    expect(needsIdx).toBeLessThan(focusIdx);
-    expect(focusIdx).toBeLessThan(slipsIdx);
+
+  it('describes skills in plain levels, never as percentages', () => {
+    const msg = buildWhatsAppMessage(card());
+    const skillLines = msg.split('\n').filter((l) => !l.startsWith('This week:'));
+    expect(skillLines.join('\n')).not.toMatch(/\d+%/);
+    expect(msg).toContain('Pronouns (secure on their own)');
+    expect(msg).toContain('Subject-Verb Agreement (doing it with help)');
   });
 
-  it('never tells a parent with no recorded practice that their child is exam-ready', () => {
-    const card = buildParentReportCard({
-      profile: { name: 'Ethan' },
-      weakSkills: [],
-      strengths: [{ label: 'Synonyms', score: 0.9 }],
-      recentMistakes: [],
-      weekly: { days: 5, words: 30, accuracy: 0.9 },
-    });
-    const msg = buildWhatsAppMessage(card);
-    expect(msg).toContain('🚦 Exam focus:');
-    expect(msg).toContain('Not enough evidence');
-    expect(msg).not.toContain('Exam-ready');
+  it('gives why it matters, where the child is now and a 2-minute home tip', () => {
+    const msg = buildWhatsAppMessage(card());
+    expect(msg).toMatch(/^Why it matters: /m);
+    expect(msg).toMatch(/^Now: Ethan /m);
+    expect(msg).toMatch(/^2-minute home tip: /m);
+  });
+
+  it('names the exact sounds the child mixes up', () => {
+    const msg = buildWhatsAppMessage(card());
+    expect(msg).toContain('🔊 Sounds: hearing the difference between /s/ and /sh/');
+    expect(msg).toContain('"ship"');
+  });
+
+  it('stays short enough to read on a phone', () => {
+    expect(buildWhatsAppMessage(card()).split('\n').length).toBeLessThanOrEqual(10);
+  });
+
+  it('says "10 minutes" once in the practice line', () => {
+    expect(buildWhatsAppMessage(card())).toContain(
+      "👉 Today's 10 min: Subject-Verb Agreement (P3)",
+    );
+  });
+
+  it('never tells a parent with no recorded practice that their child is ready or secure', () => {
+    const msg = buildWhatsAppMessage(
+      buildParentReportCard({
+        profile: { name: 'Ethan' },
+        weakSkills: [{ label: 'Connectors', score: 0, domain: 'vocab', attempts: 0 }],
+        strengths: [],
+        recentMistakes: [],
+        weekly: { days: 0, words: 0, accuracy: 0 },
+        soundConfusions: [],
+      }),
+    );
+    expect(msg).not.toMatch(/Exam-ready|secure/i);
+    expect(msg).toContain('Connectors (just starting)');
   });
 
   it("labels the generated comment as automated, not as a teacher's note", () => {
@@ -261,5 +292,97 @@ describe('the week in a phrase', async () => {
     expect(describeWeekWork({ words: 1, accuracy: 1 }, { sep: ' · ', noun: 'accuracy' })).toBe(
       '1 question · 100% accuracy',
     );
+  });
+});
+
+describe('plain levels and guide lines on the report card', () => {
+  const base = {
+    profile: { name: 'Mia', primaryGrade: 'P2' },
+    recentMistakes: [],
+    weekly: { days: 3, words: 20, accuracy: 0.6 },
+    soundConfusions: [],
+  };
+
+  it('gives every Needs Practice skill a level and its three lines', () => {
+    const card = buildParentReportCard({
+      ...base,
+      weakSkills: [
+        {
+          skill: 'simplePast',
+          label: 'Simple Past Tense',
+          score: 0.6,
+          domain: 'grammar',
+          attempts: 10,
+          independentAttempts: 10,
+        },
+      ],
+    });
+    const s = card.needsPractice[0];
+    expect(s.level).toBe('mostly');
+    expect(s.levelLabel).toBe('Often on their own');
+    expect(s.why).toMatch(/past/i);
+    expect(s.now).toMatch(/^Mia /);
+    expect(s.tip.length).toBeGreaterThan(20);
+  });
+
+  it('falls back to the domain lines for a skill without its own', () => {
+    const card = buildParentReportCard({
+      ...base,
+      weakSkills: [
+        {
+          skill: 'idiomaticExpressions',
+          label: 'Idioms',
+          score: 0.3,
+          domain: 'vocabulary',
+          attempts: 8,
+        },
+      ],
+    });
+    expect(card.needsPractice[0].why).toMatch(/words/i);
+    expect(card.needsPractice[0].tip).toBeTruthy();
+  });
+
+  it('keeps work done only with support below the top level', () => {
+    const card = buildParentReportCard({
+      ...base,
+      weakSkills: [],
+      strengths: [
+        { label: 'Assisted', score: 0.95, attempts: 20, independentAttempts: 0 },
+        { label: 'Thin', score: 0.95, attempts: 3 },
+        { label: 'Solid', score: 0.95, attempts: 12 },
+      ],
+    });
+    expect(card.strengths.map((s) => s.level)).toEqual(['with-help', 'mostly', 'secure']);
+  });
+
+  it('lists sound pairs with lines that name both sounds', () => {
+    const card = buildParentReportCard({
+      ...base,
+      weakSkills: [],
+      soundConfusions: [{ sounds: ['/e/', '/i/'], count: 3, words: ['pen', 'pin'] }],
+    });
+    expect(card.sounds).toHaveLength(1);
+    expect(card.sounds[0].label).toBe('Hearing the difference between /e/ and /i/');
+    expect(card.sounds[0].now).toContain('3 times');
+    expect(card.sounds[0].tip).toContain('/e/ or /i/');
+  });
+
+  it('describes the focus skill in words, not a score, in the recommendation and summary', () => {
+    const card = buildParentReportCard({
+      ...base,
+      weakSkills: [
+        {
+          label: 'Prepositions',
+          score: 0.35,
+          domain: 'grammar',
+          attempts: 15,
+          independentAttempts: 15,
+        },
+      ],
+      strengths: [{ label: 'Pronouns', score: 0.9, attempts: 15 }],
+    });
+    expect(card.recommendation.detail).toContain('doing it with help');
+    expect(card.recommendation.detail).not.toMatch(/\d+%/);
+    expect(card.teacherComment).not.toMatch(/\d+%/);
   });
 });

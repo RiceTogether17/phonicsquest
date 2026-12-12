@@ -17127,6 +17127,29 @@ textarea:hover {
 .needs-practice-item strong {
   color: inherit;
 }
+/* A skill with its guide lines stacks the name above them. */
+.needs-practice-item:has(.skill-guide) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.needs-practice-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.skill-guide {
+  margin: 0 0 6px 18px;
+  font-size: 0.85rem;
+  color: var(--text, #2d3748);
+}
+.skill-guide dt {
+  font-weight: 600;
+}
+.skill-guide dd {
+  margin: 0 0 4px;
+}
 .needs-practice-evidence {
   opacity: 0.75;
   font-size: 0.75rem;

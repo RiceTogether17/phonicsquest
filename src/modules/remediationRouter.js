@@ -114,6 +114,15 @@ function _sampleSizeBySkill() {
 }
 
 /**
+ * Attempt counts and last-practised date per skill, for callers outside this
+ * module that need the sample size behind a score (e.g. report strengths).
+ * @returns {Map<string, { attempts: number, lastPractised: string|null }>}
+ */
+export function getSkillSampleSizes() {
+  return _sampleSizeBySkill();
+}
+
+/**
  * Get all skills below the weak threshold, sorted weakest-first.
  *
  * Each entry carries the sample size behind its score so callers can report

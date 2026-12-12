@@ -3,7 +3,9 @@
  *
  * Builds a compact, parent-friendly snapshot:
  *   - Strengths
- *   - Needs Practice
+ *   - Needs Practice, each with a plain level, why it matters, where the
+ *     child is now and a two-minute home tip
+ *   - Sounds the child mixes up
  *   - Recent Mistakes
  *   - Recommended 10-minute practice
  *   - Teacher-style comment
@@ -20,6 +22,9 @@
 import { store } from './store.js';
 import { getMisconceptionSummary } from './teacherFeedback.js';
 import { confidenceFor } from './evidence.js';
+import { getSoundConfusions } from './soundConfusions.js';
+import { skillLevel, levelLabel, levelNowLine } from './skillLevels.js';
+import { guideFor, SOUND_PAIR_WHY, soundPairTip } from '../data/parentSkillGuide.js';
 import { GRAMMAR_CATEGORIES } from '../data/grammarCategories.js';
 import { VOCAB_CATEGORIES } from '../data/vocabCategories.js';
 
@@ -139,6 +144,8 @@ function _joinList(items) {
  * @property {{ days: number, words: number, accuracy: number }} weekly
  * @property {Array<{ word: string }>} [graduatingSoon]   words about to graduate to long-term memory
  * @property {Array<{ word: string }>} [slippingRecently] words demoted in the last 7 days
+ * @property {Array<{ sounds: string[], count: number, words?: string[] }>} [soundConfusions]
+ *   pairs of sounds the child mixes up; read from the store when left out
  */
 
 /**
@@ -152,7 +159,10 @@ export function buildParentReportCard(input) {
   const mistakes = Array.isArray(input?.recentMistakes) ? input.recentMistakes : [];
   const weekly = input?.weekly || { days: 0, words: 0, accuracy: 0 };
 
+  const name = profile?.name || 'Your child';
+
   const topWeak = weakSkills.slice(0, 3).map((w) => ({
+    skill: w.skill,
     label: w.label,
     // A score with no attempts behind it is not a low score — it is no
     // score. Keeping it null lets bandForPct band it `unknown` rather than
@@ -165,10 +175,17 @@ export function buildParentReportCard(input) {
     confidence: w.confidence ?? confidenceFor(w.independentAttempts ?? 0),
   }));
 
-  const topStrong = strengths.slice(0, 3).map((s) => ({
-    label: s.label,
-    pct: Math.round((s.score || 0) * 100),
-  }));
+  const topStrong = strengths.slice(0, 3).map((s) => {
+    const strong = {
+      skill: s.skill,
+      label: s.label,
+      pct: Math.round((s.score || 0) * 100),
+      attempts: s.attempts,
+      independentAttempts: s.independentAttempts ?? s.attempts,
+    };
+    const level = skillLevel(strong);
+    return { ...strong, level, levelLabel: levelLabel(level) };
+  });
 
   const examRisk = buildExamRisk(topWeak);
   const recommendation = _buildRecommendation(topWeak[0], profile);
@@ -180,8 +197,17 @@ export function buildParentReportCard(input) {
     when: m.when || '',
   }));
 
-  // Tag each weak skill with its band so the dashboard can colour the chip.
-  const needsPractice = topWeak.map((w) => ({ ...w, band: bandForPct(w.pct) }));
+  // Tag each weak skill with its band so the dashboard can colour the chip,
+  // its plain level, and the three lines a parent can act on.
+  const needsPractice = topWeak.map((w) => _withGuide({ ...w, band: bandForPct(w.pct) }, name));
+
+  const confusions = Array.isArray(input?.soundConfusions)
+    ? input.soundConfusions
+    : getSoundConfusions();
+  const sounds = confusions
+    .filter((c) => Array.isArray(c?.sounds) && c.sounds.length === 2)
+    .slice(0, 2)
+    .map((c) => _soundPairLines(c, name));
 
   // Giri's Review Lane signals — surfaced for parents in plain language.
   // Graduating: words about to lock into long-term memory (positive frame).
@@ -218,6 +244,7 @@ export function buildParentReportCard(input) {
     weekly,
     strengths: topStrong.length ? topStrong : [{ label: 'Steady effort', pct: null }],
     needsPractice,
+    sounds,
     habits,
     recentMistakes,
     recommendation,
@@ -225,6 +252,44 @@ export function buildParentReportCard(input) {
     teacherComment,
     graduatingSoon: graduating,
     slippingRecently: slipping,
+  };
+}
+
+/**
+ * Add a skill's level and its why / now / home-tip lines.
+ * @param {object} skill a Needs Practice entry
+ * @param {string} name the child's name
+ */
+function _withGuide(skill, name) {
+  const level = skillLevel(skill);
+  const guide = guideFor(skill.skill, skill.domain);
+  return {
+    ...skill,
+    level,
+    levelLabel: levelLabel(level),
+    why: guide.why,
+    now: levelNowLine(level, name),
+    tip: guide.tip,
+  };
+}
+
+/**
+ * The same three lines for a pair of sounds the child mixes up, naming the
+ * two sounds so a parent knows exactly what to listen for.
+ */
+function _soundPairLines(confusion, name) {
+  const [a, b] = confusion.sounds;
+  const words = Array.isArray(confusion.words) ? confusion.words.filter(Boolean) : [];
+  const count = confusion.count || 0;
+  const example = words.length ? `, for example in "${words[0]}"` : '';
+  return {
+    sounds: [a, b],
+    count,
+    words: words.slice(0, 4),
+    label: `Hearing the difference between ${a} and ${b}`,
+    why: SOUND_PAIR_WHY,
+    now: `${name} mixed up ${a} and ${b} ${count} time${count === 1 ? '' : 's'} in the last two weeks${example}. This is common while sounds are still new.`,
+    tip: soundPairTip(a, b, words),
   };
 }
 
@@ -277,10 +342,11 @@ function _buildRecommendation(topWeak, profile) {
   }
   const route = PRACTICE_BY_DOMAIN[topWeak.domain] || PRACTICE_BY_DOMAIN.grammar;
   const grade = profile?.primaryGrade ? ` (${profile.primaryGrade})` : '';
+  const level = skillLevel(topWeak);
   const standing =
     topWeak.pct == null
-      ? 'not enough practice yet to give a score'
-      : `currently ${topWeak.pct}%${_sampleNote(topWeak)}`;
+      ? 'just starting, so there is not much practice to go on yet'
+      : `right now: ${levelLabel(level).toLowerCase()}${_sampleNote(topWeak)}`;
   return {
     title: `10 minutes: ${topWeak.label}${grade}`,
     detail: `Practise ${topWeak.label} — ${standing}. Aim for 8 of 10 correct before bed.`,
@@ -298,7 +364,7 @@ function _sampleNote(skill) {
   const n = skill?.attempts ?? 0;
   if (n <= 0) return '';
   if (n >= 12) return '';
-  return ` from just ${n} answer${n === 1 ? '' : 's'}`;
+  return ` (from just ${n} answer${n === 1 ? '' : 's'})`;
 }
 
 function _buildTeacherComment({ topWeak, topStrong, weekly, profile }) {
@@ -311,12 +377,12 @@ function _buildTeacherComment({ topWeak, topStrong, weekly, profile }) {
         : `${name} hasn't practised much this week. Two short sessions will keep skills warm.`;
 
   const strengthLine = topStrong[0]
-    ? ` They are strongest in ${topStrong[0].label}${topStrong[0].pct ? ` (${topStrong[0].pct}%)` : ''}.`
+    ? ` They are strongest in ${topStrong[0].label}${topStrong[0].level ? ` (${levelLabel(topStrong[0].level).toLowerCase()})` : ''}.`
     : '';
   const weaknessLine = topWeak[0]
     ? topWeak[0].pct == null
-      ? ` ${topWeak[0].label} is the area to look at next — there isn't enough practice yet to put a number on it.`
-      : ` ${topWeak[0].label} is the area to focus on next — currently ${topWeak[0].pct}%${_sampleNote(topWeak[0])}.`
+      ? ` ${topWeak[0].label} is the area to look at next — there isn't enough practice yet to say how it is going.`
+      : ` ${topWeak[0].label} is the area to focus on next — right now: ${levelLabel(skillLevel(topWeak[0])).toLowerCase()}${_sampleNote(topWeak[0])}.`
     : ' No weak spots have shown up yet — there may simply not be enough practice recorded to tell.';
   const closing =
     ' Encourage them to read aloud short passages every day to keep building fluency.';
@@ -479,7 +545,13 @@ export function renderErrorDigest(container) {
 }
 
 /**
- * Build a parent-friendly WhatsApp update — one short message, no jargon.
+ * Build a parent-friendly WhatsApp update: one short message, no jargon and
+ * no percentages for skills.
+ *
+ * It names one strength and the one skill to work on, with why it matters,
+ * where the child is now and a two-minute home tip, plus the sounds the
+ * child mixes up when there are any. Everything else stays on the report
+ * card, so the message can be read in a few seconds on a phone.
  */
 export function buildWhatsAppMessage(card) {
   if (!card) return '';
@@ -488,48 +560,29 @@ export function buildWhatsAppMessage(card) {
   lines.push(
     `This week: ${card.weekly.days} active days · ${describeWeekWork(card.weekly, { sep: ' · ', noun: 'accuracy' })}`,
   );
-  if (card.strengths?.[0]?.pct) {
-    lines.push(`✅ Strength: ${card.strengths[0].label} (${card.strengths[0].pct}%)`);
-  } else {
-    lines.push('✅ Strength: Steady effort');
+  const strong = card.strengths?.[0];
+  if (strong?.level) {
+    lines.push(`✅ Doing well: ${strong.label} (${strong.levelLabel.toLowerCase()})`);
+  } else if (card.weekly.days > 0) {
+    lines.push('✅ Doing well: steady effort');
   }
-  if (card.needsPractice?.[0]) {
-    const w = card.needsPractice[0];
-    const figure =
-      w.pct == null ? 'not enough practice yet to score' : `${w.pct}%${_sampleNote(w)}`;
-    lines.push(`🎯 Needs practice: ${w.label} (${figure})`);
+  const focus = card.needsPractice?.[0];
+  if (focus) {
+    lines.push(`🎯 Working on: ${focus.label} (${focus.levelLabel.toLowerCase()})`);
+    lines.push(`Why it matters: ${focus.why}`);
+    lines.push(`Now: ${focus.now}`);
+    lines.push(`2-minute home tip: ${focus.tip}`);
   }
-  if (card.examRisk) {
-    lines.push(`🚦 Exam focus: ${card.examRisk.label} — ${card.examRisk.summary}`);
+  const pair = card.sounds?.[0];
+  if (pair) {
+    lines.push(`🔊 Sounds: ${pair.label.toLowerCase()}. ${pair.tip}`);
   }
-  if (card.recentMistakes?.length) {
-    lines.push(
-      `📝 Recent slips: ${card.recentMistakes
-        .slice(0, 3)
-        .map((m) => m.word)
-        .join(', ')}`,
-    );
-  }
-  if (card.graduatingSoon?.length) {
-    lines.push(
-      `🌱 Graduating soon: ${card.graduatingSoon
-        .slice(0, 3)
-        .map((g) => g.word)
-        .join(', ')}`,
-    );
-  }
-  if (card.slippingRecently?.length) {
-    lines.push(
-      `🍂 Slipping: ${card.slippingRecently
-        .slice(0, 3)
-        .map((g) => g.word)
-        .join(', ')} — a 2-min review tonight will help.`,
-    );
-  }
-  lines.push(`👉 Today's 10 min: ${card.recommendation.title}`);
+  // The title already starts "10 minutes: ..." on the card; say it once.
+  const today = card.recommendation.title.replace(/^10[- ]minutes?(?: warm-up)?:\s*/i, '');
+  lines.push(`👉 Today's 10 min: ${today}`);
   // Not "Teacher's note" — no teacher has read this. It is generated from
-  // the child's recorded practice, and calling it a teacher's note lends it
+  // the child's recorded practice, and saying so keeps it from borrowing
   // authority it hasn't earned.
-  lines.push(`💬 Automated learning summary: ${card.teacherComment}`);
+  lines.push('🤖 Automated learning summary from recorded practice');
   return lines.join('\n');
 }
