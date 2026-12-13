@@ -6,8 +6,8 @@
  * seen in celebrations and result screens — this puts the mascot inside the
  * learning loop, where the child actually spends their time.
  *
- * Prefer reviewed chibi art, then an existing faithful picture. Leave the
- * picture blank when neither applies instead of teaching the wrong word.
+ * Prefer reviewed chibi art, then an existing faithful picture. Use a Giri
+ * context scene when no standalone picture is a reliable match.
  *
  * Pose is chosen by context: Giri presents the word, thinks while the child
  * works, and celebrates when it is solved.
@@ -19,6 +19,7 @@
  */
 
 import { STATES } from './mascot.js';
+import { GIRI_WORD_SCENES } from '../data/giriWordScenes.js';
 import { renderWordArtwork } from './wordArtwork.js';
 
 /**
@@ -89,10 +90,13 @@ export function renderGiriWordCard(word, host, opts = {}) {
     if (renderWordArtwork(picture, word, hideNoPicture)) {
       picture.setAttribute('role', 'img');
       picture.setAttribute('aria-label', `Picture of ${word.word}`);
+    } else if (Object.hasOwn(GIRI_WORD_SCENES, word.word)) {
+      const [props, sentence] = GIRI_WORD_SCENES[word.word];
+      renderContextScene(frame, props, sentence);
     } else {
       hideNoPicture();
     }
-    frame.appendChild(picture);
+    if (!frame.firstChild) frame.appendChild(picture);
   } else {
     // Listening-first modes (First Sound, Oral Blend) deliberately withhold
     // the picture so the child works from sound alone.
@@ -111,6 +115,33 @@ export function renderGiriWordCard(word, host, opts = {}) {
     cap.textContent = caption;
     frame.appendChild(cap);
   }
+}
+
+/**
+ * The props establish the setting; the example teaches the word's meaning.
+ * Only the example is announced as text, never the props as a picture of the word.
+ *
+ * @param {HTMLElement} frame
+ * @param {string} props
+ * @param {string} sentence
+ */
+function renderContextScene(frame, props, sentence) {
+  const picture = document.createElement('span');
+  picture.className = 'giri-word-card__picture giri-word-card__scene-props';
+  picture.setAttribute('aria-hidden', 'true');
+  picture.textContent = props;
+  frame.appendChild(picture);
+
+  const details = document.createElement('details');
+  details.className = 'giri-word-card__example';
+  const summary = document.createElement('summary');
+  summary.textContent = 'See it in a sentence';
+  details.appendChild(summary);
+
+  const example = document.createElement('p');
+  example.textContent = sentence;
+  details.appendChild(example);
+  frame.appendChild(details);
 }
 
 /**

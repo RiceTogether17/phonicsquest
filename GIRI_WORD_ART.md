@@ -1,28 +1,25 @@
 # Giri word illustrations
 
-The first pack adds 72 reviewed pictures from the existing Samurice artwork to the
-shared Giri teaching card used by **Segment It**. The character's posing system uses
-the existing PhonicsQuest Giri art; he stays visible on narrow phones. The illustration
-sheet is loaded when used, not as a blocking part of the lesson. If an illustration
-fails to load, the card shows the existing faithful emoji, or no picture if it had none.
+**Segment It** has a Giri-themed teaching card for every word in the
+1,072-word Early Reading bank. Giri's existing poses and the same bamboo-trimmed
+frame tie the three treatments together:
 
-## Coverage (current 1,072-word early-reading bank)
+| Treatment        | Words | What the child sees                                               |
+| ---------------- | ----: | ----------------------------------------------------------------- |
+| Chibi artwork    |    72 | The reviewed illustration pack, including jam, mat, mop and wig.  |
+| Familiar picture |   544 | An existing, faithful icon presented by Giri.                     |
+| Context scene    |   456 | Giri, props that set the scene, and an optional example sentence. |
 
-- 72 chibi illustrations. These include first usable card pictures for **jam**, **mat**,
-  **mop** and **wig**, which previously had no faithful picture.
-- 544 remaining cards keep their existing faithful emoji.
-- 456 words still lack a faithful picture in this component. This pack is not a full
-  illustrated bank. Picture-naming eligibility, scoring, phoneme order and timing are
-  unchanged. No illustrations are used to reveal a word in a listening-only prompt.
+For a word such as **because**, the rain and umbrella establish the setting; the
+example (“Giri took an umbrella because it was raining.”) does the teaching.
+The scene is not labelled as a literal picture of the word. Children can open
+the example or continue segmenting without it. These are teaching aids, not new
+picture-only answers.
 
-## Completing the bank
+No changes to word selection, phoneme order, scoring, timings, picture-naming
+eligibility or listening-only prompts. The context scenes use existing Giri poses
+and lightweight text props, not 456 new image downloads.
 
-Prioritise missing short-vowel and cluster words, then the remaining concrete nouns
-and verbs. For an action, show Giri doing it, with the pose and movement clearly
-visible. For words such as **because** and **would**, use a short example sentence
-paired with a Giri scene, once the word has been read. Do not use those scenes in
-a picture-only question where a child would have to guess the intended label.
-
-A useful illustration should be legible at card size, show the intended meaning rather
-than a related object, and never contain the printed answer. Giri stays on-model:
-bamboo steamer hat, two dumpling ears, thick nori eyebrows and a yellow tamago belly.
+When adding words without a faithful picture, add a short sentence in
+`src/data/giriWordScenes.js` that uses the target word in its intended sense.
+Use clearly related props, leave them decorative, and run the card coverage tests.

@@ -11,6 +11,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { renderGiriWordCard, setGiriPose, CARD_POSES } from '../components/giriWordCard.js';
 
+import { WORDS, wordPicture } from '../data/words.js';
+import { GIRI_WORD_SCENES } from '../data/giriWordScenes.js';
+
 const CAT = { id: 'cat', word: 'cat', emoji: '🐱', graphemes: ['c', 'a', 't'] };
 
 let host;
@@ -82,14 +85,62 @@ describe('rendering', () => {
   });
 
   it('a word with no faithful picture shows an empty frame, not a picture of something else', () => {
-    renderGiriWordCard(
-      { word: 'hop', graphemes: ['h', 'o', 'p'], emoji: '🐸', noPicture: true },
-      host,
-    );
+    renderGiriWordCard({ word: 'newword', graphemes: ['n'], emoji: '🐸', noPicture: true }, host);
     const pic = host.querySelector('.giri-word-card__picture');
     expect(pic.textContent).toBe('');
     expect(pic.getAttribute('role')).toBeNull();
     expect(pic.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('Giri context scenes', () => {
+  const because = WORDS.find((word) => word.word === 'because');
+
+  it('shows scene props without labelling them as a literal answer', () => {
+    renderGiriWordCard(because, host, { pose: 'think' });
+    const props = host.querySelector('.giri-word-card__scene-props');
+    expect(props.textContent).toBe('🌧️☂️');
+    expect(props.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('[role="img"]')).toBeNull();
+  });
+
+  it('gives a child-controlled example instead of prompting with the answer', () => {
+    renderGiriWordCard(because, host);
+    const details = host.querySelector('details');
+    expect(details.open).toBe(false);
+    details.querySelector('summary').click();
+    expect(details.open).toBe(true);
+    expect(details.querySelector('p').textContent).toBe(
+      'Giri took an umbrella because it was raining.',
+    );
+  });
+
+  it('does not render props or a sentence in a listening-only run', () => {
+    renderGiriWordCard(because, host, { showEmoji: false });
+    expect(host.querySelector('.giri-word-card__scene-props, details')).toBeNull();
+    expect(host.textContent).not.toContain('because');
+    expect(host.querySelector('[aria-label*="because"]')).toBeNull();
+  });
+
+  it('covers every bank word using one of the three verified treatments', () => {
+    const missing = [];
+    for (const word of WORDS) {
+      renderGiriWordCard(word, host);
+      if (!host.querySelector('[role="img"], .giri-word-card__scene-props'))
+        missing.push(word.word);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('adds an accurate in-sentence target and props only where the bank lacks a faithful emoji', () => {
+    const byWord = new Map(WORDS.map((word) => [word.word, word]));
+    const issues = [];
+    for (const [key, [props, sentence]] of Object.entries(GIRI_WORD_SCENES)) {
+      const word = byWord.get(key);
+      const sentenceWords = sentence.match(/[\p{L}]+/gu) ?? [];
+      if (!word || wordPicture(word) || !props || !sentenceWords.includes(key)) issues.push(key);
+    }
+    expect(issues).toEqual([]);
   });
 });
 

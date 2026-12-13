@@ -132,6 +132,16 @@ test('Giri presents the word with its picture', async ({ page }) => {
   // The picture is the accessible subject; Giri is decorative.
   const picture = card.locator('.giri-word-card__picture');
   await expect(card.locator('.giri-word-card__giri')).toHaveAttribute('aria-hidden', 'true');
+  if ((await card.locator('.giri-word-card__scene-props').count()) > 0) {
+    await expect(picture).toBeVisible();
+    await expect(picture).toHaveAttribute('aria-hidden', 'true');
+    await expect(picture).not.toHaveAttribute('role', 'img');
+    const example = card.locator('details');
+    await expect(example.locator('p')).toBeHidden();
+    await example.locator('summary').click();
+    await expect(example.locator('p')).toBeVisible();
+    return;
+  }
   if (await picture.evaluate((el) => el.classList.contains('giri-word-card__picture--none'))) {
     // A word with no faithful picture (NO_FAITHFUL_PICTURE) shows none, and
     // must not announce one.
@@ -160,7 +170,9 @@ test('the word picture is shown exactly once', async ({ page }) => {
   // picture — otherwise the same emoji would appear twice on screen, and a
   // screen reader would announce "Picture of cat" twice.
   const pictures = page.locator('#screen-game [aria-label^="Picture of"]:visible');
-  const noPicture = await page.locator('#segment-giri-card .giri-word-card__picture--none').count();
+  const noPicture = await page
+    .locator('#segment-giri-card :is(.giri-word-card__picture--none, .giri-word-card__scene-props)')
+    .count();
   await expect(pictures).toHaveCount(noPicture ? 0 : 1);
   await expect(page.locator('#word-image-wrap')).toBeHidden();
 });
