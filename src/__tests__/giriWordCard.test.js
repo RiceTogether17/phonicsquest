@@ -96,16 +96,16 @@ describe('rendering', () => {
 describe('Giri context scenes', () => {
   const because = WORDS.find((word) => word.word === 'because');
 
-  it('shows scene props without labelling them as a literal answer', () => {
-    renderGiriWordCard(because, host, { pose: 'think' });
+  it('shows scene props without labelling them as a literal answer', async () => {
+    await renderGiriWordCard(because, host, { pose: 'think' });
     const props = host.querySelector('.giri-word-card__scene-props');
     expect(props.textContent).toBe('🌧️☂️');
     expect(props.getAttribute('aria-hidden')).toBe('true');
     expect(host.querySelector('[role="img"]')).toBeNull();
   });
 
-  it('gives a child-controlled example instead of prompting with the answer', () => {
-    renderGiriWordCard(because, host);
+  it('gives a child-controlled example instead of prompting with the answer', async () => {
+    await renderGiriWordCard(because, host);
     const details = host.querySelector('details');
     expect(details.open).toBe(false);
     details.querySelector('summary').click();
@@ -122,14 +122,22 @@ describe('Giri context scenes', () => {
     expect(host.querySelector('[aria-label*="because"]')).toBeNull();
   });
 
-  it('covers every bank word using one of the three verified treatments', () => {
+  it('covers every bank word using one of the three verified treatments', async () => {
     const missing = [];
     for (const word of WORDS) {
-      renderGiriWordCard(word, host);
+      await renderGiriWordCard(word, host);
       if (!host.querySelector('[role="img"], .giri-word-card__scene-props'))
         missing.push(word.word);
     }
     expect(missing).toEqual([]);
+  });
+
+  it('does not paint a scene for a word the child already skipped', async () => {
+    const previous = renderGiriWordCard(because, host);
+    renderGiriWordCard(CAT, host);
+    await previous;
+    expect(host.querySelector('.giri-word-card__scene-props')).toBeNull();
+    expect(host.querySelector('[role="img"]').getAttribute('aria-label')).toBe('Picture of cat');
   });
 
   it('adds an accurate in-sentence target and props only where the bank lacks a faithful emoji', () => {

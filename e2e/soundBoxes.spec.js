@@ -88,6 +88,7 @@ async function openSegmentIt(page) {
 
   await expect(page.locator('#screen-game')).toHaveClass(/active/);
   await expect(page.locator('#segment-sound-boxes .sound-box').first()).toBeVisible();
+  await expect(page.locator('#segment-giri-card [aria-busy="true"]')).toHaveCount(0);
 }
 
 test.beforeEach(async ({ page }) => {

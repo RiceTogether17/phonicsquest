@@ -19,7 +19,6 @@
  */
 
 import { STATES } from './mascot.js';
-import { GIRI_WORD_SCENES } from '../data/giriWordScenes.js';
 import { renderWordArtwork } from './wordArtwork.js';
 
 /**
@@ -37,6 +36,19 @@ export const CARD_POSES = Object.freeze({
 /** Poses that should not animate in (celebration handles its own motion). */
 const DEFAULT_POSE = 'present';
 
+/** @type {Promise<typeof import('../data/giriWordScenes.js')> | undefined} */
+let scenesRequest;
+
+function loadScenes() {
+  // Optional teaching art must not add weight to the app's startup or
+  // trigger a reload if a child opens a round while the network is down.
+  scenesRequest ??= import('../data/giriWordScenes.js').catch((error) => {
+    scenesRequest = undefined;
+    throw error;
+  });
+  return scenesRequest;
+}
+
 /**
  * @typedef {object} GiriWordCardOpts
  * @property {keyof typeof CARD_POSES} [pose]
@@ -50,6 +62,7 @@ const DEFAULT_POSE = 'present';
  * @param {import('../data/words.js').Word} word
  * @param {HTMLElement} host
  * @param {GiriWordCardOpts} [opts]
+ * @returns {Promise<void> | undefined} completion of an on-demand context scene
  */
 export function renderGiriWordCard(word, host, opts = {}) {
   if (!host) return;
@@ -75,6 +88,8 @@ export function renderGiriWordCard(word, host, opts = {}) {
   giri.addEventListener('error', () => giri.remove());
   host.appendChild(giri);
 
+  /** @type {Promise<void> | undefined} */
+  let sceneReady;
   const frame = document.createElement('div');
   frame.className = 'giri-word-card__frame';
 
@@ -87,16 +102,31 @@ export function renderGiriWordCard(word, host, opts = {}) {
       picture.removeAttribute('aria-label');
       picture.setAttribute('aria-hidden', 'true');
     };
-    if (renderWordArtwork(picture, word, hideNoPicture)) {
+    const hasPicture = renderWordArtwork(picture, word, hideNoPicture);
+    if (hasPicture) {
       picture.setAttribute('role', 'img');
       picture.setAttribute('aria-label', `Picture of ${word.word}`);
-    } else if (Object.hasOwn(GIRI_WORD_SCENES, word.word)) {
-      const [props, sentence] = GIRI_WORD_SCENES[word.word];
-      renderContextScene(frame, props, sentence);
     } else {
       hideNoPicture();
     }
-    if (!frame.firstChild) frame.appendChild(picture);
+    frame.appendChild(picture);
+    if (!hasPicture) {
+      frame.setAttribute('aria-busy', 'true');
+      sceneReady = loadScenes()
+        .then(
+          ({ GIRI_WORD_SCENES }) => {
+            // The child may skip or leave while the chunk is loading.
+            if (frame.parentNode !== host || !Object.hasOwn(GIRI_WORD_SCENES, word.word)) return;
+            const [props, sentence] = GIRI_WORD_SCENES[word.word];
+            picture.remove();
+            renderContextScene(frame, props, sentence);
+          },
+          () => {
+            // Keep the sound activity usable without the optional visual.
+          },
+        )
+        .finally(() => frame.removeAttribute('aria-busy'));
+    }
   } else {
     // Listening-first modes (First Sound, Oral Blend) deliberately withhold
     // the picture so the child works from sound alone.
@@ -115,6 +145,7 @@ export function renderGiriWordCard(word, host, opts = {}) {
     cap.textContent = caption;
     frame.appendChild(cap);
   }
+  return sceneReady;
 }
 
 /**
@@ -130,8 +161,6 @@ function renderContextScene(frame, props, sentence) {
   picture.className = 'giri-word-card__picture giri-word-card__scene-props';
   picture.setAttribute('aria-hidden', 'true');
   picture.textContent = props;
-  frame.appendChild(picture);
-
   const details = document.createElement('details');
   details.className = 'giri-word-card__example';
   const summary = document.createElement('summary');
@@ -141,7 +170,7 @@ function renderContextScene(frame, props, sentence) {
   const example = document.createElement('p');
   example.textContent = sentence;
   details.appendChild(example);
-  frame.appendChild(details);
+  frame.prepend(picture, details);
 }
 
 /**

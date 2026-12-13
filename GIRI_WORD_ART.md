@@ -18,7 +18,9 @@ picture-only answers.
 
 No changes to word selection, phoneme order, scoring, timings, picture-naming
 eligibility or listening-only prompts. The context scenes use existing Giri poses
-and lightweight text props, not 456 new image downloads.
+and lightweight text props, not 456 new image downloads. The context data
+lives in a separate chunk, requested by the page only when a card needs a
+scene. The service worker includes it in its normal offline preparation.
 
 When adding words without a faithful picture, add a short sentence in
 `src/data/giriWordScenes.js` that uses the target word in its intended sense.
