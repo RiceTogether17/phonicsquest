@@ -143,6 +143,16 @@ test('Giri presents the word with its picture', async ({ page }) => {
   await expect(picture).toHaveAttribute('aria-label', /^Picture of \w+/);
 });
 
+test('Giri remains visible and the word card fits on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await openSegmentIt(page);
+  const card = page.locator('#segment-giri-card');
+  await expect(card.locator('.giri-word-card__giri')).toBeVisible();
+  const frame = await card.locator('.giri-word-card__frame').boundingBox();
+  expect(frame.x).toBeGreaterThanOrEqual(0);
+  expect(frame.x + frame.width).toBeLessThanOrEqual(360);
+});
+
 test('the word picture is shown exactly once', async ({ page }) => {
   await openSegmentIt(page);
 

@@ -19927,8 +19927,7 @@ body.print-mode > *:not(.print-report-wrapper) > * {
 
 /* ── Giri word card ───────────────────────────────────────────────────────
    Puts Giri inside the lesson rather than only in celebrations: the mascot
-   presents the word's picture. The picture is the word's own emoji, so this
-   works for every word in the bank without per-word artwork. */
+   presents the word's illustration, with a faithful emoji as fallback. */
 
 .giri-word-card {
   display: flex;
@@ -19966,6 +19965,23 @@ body.print-mode > *:not(.print-report-wrapper) > * {
   line-height: 1;
 }
 
+/* The fixed cell crops exactly one illustration without shifting layout. */
+.phonics-art-tile {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.phonics-art-tile img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
 /* Listening-first modes withhold the picture on purpose. */
 .giri-word-card__picture--hidden {
   color: var(--text-muted);
@@ -19995,9 +20011,13 @@ body.print-mode > *:not(.print-report-wrapper) > * {
 }
 
 @media (max-width: 380px) {
-  /* On the narrowest phones the mascot yields space to the word itself. */
+  /* Keep Giri visible on small phones without squeezing the word. */
+  .giri-word-card {
+    gap: var(--space-2);
+  }
+
   .giri-word-card__giri {
-    display: none;
+    width: 40px;
   }
 }
 

@@ -6,19 +6,11 @@
  * seen in celebrations and result screens — this puts the mascot inside the
  * learning loop, where the child actually spends their time.
  *
- * Every one of the 1,080 words gets a scene, because the subject of the
- * scene is the word's own `emoji` (all 1,080 have one) rather than a
- * bespoke illustration. That means no new assets, no bundle cost, and
- * complete coverage — including any word added to the bank later.
+ * Prefer reviewed chibi art, then an existing faithful picture. Leave the
+ * picture blank when neither applies instead of teaching the wrong word.
  *
- * Pose is chosen by *context*, not by word, so the same card reads
- * differently across a session: Giri holds a word up when it's introduced,
- * thinks about it while the child works, and celebrates when it's solved.
- *
- * Composition is DOM + CSS rather than SVG: the subject is a text emoji and
- * Giri is an existing PNG, so there is nothing to draw — DOM gives correct
- * emoji shaping, real accessibility semantics and theme inheritance, which
- * an SVG wrapper would only get in the way of.
+ * Pose is chosen by context: Giri presents the word, thinks while the child
+ * works, and celebrates when it is solved.
  *
  * Accessibility: the picture keeps the same contract renderWordImage()
  * established — role="img" with "Picture of {word}" — and Giri is marked
@@ -27,7 +19,7 @@
  */
 
 import { STATES } from './mascot.js';
-import { wordPicture } from '../data/words.js';
+import { renderWordArtwork } from './wordArtwork.js';
 
 /**
  * Context → Giri pose. Keys are what the *mode* is doing, so call sites read
@@ -47,7 +39,7 @@ const DEFAULT_POSE = 'present';
 /**
  * @typedef {object} GiriWordCardOpts
  * @property {keyof typeof CARD_POSES} [pose]
- * @property {boolean} [showEmoji]   hide the picture for listening-first modes
+ * @property {boolean} [showEmoji]   hide all artwork for listening-first modes
  * @property {string}  [caption]     optional line under the card
  */
 
@@ -85,20 +77,21 @@ export function renderGiriWordCard(word, host, opts = {}) {
   const frame = document.createElement('div');
   frame.className = 'giri-word-card__frame';
 
-  if (showEmoji && !wordPicture(word)) {
-    // No faithful picture for this word (see NO_FAITHFUL_PICTURE): an empty,
-    // decorative frame — not a "?", which reads as a puzzle to solve, and not
-    // a role="img" labelled with a picture that isn't there.
-    const empty = document.createElement('span');
-    empty.className = 'giri-word-card__picture giri-word-card__picture--none';
-    empty.setAttribute('aria-hidden', 'true');
-    frame.appendChild(empty);
-  } else if (showEmoji) {
+  if (showEmoji) {
     const picture = document.createElement('span');
     picture.className = 'giri-word-card__picture';
-    picture.textContent = wordPicture(word);
-    picture.setAttribute('role', 'img');
-    picture.setAttribute('aria-label', `Picture of ${word.word}`);
+    const hideNoPicture = () => {
+      picture.classList.add('giri-word-card__picture--none');
+      picture.removeAttribute('role');
+      picture.removeAttribute('aria-label');
+      picture.setAttribute('aria-hidden', 'true');
+    };
+    if (renderWordArtwork(picture, word, hideNoPicture)) {
+      picture.setAttribute('role', 'img');
+      picture.setAttribute('aria-label', `Picture of ${word.word}`);
+    } else {
+      hideNoPicture();
+    }
     frame.appendChild(picture);
   } else {
     // Listening-first modes (First Sound, Oral Blend) deliberately withhold
