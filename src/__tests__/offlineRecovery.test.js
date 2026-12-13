@@ -22,7 +22,7 @@
  * the properties that have no runtime seam.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -101,11 +101,19 @@ describe('every module is available offline (finding 22)', () => {
     expect(manifest.buildId).toMatch(/^[0-9a-f]{12}$/);
     expect(manifest.shell).toContain('/phonicsquest/');
 
-    const chunks = manifest.precache.filter((url) => url.startsWith('/phonicsquest/assets/'));
-    // The lazy modules are the point: an app with one chunk would pass a
-    // "some chunks are listed" assertion while proving nothing.
-    expect(chunks.length).toBeGreaterThan(20);
-    expect(chunks.every((url) => /\.(js|css)$/.test(url))).toBe(true);
+    const assetsPrefix = '/phonicsquest/assets/';
+    const precached = new Set(manifest.precache);
+    const emitted = readdirSync(resolve(root, 'docs/assets'), { recursive: true });
+    const scriptsAndStyles = emitted.filter((file) => /\.(js|css)$/.test(file));
+    // The Vite assets directory also holds imported artwork. Make sure all
+    // executable chunks and styles are listed without banning those images.
+    expect(scriptsAndStyles.length).toBeGreaterThan(20);
+    const urlFor = (file) => assetsPrefix + file.split('\\').join('/');
+    for (const file of scriptsAndStyles) expect(precached.has(urlFor(file)), file).toBe(true);
+    // When this build contains Giri's atlas, it should also work offline.
+    for (const file of emitted.filter((name) => /^giri-card-art-.*\.webp$/.test(name))) {
+      expect(precached.has(urlFor(file)), file).toBe(true);
+    }
 
     // Audio too — the app cannot teach sounds without it.
     expect(manifest.precache.some((url) => url.endsWith('.mp3'))).toBe(true);
