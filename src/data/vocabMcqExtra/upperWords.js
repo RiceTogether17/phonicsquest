@@ -116,7 +116,7 @@ export const UPPER_WORD_ROWS = {
   ],
 
   definitionMatch: [
-    ['P3-P4', `A person who looks after people's teeth is a ___.`, `dentist`, [`surgeon`, `pharmacist`, `vet`], [
+    ['P3-P4', `Ms Lim goes to the ___ twice a year to have her teeth checked.`, `dentist`, [`surgeon`, `pharmacist`, `vet`], [
       `A dentist checks and treats teeth.`,
       `A surgeon does operations on the body.`,
       `A pharmacist prepares and sells medicine.`,
@@ -128,103 +128,103 @@ export const UPPER_WORD_ROWS = {
       `An electrician fixes wiring and electrical things.`,
       `An accountant looks after money and accounts.`,
     ]],
-    ['P3-P4', `A word that means the opposite of another word is an ___.`, `antonym`, [`synonym`, `adjective`, `adverb`], [
+    ['P3-P4', `"Cold" is the ___ of "hot" because it means the opposite.`, `antonym`, [`synonym`, `adjective`, `adverb`], [
       `An antonym means the opposite, like "hot" and "cold".`,
       `A synonym means the same, like "big" and "large".`,
       `An adjective describes a noun.`,
       `An adverb describes a verb.`,
     ]],
-    ['P3-P4', `A period of ten years is a ___.`, `decade`, [`century`, `fortnight`, `millennium`], [
+    ['P3-P4', `My brother is ten years old, so he has lived for a ___.`, `decade`, [`century`, `fortnight`, `millennium`], [
       `A decade is ten years.`,
       `A century is a hundred years.`,
       `A fortnight is two weeks.`,
       `A millennium is a thousand years.`,
     ]],
-    ['P3-P4', `A person who travels on a bus, train or aeroplane is a ___.`, `passenger`, [`pedestrian`, `pilot`, `conductor`], [
+    ['P3-P4', `Grandma was the only ___ on the bus who did not get a seat.`, `passenger`, [`pedestrian`, `pilot`, `conductor`], [
       `A passenger travels in a vehicle driven by someone else.`,
       `A pedestrian walks on foot.`,
       `A pilot flies the aeroplane.`,
       `A conductor works on a train or leads an orchestra.`,
     ]],
-    ['P3-P4', `A person who saw an accident happen is a ___.`, `witness`, [`victim`, `suspect`, `judge`], [
+    ['P3-P4', `Mr Tan saw the car accident happen, so the police asked him to be a ___.`, `witness`, [`victim`, `suspect`, `judge`], [
       `A witness saw something happen.`,
       `A victim is the person who was hurt.`,
       `A suspect is someone thought to have done a crime.`,
       `A judge decides cases in court.`,
     ]],
-    ['P3-P6', `A list of the things to be discussed at a meeting is an ___.`, `agenda`, [`invoice`, `receipt`, `index`], [
+    ['P3-P6', `The class monitor wrote the topics for the meeting on the ___ and read them out one by one.`, `agenda`, [`invoice`, `receipt`, `index`], [
       `An agenda lists what a meeting will cover.`,
       `An invoice asks for payment.`,
       `A receipt shows you have paid.`,
       `An index lists topics at the back of a book.`,
     ]],
-    ['P3-P6', `An animal that hunts other animals for food is a ___.`, `predator`, [`prey`, `pet`, `herbivore`], [
+    ['P3-P6', `The eagle is a ___ that hunts mice and snakes for food.`, `predator`, [`prey`, `pet`, `herbivore`], [
       `A predator hunts other animals.`,
       `Prey is the animal that is hunted.`,
       `A pet lives with people.`,
       `A herbivore eats only plants.`,
     ]],
-    ['P3-P6', `A person who is learning a trade from a skilled worker is an ___.`, `apprentice`, [`expert`, `employer`, `inspector`], [
+    ['P3-P6', `Jun works as an ___ in a bakery, learning the job from the head baker.`, `apprentice`, [`expert`, `employer`, `inspector`], [
       `An apprentice learns a trade from a skilled worker.`,
       `An expert already knows a lot.`,
       `An employer pays workers.`,
       `An inspector checks that things are done properly.`,
     ]],
-    ['P3-P6', `A machine or tool made for a special job is a ___.`, `device`, [`vehicle`, `vessel`, `fabric`], [
+    ['P3-P6', `A smartphone is a small ___ that lets us call, text and take photos.`, `device`, [`vehicle`, `vessel`, `fabric`], [
       `A device is a machine or tool made for a purpose.`,
       `A vehicle carries people or goods, like a car.`,
       `A vessel is a ship or a container for liquid.`,
       `A fabric is cloth.`,
     ]],
-    ['P3-P6', `The written story of a person's life by someone else is a ___.`, `biography`, [`autobiography`, `diary`, `novel`], [
+    ['P3-P6', `Siti read a ___ that a writer wrote about the life of a famous scientist.`, `biography`, [`autobiography`, `diary`, `novel`], [
       `A biography is the story of someone's life, written by another person.`,
       `An autobiography is written by the person themselves.`,
       `A diary is a daily record you write yourself.`,
       `A novel is a made-up story.`,
     ]],
-    ['P3-P6', `A person who is very good at one subject or skill is an ___.`, `expert`, [`amateur`, `beginner`, `novice`], [
+    ['P3-P6', `Uncle Raj has fixed computers for thirty years, and everyone calls him the ___.`, `expert`, [`amateur`, `beginner`, `novice`], [
       `An expert has great skill or knowledge.`,
       `An amateur does something for fun, not as a job.`,
       `A beginner is just starting.`,
       `A novice is a beginner.`,
     ]],
-    ['P3-P6', `A large group of people gathered together is a ___.`, `crowd`, [`couple`, `pair`, `duo`], [
+    ['P3-P6', `A huge ___ gathered at the Padang to watch the National Day fireworks.`, `crowd`, [`couple`, `pair`, `duo`], [
       `A crowd is a large group of people.`,
       `A couple is two people.`,
       `A pair is two of something.`,
       `A duo is two people working together.`,
     ]],
-    ['P3-P6', `Money that you put aside to use later is your ___.`, `savings`, [`debts`, `wages`, `fees`], [
+    ['P3-P6', `Mei used the ___ in her piggy bank to buy a new book.`, `savings`, [`debts`, `wages`, `fees`], [
       `Savings are money you keep for later.`,
       `Debts are money you owe.`,
       `Wages are money paid for work.`,
       `Fees are money you pay for a service.`,
     ]],
-    ['P3-P6', `The part of a story where the problem is solved is the ___.`, `resolution`, [`setting`, `introduction`, `title`], [
+    ['P3-P6', `At the end of the story, the lost puppy finds its way home. This part is the ___.`, `resolution`, [`setting`, `introduction`, `title`], [
       `The resolution is where the problem in a story is solved.`,
       `The setting is where and when the story happens.`,
       `The introduction is the beginning of the story.`,
       `The title is the name of the story.`,
     ]],
-    ['P3-P6', `A person who does not eat meat is a ___.`, `vegetarian`, [`carnivore`, `chef`, `glutton`], [
+    ['P3-P6', `Ravi is a ___, so he ordered vegetable curry instead of chicken.`, `vegetarian`, [`carnivore`, `chef`, `glutton`], [
       `A vegetarian does not eat meat.`,
       `A carnivore eats meat.`,
       `A chef cooks food.`,
       `A glutton eats too much.`,
     ]],
-    ['P3-P6', `A short trip to a place and back, often for fun, is an ___.`, `excursion`, [`emigration`, `invasion`, `errand`], [
+    ['P3-P6', `Our class went on an ___ to the Science Centre and came back after lunch.`, `excursion`, [`emigration`, `invasion`, `errand`], [
       `An excursion is a short trip for fun or learning.`,
       `Emigration means leaving your country to live in another.`,
       `An invasion is an attack by an army.`,
       `An errand is a short trip to do a job, like buying milk.`,
     ]],
-    ['P3-P6', `A person who has won first place is the ___.`, `champion`, [`runner-up`, `referee`, `spectator`], [
+    ['P3-P6', `Farid came in first in the race and became the school ___.`, `champion`, [`runner-up`, `referee`, `spectator`], [
       `The champion has won first place.`,
       `The runner-up came second.`,
       `A referee makes sure players follow the rules.`,
       `A spectator watches the event.`,
     ]],
-    ['P3-P6', `The floor of a building that is below street level is the ___.`, `basement`, [`attic`, `balcony`, `rooftop`], [
+    ['P3-P6', `The car park is in the ___, below the ground floor of the mall.`, `basement`, [`attic`, `balcony`, `rooftop`], [
       `A basement is below ground level.`,
       `An attic is just under the roof.`,
       `A balcony sticks out from an upper floor.`,
@@ -941,109 +941,109 @@ export const UPPER_WORD_ROWS = {
   ],
 
   scienceTechTerms: [
-    ['P3-P4', `The process by which plants make food using sunlight is called ___.`, `photosynthesis`, [`respiration`, `digestion`, `pollination`], [
+    ['P3-P4', `The leaves of the plant use sunlight to make food through ___.`, `photosynthesis`, [`respiration`, `digestion`, `pollination`], [
       `Photosynthesis is how plants make food from sunlight, water and air.`,
       `Respiration is how living things release energy from food.`,
       `Digestion breaks down food in the body.`,
       `Pollination moves pollen between flowers.`,
     ]],
-    ['P3-P4', `Water vapour turning back into water droplets is called ___.`, `condensation`, [`evaporation`, `freezing`, `melting`], [
+    ['P3-P4', `On a cool morning, tiny water droplets formed on the window through ___.`, `condensation`, [`evaporation`, `freezing`, `melting`], [
       `Condensation is gas cooling into liquid.`,
       `Evaporation is liquid turning into gas.`,
       `Freezing is liquid turning into solid.`,
       `Melting is solid turning into liquid.`,
     ]],
-    ['P3-P4', `The organ that pumps blood around the body is the ___.`, `heart`, [`lungs`, `stomach`, `brain`], [
+    ['P3-P4', `After running, Farid could feel his ___ pumping blood very fast.`, `heart`, [`lungs`, `stomach`, `brain`], [
       `The heart pumps blood.`,
       `The lungs take in air.`,
       `The stomach digests food.`,
       `The brain controls the body.`,
     ]],
-    ['P3-P4', `A material that lets electricity flow through it easily is a ___.`, `conductor`, [`insulator`, `magnet`, `battery`], [
+    ['P3-P4', `Copper is a good ___, so electricity flows easily through copper wires.`, `conductor`, [`insulator`, `magnet`, `battery`], [
       `A conductor, like copper, lets electricity flow.`,
       `An insulator, like plastic, stops electricity flowing.`,
       `A magnet attracts iron.`,
       `A battery stores electrical energy.`,
     ]],
-    ['P3-P6', `The force that pulls things towards the Earth is ___.`, `gravity`, [`friction`, `magnetism`, `pressure`], [
+    ['P3-P6', `Because of ___, the apple fell from the tree to the ground.`, `gravity`, [`friction`, `magnetism`, `pressure`], [
       `Gravity pulls things towards the Earth.`,
       `Friction slows things down when surfaces rub.`,
       `Magnetism pulls iron things to a magnet.`,
       `Pressure is a push on a surface.`,
     ]],
-    ['P3-P6', `The stages a living thing goes through from birth to death is its life ___.`, `cycle`, [`circle`, `chain`, `style`], [
+    ['P3-P6', `A frog starts as an egg, becomes a tadpole and then grows into a frog. This is its life ___.`, `cycle`, [`circle`, `chain`, `style`], [
       `A life cycle is the stages of a living thing's life.`,
       `We do not say "life circle" in science.`,
       `A food chain shows who eats whom.`,
       `"Lifestyle" means the way someone lives.`,
     ]],
-    ['P3-P6', `The force that slows down a moving object when two surfaces rub is ___.`, `friction`, [`gravity`, `buoyancy`, `energy`], [
+    ['P3-P6', `Ravi's bicycle slowed down on the rough road because of ___ between the tyres and the ground.`, `friction`, [`gravity`, `buoyancy`, `energy`], [
       `Friction acts when surfaces rub together.`,
       `Gravity pulls things down.`,
       `Buoyancy makes things float.`,
       `Energy is the ability to do work.`,
     ]],
-    ['P3-P6', `Animals that are active at night are ___.`, `nocturnal`, [`diurnal`, `aquatic`, `domestic`], [
+    ['P3-P6', `Owls sleep in the day and hunt at night because they are ___.`, `nocturnal`, [`diurnal`, `aquatic`, `domestic`], [
       `Nocturnal animals are active at night, like owls.`,
       `Diurnal animals are active in the day.`,
       `Aquatic animals live in water.`,
       `Domestic animals live with people.`,
     ]],
-    ['P3-P6', `The tiny opening on a leaf that lets gases in and out is a ___.`, `stoma`, [`root`, `stem`, `petal`], [
+    ['P3-P6', `Under the microscope, we saw a tiny hole on the leaf, a ___, that lets gases in and out.`, `stoma`, [`root`, `stem`, `petal`], [
       `A stoma is a tiny pore on a leaf.`,
       `A root takes in water from the soil.`,
       `A stem holds the plant up.`,
       `A petal is part of a flower.`,
     ]],
-    ['P3-P6', `A substance that cannot be broken down into simpler substances is an ___.`, `element`, [`mixture`, `solution`, `compound`], [
+    ['P3-P6', `Gold cannot be broken down into anything simpler, so it is a chemical ___.`, `element`, [`mixture`, `solution`, `compound`], [
       `An element is a pure substance, like oxygen or iron.`,
       `A mixture is made of things mixed together.`,
       `A solution is something dissolved in a liquid.`,
       `A compound is two or more elements joined together.`,
     ]],
-    ['P3-P6', `The protective outer layer of a seed is the seed ___.`, `coat`, [`leaf`, `root`, `flower`], [
+    ['P3-P6', `Before the seed can grow, water must soak through its hard seed ___.`, `coat`, [`leaf`, `root`, `flower`], [
       `The seed coat protects the seed.`,
       `A leaf grows from the plant.`,
       `A root grows from the seed into the soil.`,
       `A flower grows later on the plant.`,
     ]],
-    ['P3-P6', `An animal with a backbone is a ___.`, `vertebrate`, [`invertebrate`, `insect`, `mollusc`], [
+    ['P3-P6', `A cat has a backbone, so it is a ___.`, `vertebrate`, [`invertebrate`, `insect`, `mollusc`], [
       `A vertebrate has a backbone, like a fish or a bird.`,
       `An invertebrate has no backbone.`,
       `Insects have no backbone.`,
       `Molluscs, like snails, have no backbone.`,
     ]],
-    ['P3-P6', `The amount of space an object takes up is its ___.`, `volume`, [`mass`, `length`, `speed`], [
+    ['P3-P6', `The big box takes up more space than the small box, so it has a larger ___.`, `volume`, [`mass`, `length`, `speed`], [
       `Volume is how much space something takes up.`,
       `Mass is how much matter is in an object.`,
       `Length is how long something is.`,
       `Speed is how fast something moves.`,
     ]],
-    ['P3-P6', `A closed path that electricity flows around is a ___.`, `circuit`, [`switch`, `bulb`, `wire`], [
+    ['P3-P6', `The bell rang once the wires formed a closed ___ for electricity to flow around.`, `circuit`, [`switch`, `bulb`, `wire`], [
       `A circuit is a complete loop for electricity.`,
       `A switch opens or closes the circuit.`,
       `A bulb is a part in the circuit that lights up.`,
       `A wire is one part of a circuit.`,
     ]],
-    ['P3-P6', `The part of a flower that makes pollen is the ___.`, `anther`, [`ovary`, `sepal`, `stigma`], [
+    ['P3-P6', `The bee brushed against the ___ of the flower and got yellow pollen on its legs.`, `anther`, [`ovary`, `sepal`, `stigma`], [
       `The anther makes pollen.`,
       `The ovary holds the ovules that become seeds.`,
       `The sepal protects the flower bud.`,
       `The stigma receives pollen.`,
     ]],
-    ['P3-P6', `A group of the same kind of organism living in one place is a ___.`, `population`, [`community`, `habitat`, `species`], [
+    ['P3-P6', `The ___ of frogs in the pond grew from ten to fifty this year.`, `population`, [`community`, `habitat`, `species`], [
       `A population is one kind of organism living in one place.`,
       `A community is many kinds living together.`,
       `A habitat is the place where something lives.`,
       `A species is a kind of living thing, wherever it lives.`,
     ]],
-    ['P3-P6', `Energy that comes from the Sun is ___ energy.`, `solar`, [`lunar`, `nuclear`, `tidal`], [
+    ['P3-P6', `The panels on the roof of our HDB block turn the Sun's ___ energy into electricity.`, `solar`, [`lunar`, `nuclear`, `tidal`], [
       `Solar energy comes from the Sun.`,
       `Lunar means to do with the Moon.`,
       `Nuclear energy comes from atoms.`,
       `Tidal energy comes from the tides.`,
     ]],
-    ['P3-P6', `The air around the Earth is called the ___.`, `atmosphere`, [`hemisphere`, `equator`, `orbit`], [
+    ['P3-P6', `Birds and aeroplanes fly through the ___, the air around the Earth.`, `atmosphere`, [`hemisphere`, `equator`, `orbit`], [
       `The atmosphere is the layer of air around the Earth.`,
       `A hemisphere is half of the Earth.`,
       `The equator is an imaginary line around the middle of the Earth.`,
@@ -1052,103 +1052,103 @@ export const UPPER_WORD_ROWS = {
   ],
 
   socialStudiesVocab: [
-    ['P3-P4', `People who move to live permanently in a new country are ___.`, `immigrants`, [`tourists`, `natives`, `visitors`], [
+    ['P3-P4', `Mei's great-grandparents were ___ who came from China to live in Singapore for good.`, `immigrants`, [`tourists`, `natives`, `visitors`], [
       `Immigrants move to live in a new country.`,
       `Tourists visit for a short time.`,
       `Natives were born in the place.`,
       `Visitors stay only for a while.`,
     ]],
-    ['P3-P4', `The traditions and beliefs a group of people share are their ___.`, `culture`, [`climate`, `currency`, `border`], [
+    ['P3-P4', `Eating ketupat during Hari Raya Puasa is part of Malay ___.`, `culture`, [`climate`, `currency`, `border`], [
       `Culture is the shared customs, beliefs and ways of life of a group.`,
       `Climate is the usual weather of a place.`,
       `Currency is the money a country uses.`,
       `A border is the line between two countries.`,
     ]],
-    ['P3-P4', `The money used in a country is its ___.`, `currency`, [`economy`, `budget`, `salary`], [
+    ['P3-P4', `The Singapore dollar is the ___ we use to buy things here.`, `currency`, [`economy`, `budget`, `salary`], [
       `Currency is the money of a country, like the Singapore dollar.`,
       `The economy is how a country makes and spends money.`,
       `A budget is a plan for spending money.`,
       `A salary is money paid for work.`,
     ]],
-    ['P3-P4', `A person who is a legal member of a country is a ___.`, `citizen`, [`foreigner`, `tourist`, `stranger`], [
+    ['P3-P4', `As a Singapore ___, Grandpa can vote in the election.`, `citizen`, [`foreigner`, `tourist`, `stranger`], [
       `A citizen legally belongs to a country.`,
       `A foreigner comes from another country.`,
       `A tourist is visiting on holiday.`,
       `A stranger is someone you do not know.`,
     ]],
-    ['P3-P6', `Things that are made in one country and sold to another are ___.`, `exports`, [`imports`, `savings`, `taxes`], [
+    ['P3-P6', `Medicines made in Singapore and sold to other countries are Singapore's ___.`, `exports`, [`imports`, `savings`, `taxes`], [
       `Exports are goods sold to other countries.`,
       `Imports are goods bought from other countries.`,
       `Savings are money kept for later.`,
       `Taxes are money paid to the government.`,
     ]],
-    ['P3-P6', `Things that a country buys from other countries are ___.`, `imports`, [`exports`, `inventions`, `crops`], [
+    ['P3-P6', `Singapore buys most of its eggs from other countries, so eggs are ___.`, `imports`, [`exports`, `inventions`, `crops`], [
       `Imports are goods brought in from other countries.`,
       `Exports are goods sold out to other countries.`,
       `Inventions are new things someone has made.`,
       `Crops are plants grown by farmers.`,
     ]],
-    ['P3-P6', `A very old object that tells us about the past is an ___.`, `artefact`, [`advertisement`, `application`, `appliance`], [
+    ['P3-P6', `At the museum, we saw an old clay bowl, an ___ that shows how people lived long ago.`, `artefact`, [`advertisement`, `application`, `appliance`], [
       `An artefact is an object made long ago, like an old pot.`,
       `An advertisement tries to sell something.`,
       `An application is a form or a computer program.`,
       `An appliance is a machine like a fridge.`,
     ]],
-    ['P3-P6', `The small group of houses where many people in Singapore lived in the past was a ___.`, `kampung`, [`condominium`, `skyscraper`, `shopping mall`], [
+    ['P3-P6', `Grandma grew up in a ___ with wooden houses and chickens running around.`, `kampung`, [`condominium`, `skyscraper`, `shopping mall`], [
       `A kampung is a traditional village.`,
       `A condominium is a modern block of flats.`,
       `A skyscraper is a very tall building.`,
       `A shopping mall is a big building with shops.`,
     ]],
-    ['P3-P6', `Money that people pay to the government to run the country is called ___.`, `tax`, [`wages`, `profit`, `change`], [
+    ['P3-P6', `Part of Mum's pay goes to the government as ___ to help run the country.`, `tax`, [`wages`, `profit`, `change`], [
       `Tax is money paid to the government.`,
       `Wages are money earned from work.`,
       `Profit is money a business makes after costs.`,
       `Change is money given back after paying.`,
     ]],
-    ['P3-P6', `Things like water, trees and oil that come from nature are natural ___.`, `resources`, [`products`, `services`, `machines`], [
+    ['P3-P6', `We must not waste water and trees because natural ___ can run out.`, `resources`, [`products`, `services`, `machines`], [
       `Natural resources come from nature.`,
       `Products are things that are made.`,
       `Services are jobs done for people, like teaching.`,
       `Machines are made by people.`,
     ]],
-    ['P3-P6', `A place that keeps and shows old and interesting objects is a ___.`, `museum`, [`warehouse`, `factory`, `market`], [
+    ['P3-P6', `We saw old coins and ancient pots on display at the ___.`, `museum`, [`warehouse`, `factory`, `market`], [
       `A museum keeps and shows objects of interest.`,
       `A warehouse stores goods to be sold.`,
       `A factory makes goods.`,
       `A market sells goods.`,
     ]],
-    ['P3-P6', `A group of elected people who make the laws of a country is the ___.`, `Parliament`, [`army`, `court`, `council`], [
+    ['P3-P6', `In Singapore, the ___ debated the new law for hours before voting to pass it.`, `Parliament`, [`army`, `court`, `council`], [
       `Parliament makes the laws.`,
       `The army defends the country.`,
       `A court decides cases using the laws.`,
       `A council runs a town or neighbourhood.`,
     ]],
-    ['P3-P6', `Taking care of the environment for the future is called ___.`, `conservation`, [`pollution`, `destruction`, `construction`], [
+    ['P3-P6', `Planting trees and protecting wild animals are part of ___.`, `conservation`, [`pollution`, `destruction`, `construction`], [
       `Conservation means protecting nature for the future.`,
       `Pollution makes the environment dirty.`,
       `Destruction means damaging something.`,
       `Construction means building.`,
     ]],
-    ['P3-P6', `The line that separates two countries is a ___.`, `border`, [`coast`, `river`, `highway`], [
+    ['P3-P6', `Cars must stop at the ___ between Singapore and Malaysia so that people can show their passports.`, `border`, [`coast`, `river`, `highway`], [
       `A border separates two countries.`,
       `A coast is where land meets the sea.`,
       `A river is flowing water.`,
       `A highway is a big road.`,
     ]],
-    ['P3-P6', `A special event that people celebrate every year is a ___.`, `festival`, [`ceremony`, `meeting`, `market`], [
+    ['P3-P6', `Deepavali is a ___ of lights that Hindus celebrate every year.`, `festival`, [`ceremony`, `meeting`, `market`], [
       `A festival is a celebration held every year.`,
       `A ceremony is a formal event, like a wedding.`,
       `A meeting is a gathering to discuss something.`,
       `A market is where things are sold.`,
     ]],
-    ['P3-P6', `Speaking up and choosing leaders by voting is part of a ___.`, `democracy`, [`monarchy`, `dictatorship`, `colony`], [
+    ['P3-P6', `Singaporeans choose their leaders by voting because Singapore is a ___.`, `democracy`, [`monarchy`, `dictatorship`, `colony`], [
       `In a democracy, people vote for their leaders.`,
       `In a monarchy, a king or queen rules.`,
       `In a dictatorship, one person rules without votes.`,
       `A colony is ruled by another country.`,
     ]],
-    ['P3-P6', `A person who lived in a place long before other groups arrived is ___ to that place.`, `native`, [`foreign`, `new`, `visiting`], [
+    ['P3-P6', `Kangaroos have lived in Australia for millions of years, so they are ___ to Australia.`, `native`, [`foreign`, `new`, `visiting`], [
       `A native was born in or belongs to that place.`,
       `Foreign means from another country.`,
       `New means only just arrived.`,

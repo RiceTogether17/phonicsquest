@@ -828,8 +828,8 @@ export function makeVocabTeachingExplanations(spec) {
   if (DEFINITION_CATEGORIES.has(category)) {
     return build((choice) =>
       choice === answer
-        ? `Correct — the sentence is the definition of “${answer}”; every clue in it points to this term.`
-        : `“${choice}” names a different idea — reread the definition in the sentence: it describes “${answer}”, not “${choice}”.`,
+        ? `Correct — every clue in the sentence points to “${answer}”.`
+        : `“${choice}” names a different idea — reread the clues in the sentence: they describe “${answer}”, not “${choice}”.`,
     );
   }
 
