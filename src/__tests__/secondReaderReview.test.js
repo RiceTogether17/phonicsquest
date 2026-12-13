@@ -55,7 +55,7 @@ describe('MCQ distractors that were also correct English', () => {
     ['Please ___ the music a little', 'turn off'],
     ['Do not ___ so easily', 'give in'],
     ['Please ___ the lights when you leave', 'turn out'],
-    ['A person who flies an aeroplane is a ___', 'captain'],
+    ['flew the aeroplane safely all the way to Japan', 'captain'],
     ['Every morning, I can hear birds ___ outside my window', 'cheeping'],
     ['The crowd ___ in delight when the magician', 'screamed'],
     ['Her memory is as sharp as a ___', 'knife'],

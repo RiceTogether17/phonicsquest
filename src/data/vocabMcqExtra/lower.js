@@ -97,85 +97,85 @@ export const LOWER_ROWS = {
   ],
 
   definitionMatch: [
-    ['P1-P2', `A person who looks after your teeth is a ___.`, `dentist`, [`baker`, `farmer`, `driver`], [
+    ['P1-P2', `Siti had a toothache, so she went to see the ___.`, `dentist`, [`baker`, `farmer`, `driver`], [
       `A dentist checks and cleans your teeth.`,
       `A baker makes bread and cakes.`,
       `A farmer grows crops or keeps animals.`,
       `A driver drives a car, bus or lorry.`,
     ]],
-    ['P1-P2', `A person who puts out fires is a ___.`, `firefighter`, [`postman`, `cashier`, `tailor`], [
+    ['P1-P2', `When the kitchen caught fire, a ___ came quickly to put it out.`, `firefighter`, [`postman`, `cashier`, `tailor`], [
       `A firefighter puts out fires and rescues people.`,
       `A postman delivers letters.`,
       `A cashier takes money at a shop counter.`,
       `A tailor makes and mends clothes.`,
     ]],
-    ['P1-P2', `A place where sick people stay to get better is a ___.`, `hospital`, [`library`, `market`, `stadium`], [
+    ['P1-P2', `After the accident, Uncle Ben stayed in the ___ for a week until he was well.`, `hospital`, [`library`, `market`, `stadium`], [
       `A hospital is where doctors and nurses care for sick people.`,
       `A library is where we borrow books.`,
       `A market is where people buy and sell things.`,
       `A stadium is where people watch sports.`,
     ]],
-    ['P1-P2', `A baby cat is called a ___.`, `kitten`, [`puppy`, `calf`, `chick`], [
+    ['P1-P2', `The mother cat licked her tiny ___ to keep it clean.`, `kitten`, [`puppy`, `calf`, `chick`], [
       `A kitten is a baby cat.`,
       `A puppy is a baby dog.`,
       `A calf is a baby cow.`,
       `A chick is a baby bird.`,
     ]],
-    ['P1-P2', `The meal we eat in the morning is ___.`, `breakfast`, [`lunch`, `dinner`, `supper`], [
+    ['P1-P2', `Every morning before school, I eat ___ with my family.`, `breakfast`, [`lunch`, `dinner`, `supper`], [
       `Breakfast is the first meal of the day, in the morning.`,
       `Lunch is eaten in the middle of the day.`,
       `Dinner is eaten in the evening.`,
       `Supper is a light meal late in the evening.`,
     ]],
-    ['P1-P2', `A person who sells flowers is a ___.`, `florist`, [`butcher`, `plumber`, `barber`], [
+    ['P1-P2', `Dad bought a bunch of roses from the ___ for Mum's birthday.`, `florist`, [`butcher`, `plumber`, `barber`], [
       `A florist sells flowers.`,
       `A butcher sells meat.`,
       `A plumber fixes water pipes.`,
       `A barber cuts hair.`,
     ]],
-    ['P1-P2', `A tool we use to cut paper is a pair of ___.`, `scissors`, [`spoons`, `glasses`, `shoes`], [
+    ['P1-P2', `Please pass me the ___ so that I can cut this paper in half.`, `scissors`, [`spoons`, `glasses`, `shoes`], [
       `Scissors have two blades for cutting paper.`,
       `Spoons are for eating soup or rice.`,
       `Glasses help people see.`,
       `Shoes are worn on our feet.`,
     ]],
-    ['P1-P2', `The day after today is ___.`, `tomorrow`, [`yesterday`, `tonight`, `weekend`], [
+    ['P1-P2', `Today is Monday, so ___ will be Tuesday.`, `tomorrow`, [`yesterday`, `tonight`, `weekend`], [
       `Tomorrow is the day after today.`,
       `Yesterday is the day before today.`,
       `Tonight is the night of today.`,
       `The weekend is Saturday and Sunday.`,
     ]],
-    ['P1-P2', `A book with the meanings of words is a ___.`, `dictionary`, [`diary`, `menu`, `map`], [
+    ['P1-P2', `Farid did not know what the word meant, so he looked it up in a ___.`, `dictionary`, [`diary`, `menu`, `map`], [
       `A dictionary tells us what words mean.`,
       `A diary is a book where you write about your day.`,
       `A menu lists the food you can order.`,
       `A map shows where places are.`,
     ]],
-    ['P1-P2', `A very young child who cannot walk yet is a ___.`, `baby`, [`teenager`, `adult`, `pupil`], [
+    ['P1-P2', `My little sister is a ___, so she cannot walk or talk yet.`, `baby`, [`teenager`, `adult`, `pupil`], [
       `A baby is a very young child.`,
       `A teenager is aged from thirteen to nineteen.`,
       `An adult is a grown-up.`,
       `A pupil is a child who goes to school.`,
     ]],
-    ['P1-P2', `A person who flies to space is an ___.`, `astronaut`, [`actor`, `artist`, `author`], [
+    ['P1-P2', `The ___ flew in a rocket all the way to space.`, `astronaut`, [`actor`, `artist`, `author`], [
       `An astronaut travels into space.`,
       `An actor plays parts in films and plays.`,
       `An artist paints or draws pictures.`,
       `An author writes books.`,
     ]],
-    ['P1-P2', `Frozen water is called ___.`, `ice`, [`steam`, `rain`, `juice`], [
+    ['P1-P2', `Mum left the water in the freezer, and it turned into ___.`, `ice`, [`steam`, `rain`, `juice`], [
       `Ice is water that has frozen hard.`,
       `Steam is water that has become a hot gas.`,
       `Rain is water falling from clouds.`,
       `Juice is a drink made from fruit.`,
     ]],
-    ['P1-P2', `A place where we can see many wild animals is a ___.`, `zoo`, [`bakery`, `bank`, `school`], [
+    ['P1-P2', `We saw elephants and tigers on our school trip to the ___.`, `zoo`, [`bakery`, `bank`, `school`], [
       `A zoo keeps wild animals for people to visit.`,
       `A bakery sells bread and cakes.`,
       `A bank keeps money safe.`,
       `A school is where children learn.`,
     ]],
-    ['P1-P2', `The person who writes a story is the ___.`, `author`, [`reader`, `teacher`, `singer`], [
+    ['P1-P2', `The ___ wrote this storybook about a brave little mouse.`, `author`, [`reader`, `teacher`, `singer`], [
       `The author is the person who writes a story or book.`,
       `A reader reads the story.`,
       `A teacher helps children learn.`,
@@ -643,13 +643,13 @@ export const LOWER_ROWS = {
       `A torch gives light.`,
       `A ruler measures length.`,
     ]],
-    ['P1-P2', `The part of a plant that grows under the ground is the ___.`, `root`, [`leaf`, `flower`, `fruit`], [
+    ['P1-P2', `The ___ of the plant grows under the soil and takes in water.`, `root`, [`leaf`, `flower`, `fruit`], [
       `The root grows under the ground and takes in water.`,
       `A leaf grows above the ground.`,
       `A flower grows above the ground.`,
       `A fruit grows on the plant above the ground.`,
     ]],
-    ['P1-P2', `An animal that eats only plants is a ___.`, `herbivore`, [`carnivore`, `predator`, `hunter`], [
+    ['P1-P2', `A cow eats only grass and plants, so it is a ___.`, `herbivore`, [`carnivore`, `predator`, `hunter`], [
       `A herbivore eats only plants, like a cow.`,
       `A carnivore eats meat.`,
       `A predator hunts other animals.`,
@@ -661,7 +661,7 @@ export const LOWER_ROWS = {
       `Ice melts. Water that is already liquid boils.`,
       `Water does not shrink when heated.`,
     ]],
-    ['P1-P2', `A baby frog is called a ___.`, `tadpole`, [`cub`, `foal`, `lamb`], [
+    ['P1-P2', `In the pond, we saw a little ___ that will grow into a frog.`, `tadpole`, [`cub`, `foal`, `lamb`], [
       `A tadpole is a baby frog that lives in water.`,
       `A cub is a baby lion or bear.`,
       `A foal is a baby horse.`,
@@ -718,31 +718,31 @@ export const LOWER_ROWS = {
       `Teachers' Day thanks our teachers.`,
       `Sports Day is a school event.`,
     ]],
-    ['P1-P2', `The people who live near us are our ___.`, `neighbours`, [`strangers`, `visitors`, `tourists`], [
+    ['P1-P2', `Aunty May and her family live next door, so they are our ___.`, `neighbours`, [`strangers`, `visitors`, `tourists`], [
       `Neighbours live near us.`,
       `Strangers are people we do not know.`,
       `Visitors come to see us for a short time.`,
       `Tourists visit a country on holiday.`,
     ]],
-    ['P1-P2', `A person who keeps us safe and stops crime is a ___ officer.`, `police`, [`library`, `fire`, `post`], [
+    ['P1-P2', `The ___ officer caught the man who stole a lady's bag.`, `police`, [`library`, `fire`, `post`], [
       `A police officer keeps us safe and stops crime.`,
       `A library officer helps with books.`,
       `A fire officer puts out fires.`,
       `A post officer handles letters.`,
     ]],
-    ['P1-P2', `The song we sing to show love for our country is the national ___.`, `anthem`, [`poem`, `story`, `game`], [
+    ['P1-P2', `Every morning at school, we stand tall and sing the national ___.`, `anthem`, [`poem`, `story`, `game`], [
       `The national anthem is our country's song.`,
       `A poem is a piece of writing with rhythm.`,
       `A story is something we read or tell.`,
       `A game is something we play.`,
     ]],
-    ['P1-P2', `Money we pay to buy things at a shop is called the ___.`, `price`, [`change`, `gift`, `prize`], [
+    ['P1-P2', `The ___ of the ice cream is two dollars, so I paid the uncle two dollars.`, `price`, [`change`, `gift`, `prize`], [
       `The price is how much something costs.`,
       `Change is the money you get back.`,
       `A gift is given for free.`,
       `A prize is won in a contest.`,
     ]],
-    ['P1-P2', `People who come from another country to visit are ___.`, `tourists`, [`residents`, `neighbours`, `soldiers`], [
+    ['P1-P2', `Many ___ from other countries come to visit Gardens by the Bay.`, `tourists`, [`residents`, `neighbours`, `soldiers`], [
       `Tourists visit a place on holiday.`,
       `Residents live in a place.`,
       `Neighbours live near us.`,
@@ -766,7 +766,7 @@ export const LOWER_ROWS = {
       `Good Friday is a Christian day.`,
       `The Mid-Autumn Festival is when people enjoy mooncakes and lanterns.`,
     ]],
-    ['P1-P2', `A place where we can borrow books for free is a ___.`, `library`, [`bookshop`, `bakery`, `bank`], [
+    ['P1-P2', `Mei did not have to pay because she borrowed the books from the ___.`, `library`, [`bookshop`, `bakery`, `bank`], [
       `A library lends books for free.`,
       `A bookshop sells books.`,
       `A bakery sells bread and cakes.`,
@@ -778,13 +778,13 @@ export const LOWER_ROWS = {
       `Careless means not paying attention.`,
       `Selfish means caring only about yourself.`,
     ]],
-    ['P1-P2', `Many different races living together in peace is called racial ___.`, `harmony`, [`danger`, `noise`, `traffic`], [
+    ['P1-P2', `In Singapore, people of many races live together in racial ___.`, `harmony`, [`danger`, `noise`, `traffic`], [
       `Racial harmony means people of different races living well together.`,
       `Danger means a chance of harm.`,
       `Noise is loud sound.`,
       `Traffic is cars on the road.`,
     ]],
-    ['P1-P2', `Someone who gives their time to help others for free is a ___.`, `volunteer`, [`customer`, `cashier`, `driver`], [
+    ['P1-P2', `Aunty Rose is a ___ who helps at the food bank every week without being paid.`, `volunteer`, [`customer`, `cashier`, `driver`], [
       `A volunteer helps others without being paid.`,
       `A customer buys things.`,
       `A cashier is paid to take money at a shop.`,
