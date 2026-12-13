@@ -2,8 +2,7 @@
  * Giri word card.
  *
  * Puts the mascot inside the lesson instead of only in celebrations. The
- * subject of the scene is the word's own emoji, which is why this covers
- * all 1,080 words with no per-word art.
+ * subject is a reviewed illustration or an existing faithful emoji.
  *
  * The accessibility contract is the point of most of these tests: a screen
  * reader should hear the word's picture once, and never a description of
@@ -11,6 +10,9 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { renderGiriWordCard, setGiriPose, CARD_POSES } from '../components/giriWordCard.js';
+
+import { WORDS, wordPicture } from '../data/words.js';
+import { GIRI_WORD_SCENES } from '../data/giriWordScenes.js';
 
 const CAT = { id: 'cat', word: 'cat', emoji: '🐱', graphemes: ['c', 'a', 't'] };
 
@@ -23,7 +25,7 @@ beforeEach(() => {
 describe('rendering', () => {
   it('shows the word picture and a Giri pose', () => {
     renderGiriWordCard(CAT, host);
-    expect(host.querySelector('.giri-word-card__picture').textContent).toBe('🐱');
+    expect(host.querySelector('.giri-word-card__picture .phonics-art-tile img')).toBeTruthy();
     expect(host.querySelector('.giri-word-card__giri')).toBeTruthy();
   });
 
@@ -66,7 +68,9 @@ describe('rendering', () => {
     renderGiriWordCard(CAT, host);
     renderGiriWordCard({ ...CAT, word: 'dog', emoji: '🐶' }, host);
     expect(host.querySelectorAll('.giri-word-card__picture').length).toBe(1);
-    expect(host.querySelector('.giri-word-card__picture').textContent).toBe('🐶');
+    expect(host.querySelector('.giri-word-card__picture').getAttribute('aria-label')).toBe(
+      'Picture of dog',
+    );
   });
 
   it('is a no-op for a missing host or word', () => {
@@ -81,14 +85,70 @@ describe('rendering', () => {
   });
 
   it('a word with no faithful picture shows an empty frame, not a picture of something else', () => {
-    renderGiriWordCard(
-      { word: 'mat', graphemes: ['m', 'a', 't'], emoji: '🧘', noPicture: true },
-      host,
-    );
+    renderGiriWordCard({ word: 'newword', graphemes: ['n'], emoji: '🐸', noPicture: true }, host);
     const pic = host.querySelector('.giri-word-card__picture');
     expect(pic.textContent).toBe('');
     expect(pic.getAttribute('role')).toBeNull();
     expect(pic.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('Giri context scenes', () => {
+  const because = WORDS.find((word) => word.word === 'because');
+
+  it('shows scene props without labelling them as a literal answer', async () => {
+    await renderGiriWordCard(because, host, { pose: 'think' });
+    const props = host.querySelector('.giri-word-card__scene-props');
+    expect(props.textContent).toBe('🌧️☂️');
+    expect(props.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('[role="img"]')).toBeNull();
+  });
+
+  it('gives a child-controlled example instead of prompting with the answer', async () => {
+    await renderGiriWordCard(because, host);
+    const details = host.querySelector('details');
+    expect(details.open).toBe(false);
+    details.querySelector('summary').click();
+    expect(details.open).toBe(true);
+    expect(details.querySelector('p').textContent).toBe(
+      'Giri took an umbrella because it was raining.',
+    );
+  });
+
+  it('does not render props or a sentence in a listening-only run', () => {
+    renderGiriWordCard(because, host, { showEmoji: false });
+    expect(host.querySelector('.giri-word-card__scene-props, details')).toBeNull();
+    expect(host.textContent).not.toContain('because');
+    expect(host.querySelector('[aria-label*="because"]')).toBeNull();
+  });
+
+  it('covers every bank word using one of the three verified treatments', async () => {
+    const missing = [];
+    for (const word of WORDS) {
+      await renderGiriWordCard(word, host);
+      if (!host.querySelector('[role="img"], .giri-word-card__scene-props'))
+        missing.push(word.word);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('does not paint a scene for a word the child already skipped', async () => {
+    const previous = renderGiriWordCard(because, host);
+    renderGiriWordCard(CAT, host);
+    await previous;
+    expect(host.querySelector('.giri-word-card__scene-props')).toBeNull();
+    expect(host.querySelector('[role="img"]').getAttribute('aria-label')).toBe('Picture of cat');
+  });
+
+  it('adds an accurate in-sentence target and props only where the bank lacks a faithful emoji', () => {
+    const byWord = new Map(WORDS.map((word) => [word.word, word]));
+    const issues = [];
+    for (const [key, [props, sentence]] of Object.entries(GIRI_WORD_SCENES)) {
+      const word = byWord.get(key);
+      const sentenceWords = sentence.match(/[\p{L}]+/gu) ?? [];
+      if (!word || wordPicture(word) || !props || !sentenceWords.includes(key)) issues.push(key);
+    }
+    expect(issues).toEqual([]);
   });
 });
 
@@ -105,6 +165,7 @@ describe('listening-first modes', () => {
     renderGiriWordCard(CAT, host, { showEmoji: false });
     expect(host.textContent).not.toContain('cat');
     expect(host.querySelector('[aria-label*="cat"]')).toBeNull();
+    expect(host.querySelector('.phonics-art-tile')).toBeNull();
   });
 });
 
@@ -114,6 +175,24 @@ describe('accessibility', () => {
     const pic = host.querySelector('.giri-word-card__picture');
     expect(pic.getAttribute('role')).toBe('img');
     expect(pic.getAttribute('aria-label')).toBe('Picture of cat');
+  });
+
+  it('shows reviewed mat artwork without reintroducing the rejected mat emoji', () => {
+    renderGiriWordCard({ word: 'mat', emoji: '🧘', noPicture: true }, host);
+    const picture = host.querySelector('.giri-word-card__picture');
+    expect(picture.getAttribute('aria-label')).toBe('Picture of mat');
+    picture.querySelector('img').dispatchEvent(new Event('error'));
+    expect(picture.textContent).toBe('');
+    expect(picture.getAttribute('role')).toBeNull();
+    expect(picture.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('falls back to a faithful emoji if art cannot load', () => {
+    renderGiriWordCard(CAT, host);
+    const picture = host.querySelector('.giri-word-card__picture');
+    picture.querySelector('img').dispatchEvent(new Event('error'));
+    expect(picture.textContent).toBe('🐱');
+    expect(picture.getAttribute('aria-label')).toBe('Picture of cat');
   });
 
   it('marks Giri decorative so the mascot is not announced', () => {
@@ -164,6 +243,6 @@ describe('robustness', () => {
     // A broken-image icon must never appear in a child's lesson; the word
     // picture stands alone instead.
     expect(host.querySelector('.giri-word-card__giri')).toBeNull();
-    expect(host.querySelector('.giri-word-card__picture').textContent).toBe('🐱');
+    expect(host.querySelector('.giri-word-card__picture .phonics-art-tile img')).toBeTruthy();
   });
 });
