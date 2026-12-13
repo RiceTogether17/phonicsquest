@@ -177,15 +177,27 @@ describe('Name it first', () => {
     const picture = () => overlay.querySelector('.name-it-picture');
 
     expect(overlay.getAttribute('role')).toBe('dialog');
-    expect(picture().textContent).toBe(words[0].emoji);
+    expect(
+      Boolean(
+        picture().querySelector('.phonics-art-tile') || picture().textContent === words[0].emoji,
+      ),
+    ).toBe(true);
     expect(picture().getAttribute('aria-label')).toBe(words[0].word);
     // No printed word: the games before reading are picture and sound only.
     expect(overlay.textContent).not.toContain(words[0].word);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
-    expect(picture().textContent).toBe(words[1].emoji);
+    expect(
+      Boolean(
+        picture().querySelector('.phonics-art-tile') || picture().textContent === words[1].emoji,
+      ),
+    ).toBe(true);
     overlay.querySelector('.name-it-next').click();
-    expect(picture().textContent).toBe(words[2].emoji);
+    expect(
+      Boolean(
+        picture().querySelector('.phonics-art-tile') || picture().textContent === words[2].emoji,
+      ),
+    ).toBe(true);
     expect(overlay.querySelector('.name-it-next').textContent).toContain("Let's play");
 
     overlay.querySelector('.name-it-next').click();

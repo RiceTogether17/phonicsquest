@@ -146,6 +146,7 @@ function _waitForWordAudio(wordData) {
 
 /** Reveal the full word: animation + labelled phoneme tiles + audio. */
 function _revealAnswer(word, els, lastIdx, lastGrapheme, lastType, mistake = null) {
+  renderWordImage(word, els.wordEmoji, true, { reveal: true });
   buildWordAnimation(word, els.wordDisplay);
   // Ring the final TILE — for "clamp" that is "mp", which is genuinely the
   // chunk carrying the /p/ the child just named, and showing it tells them

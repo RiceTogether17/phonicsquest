@@ -80,7 +80,7 @@ test('Name it first names each picture, then the game plays those pictures in or
   const warmUp = page.locator('#name-it-first');
   await expect(warmUp).toBeVisible();
   await expect(warmUp.locator('.name-it-step')).toHaveText(/Picture 1 of \d/);
-  const first = await warmUp.locator('.name-it-picture').textContent();
+  const first = await warmUp.locator('.name-it-picture').getAttribute('aria-label');
   const total = Number((await warmUp.locator('.name-it-step').textContent()).match(/of (\d+)/)[1]);
 
   await expect
@@ -97,7 +97,10 @@ test('Name it first names each picture, then the game plays those pictures in or
   await expect(warmUp).toHaveCount(0);
 
   await expect(page.locator('#screen-game')).toHaveClass(/active/);
-  await expect(page.locator('#word-emoji')).toHaveText(first);
+  await expect(page.locator('#word-emoji [role="img"]')).toHaveAttribute(
+    'aria-label',
+    `Picture of ${first}`,
+  );
   await expect(page.locator('#mode-area .choice-btn').first()).toBeVisible();
 });
 

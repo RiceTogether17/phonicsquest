@@ -34,7 +34,7 @@ export function setupSegment(word, els) {
 
   // The picture now lives inside the Giri card below, so the shared word
   // image is hidden to avoid showing the same emoji twice.
-  renderWordImage(word, els.wordEmoji, false);
+  renderWordImage(word, els.wordEmoji, false, { omit: true });
   buildWordAnimation(word, els.wordDisplay);
   els.phonemeRow.innerHTML = '';
 

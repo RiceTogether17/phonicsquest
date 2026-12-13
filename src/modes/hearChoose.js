@@ -75,7 +75,7 @@ export function setupHearChoose(word, els) {
  * hears the one sound that differs.
  */
 function _revealAnswer(target, els, mistake = null) {
-  renderWordImage(target, els.wordEmoji, true);
+  renderWordImage(target, els.wordEmoji, true, { reveal: true });
   buildWordAnimation(target, els.wordDisplay);
   renderPhonemes(target, els.phonemeRow, { showDiacritics: true });
 

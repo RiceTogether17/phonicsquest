@@ -304,7 +304,7 @@ async function _playSounds(word, els) {
   }
 
   _heardOnce = true;
-  renderWordImage(word, els.wordEmoji, true);
+  renderWordImage(word, els.wordEmoji, true, { reveal: true });
   isPlaying = false;
 
   _renderControls(els, word, true);
