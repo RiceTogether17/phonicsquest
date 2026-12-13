@@ -132,7 +132,6 @@ export function renderGiriWordCard(word, host, opts = {}) {
     // the picture so the child works from sound alone.
     const hidden = document.createElement('span');
     hidden.className = 'giri-word-card__picture giri-word-card__picture--hidden';
-    hidden.textContent = '?';
     hidden.setAttribute('aria-hidden', 'true');
     frame.appendChild(hidden);
   }

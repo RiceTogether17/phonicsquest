@@ -134,7 +134,8 @@ import {
   nextPaWord,
   paPositionForMode,
 } from './modules/paTargetSequencer.js';
-import { WORDS, wordPicture } from './data/words.js';
+import { WORDS } from './data/words.js';
+import { renderGiriWordCard } from './components/giriWordCard.js';
 import { PICTURE_GROUP, PICTURE_WORD_MODES, getPictureWords } from './modules/pictureWordBank.js';
 import { pickSyllableWord } from './data/syllableWords.js';
 import { SCREENS, QUEST_THRESHOLDS } from './constants.js';
@@ -1312,7 +1313,15 @@ class App {
       this._els.resultXp.style.display = 'none';
     }
 
-    this._els.resultWord.textContent = `${wordPicture(word)} ${word.word}`.trim();
+    if (this._els.resultWord) {
+      const answerCard = document.createElement('div');
+      this._els.resultWord.replaceChildren(answerCard);
+      renderGiriWordCard(word, answerCard, {
+        pose: correct ? 'celebrate' : 'encourage',
+        caption: word.word,
+      });
+      answerCard.classList.add('giri-result-card');
+    }
     this._els.btnNext.focus();
   }
 

@@ -136,6 +136,7 @@ function _waitForWordAudio(wordData) {
 
 /** Reveal the full word: animation + labelled phoneme tiles + audio. */
 function _revealAnswer(word, els, midIdx, mistake = null) {
+  renderWordImage(word, els.wordEmoji, true, { reveal: true });
   buildWordAnimation(word, els.wordDisplay);
   // Ring the middle tile: the child identified a sound *and* a position,
   // and without this the reveal shows every tile equally.

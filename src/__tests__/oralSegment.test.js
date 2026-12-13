@@ -95,7 +95,10 @@ describe('setupOralSegment()', () => {
     const els = baseEls();
     setupOralSegment(WORD, els);
 
-    expect(els.wordEmoji.textContent).toBe('🐱');
+    expect(els.wordEmoji.querySelector('.giri-word-card__giri')).not.toBeNull();
+    expect(els.wordEmoji.querySelector('[role="img"]').getAttribute('aria-label')).toBe(
+      'Picture of cat',
+    );
     expect(els.wordDisplay.innerHTML).toBe('');
     expect(els.phonemeRow.innerHTML).toBe('');
     // No letter of the word anywhere in the answer area.

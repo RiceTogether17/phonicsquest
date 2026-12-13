@@ -9,7 +9,9 @@
  */
 
 import { audio } from '../modules/audio.js';
-import { WORDS, wordPicture } from '../data/words.js';
+import { WORDS } from '../data/words.js';
+import { giriInline } from '../components/mascot.js';
+import { renderWordArtwork } from '../components/wordArtwork.js';
 
 
 // ── Phoneme-type metadata ─────────────────────────────────────────────────
@@ -39,7 +41,7 @@ const LS_EXCLUDED_GROUPS = new Set([
 // ── Build card data from word bank ────────────────────────────────────────
 
 function buildCardMap() {
-  /** @type {Map<string, { grapheme:string, type:string, examples:Array<{word:string,emoji:string}> }>} */
+  /** @type {Map<string, { grapheme:string, type:string, examples:Array<import('../data/words.js').Word> }>} */
   const map = new Map();
 
   for (const word of WORDS) {
@@ -57,7 +59,7 @@ function buildCardMap() {
       // of "bush", the ew of "few" — would teach the wrong example.
       if (word.phonemeKeys?.[i]) continue;
       if (card.examples.length < 3) {
-        card.examples.push({ word: word.word, emoji: wordPicture(word) });
+        card.examples.push(word);
       }
     }
   }
@@ -132,7 +134,7 @@ function _render() {
       >
         <span class="ls-grapheme">${card.grapheme}</span>
         ${ex ? `
-          <span class="ls-ex-emoji" aria-hidden="true">${ex.emoji}</span>
+          <span class="ls-ex-emoji" aria-hidden="true"></span>
           <span class="ls-ex-word">${ex.word}</span>
         ` : ''}
         <span class="ls-type-tag">${meta.short ?? meta.label}</span>
@@ -144,7 +146,7 @@ function _render() {
     <div class="ls-browser">
       <div class="ls-intro">
         <p class="ls-intro-text">
-          Tap any card to hear the sound. Each card shows an example word.
+          ${giriInline('pointRight', 36)} Tap any card to hear the sound. Each card shows an example word.
         </p>
       </div>
       <div class="ls-tabs" role="tablist" aria-label="Sound types">
@@ -166,7 +168,10 @@ function _render() {
     });
   });
 
-  _container.querySelectorAll('.ls-card').forEach(btn => {
+  _container.querySelectorAll('.ls-card').forEach((btn, index) => {
+    const example = cards[index].examples[0];
+    const picture = btn.querySelector('.ls-ex-emoji');
+    if (picture && !renderWordArtwork(picture, example)) picture.remove();
     btn.addEventListener('click', () => _handleCardClick(btn));
   });
 }

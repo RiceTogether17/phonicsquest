@@ -25,3 +25,17 @@ scene. The service worker includes it in its normal offline preparation.
 When adding words without a faithful picture, add a short sentence in
 `src/data/giriWordScenes.js` that uses the target word in its intended sense.
 Use clearly related props, leave them decorative, and run the card coverage tests.
+
+## Across phonics activities
+
+The shared word prompt now gives Giri's card styling to the sound-position
+games, Tap the Sounds, counting, spelling, blending and other phonics rounds.
+Modes that already showed a faithful picture still do. When a round depends
+on sound or print alone, the target card is face down: neither its image,
+sentence nor its accessible label reveals the answer. On the committed
+result screen every word uses the full Giri card, including context scenes
+for the words that cannot be named from a picture alone.
+
+Name it First, Oral Blend, Odd One Out and Train Carriages reuse the same art
+in picture choices without changing candidate pools. Word Sort and guided
+worked examples use the Giri card as teaching rather than answer-key art.

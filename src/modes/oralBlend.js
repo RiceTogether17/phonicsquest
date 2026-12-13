@@ -11,6 +11,7 @@
  * phase, so the child must blend sounds mentally rather than match letters.
  */
 
+import { renderWordArtwork } from '../components/wordArtwork.js';
 import { renderPhonemes, renderWordImage } from '../components/phonemeDisplay.js';
 import { buildWordAnimation } from '../components/wheel.js';
 import { audio } from '../modules/audio.js';
@@ -50,14 +51,14 @@ export function setupOralBlend(word, els) {
 
   for (const choice of choices) {
     const btn = document.createElement('button');
-    btn.className = 'choice-btn choice-btn--emoji';
+    btn.className = 'choice-btn choice-btn--emoji giri-picture-choice';
     btn.dataset.wordId = choice.id;
     btn.dataset.correct = String(choice.id === word.id);
     btn.setAttribute('aria-label', `Choose ${choice.word}`);
 
     const emojiEl = document.createElement('span');
     emojiEl.className = 'choice-btn-emoji';
-    emojiEl.textContent = choice.emoji;
+    renderWordArtwork(emojiEl, choice);
     emojiEl.setAttribute('aria-hidden', 'true');
 
     const labelEl = document.createElement('span');
@@ -108,7 +109,7 @@ function _revealAnswer(word, els, grid) {
     .querySelectorAll('.choice-btn-word')
     .forEach((l) => l.classList.remove('choice-btn-word--hidden'));
 
-  renderWordImage(word, els.wordEmoji, true);
+  renderWordImage(word, els.wordEmoji, true, { reveal: true });
   buildWordAnimation(word, els.wordDisplay);
   renderPhonemes(word, els.phonemeRow, { showDiacritics: true, showLabels: true });
 

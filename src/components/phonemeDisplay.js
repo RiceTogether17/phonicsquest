@@ -5,6 +5,7 @@
  */
 
 import { DIACRITICS, wordPicture, phonemeKeyFor } from '../data/words.js';
+import { renderGiriWordCard } from './giriWordCard.js';
 
 /**
  * Map phoneme type codes to CSS class names.
@@ -165,30 +166,34 @@ export function diacriticFor(word, i) {
 }
 
 /**
- * Render the word emoji/image above the word.
+ * Shared target card for phonics rounds. Keep the current prompt's rules:
+ * picture-only prompts still get only a faithful image; a listening-only
+ * prompt gets a branded back with no word, image, or accessible answer.
+ * A worked example or post-answer reveal may use a full context scene.
+ *
  * @param {import('../data/words.js').Word} word
- * @param {HTMLElement} emojiEl   #word-emoji
- * @param {boolean} [show=true]  whether to show the image (hidden in some modes)
+ * @param {HTMLElement} emojiEl #word-emoji, kept for the existing layout and confirmation flow
+ * @param {boolean} [show=true]
+ * @param {{omit?: boolean, reveal?: boolean}} [opts]
  */
-export function renderWordImage(word, emojiEl, show = true) {
+export function renderWordImage(word, emojiEl, show = true, opts = {}) {
   if (!emojiEl) return;
-  // No picture is better than a picture of something else: a frog for
-  // "hop" gets named "frog". See NO_FAITHFUL_PICTURE.
-  if (!wordPicture(word)) show = false;
-  emojiEl.textContent = show ? wordPicture(word) : '';
-  // Add accessible label so screen readers describe the illustration
   const wrap = emojiEl.closest('.word-image-wrap');
+  const visible = Boolean(word && !opts.omit);
   if (wrap) {
-    wrap.style.display = show ? '' : 'none';
-    if (show) {
-      wrap.setAttribute('aria-hidden', 'false');
-      wrap.setAttribute('aria-label', `Picture of ${word.word}`);
-      wrap.setAttribute('role', 'img');
-    } else {
-      // Don't leave the previous word's label on a hidden picture.
-      wrap.setAttribute('aria-hidden', 'true');
-      wrap.removeAttribute('aria-label');
-      wrap.removeAttribute('role');
-    }
+    wrap.classList.toggle('word-image-wrap--giri', visible);
+    wrap.style.display = visible ? '' : 'none';
+    wrap.setAttribute('aria-hidden', String(!visible));
+    wrap.removeAttribute('aria-label');
+    wrap.removeAttribute('role');
   }
+  if (!visible) {
+    emojiEl.replaceChildren();
+    return;
+  }
+  const faceUp = show && (opts.reveal || Boolean(wordPicture(word)));
+  renderGiriWordCard(word, emojiEl, {
+    showEmoji: faceUp,
+    pose: faceUp ? (opts.reveal ? 'present' : 'point') : 'think',
+  });
 }

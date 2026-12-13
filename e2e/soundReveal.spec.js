@@ -39,8 +39,8 @@ async function seedLearner(page) {
   });
 }
 
-/** Open First Sound and answer correctly so the reveal runs. */
-async function revealFirstSound(page) {
+/** Open a real phonics round from the Learn tab. */
+async function openPhonicsRound(page, mode) {
   await page.goto('./');
   await expect(page.locator('#screen-home')).toHaveClass(/active/);
 
@@ -52,12 +52,16 @@ async function revealFirstSound(page) {
   }
 
   await page.locator('#home-tab-learn').click();
-  await page.locator('[data-mode="first"]').click();
+  await page.locator(`[data-mode="${mode}"]`).click();
   await page
     .locator('.bp-stage:not(.bp-stage--locked):not([data-group="picture-words"])')
     .first()
     .click();
+}
 
+async function revealFirstSound(page) {
+  await openPhonicsRound(page, 'first');
+  await expect(page.locator('#word-emoji .giri-word-card__giri')).toBeVisible();
   // The correct option is marked in the DOM, so the round can be driven
   // deterministically rather than guessing.
   const correct = page.locator('[data-correct="true"]').first();
@@ -69,6 +73,30 @@ async function revealFirstSound(page) {
 
 test.beforeEach(async ({ page }) => {
   await seedLearner(page);
+});
+
+for (const mode of ['first', 'last', 'middle', 'oralSegment']) {
+  test(`Giri presents the ${mode} word on a narrow phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await openPhonicsRound(page, mode);
+    await expect(page.locator('#word-emoji .giri-word-card__giri')).toBeVisible();
+    const frame = await page.locator('#word-emoji .giri-word-card__frame').boundingBox();
+    expect(frame.x).toBeGreaterThanOrEqual(0);
+    expect(frame.x + frame.width).toBeLessThanOrEqual(360);
+    await expect(page.locator('#word-emoji details')).toHaveCount(0);
+  });
+}
+
+test('a listen-only target is face down until the answer is committed', async ({ page }) => {
+  await openPhonicsRound(page, 'hear');
+  const target = page.locator('#word-emoji');
+  await expect(target.locator('.giri-word-card__picture--hidden')).toBeVisible();
+  await expect(target.locator('[role="img"], details')).toHaveCount(0);
+  await expect(target).toHaveText('');
+  await page.locator('#mode-area [data-correct="true"]').click();
+  await expect(target.locator('.giri-word-card__picture--hidden')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next word', exact: true }).click();
+  await expect(page.locator('#result-word-display .giri-word-card__caption')).toBeVisible();
 });
 
 test('the reveal rings the sound the round asked about', async ({ page }) => {

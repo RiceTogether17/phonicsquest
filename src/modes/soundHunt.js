@@ -104,6 +104,7 @@ export function setupSoundHunt(word, els) {
 
 /** Reveal an example word that starts with the target letter. */
 function _revealAnswer(word, els, targetGrapheme, targetType) {
+  renderWordImage(word, els.wordEmoji, true, { reveal: true });
   buildWordAnimation(word, els.wordDisplay);
   renderPhonemes(word, els.phonemeRow, { showDiacritics: true, showLabels: true });
 

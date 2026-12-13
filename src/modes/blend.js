@@ -320,7 +320,7 @@ function _setupSpeedRound(word, els) {
     try {
       await _animateBlendSweep(els.phonemeRow, word, round);
       if (round !== _round) return;
-      renderWordImage(word, els.wordEmoji, true);
+      renderWordImage(word, els.wordEmoji, true, { reveal: true });
       await audio.speakWord(word.word);
     } finally {
       if (round === _round) isRevealing = false;
@@ -414,7 +414,7 @@ async function _doBlend(word, els) {
   // Brief pause then say the blended word — and only now show the picture,
   // as confirmation of the word the child has already said.
   await _delay(300);
-  renderWordImage(word, els.wordEmoji, true);
+  renderWordImage(word, els.wordEmoji, true, { reveal: true });
   await audio.speakWord(word.word);
   if (round !== _round) return;
 

@@ -13,6 +13,8 @@
  * and the screen reader gets the name instead.
  */
 
+import { renderWordArtwork } from '../components/wordArtwork.js';
+import { giriInline } from '../components/mascot.js';
 import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray, derivePhonemes } from '../data/words.js';
 import { progress } from '../modules/progress.js';
@@ -133,7 +135,10 @@ export function runNameItFirst({ words, onDone }) {
     <div class="modal-panel name-it-panel">
       <h2 class="name-it-title" id="name-it-title">Name it first</h2>
       <p class="name-it-step" aria-live="polite"></p>
-      <div class="name-it-picture" role="img"></div>
+      <div class="giri-naming-card">
+        ${giriInline('holdCard', 56)}
+        <div class="name-it-picture" role="img"></div>
+      </div>
       <p class="name-it-turn">Your turn! Say it.</p>
       <div class="name-it-actions">
         <button type="button" class="btn btn--ghost name-it-again">🔊 Again</button>
@@ -154,7 +159,7 @@ export function runNameItFirst({ words, onDone }) {
   const show = () => {
     const word = words[index];
     step.textContent = `Picture ${index + 1} of ${words.length}`;
-    picture.textContent = word.emoji;
+    renderWordArtwork(picture, word);
     picture.setAttribute('aria-label', word.word);
     nextBtn.textContent = index === words.length - 1 ? "Let's play ▶" : 'Next ▶';
     audio.cancelSpeech?.();

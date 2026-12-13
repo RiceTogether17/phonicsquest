@@ -14,6 +14,7 @@
  * initial phoneme. The mode itself owns the multi-card round.
  */
 
+import { renderWordArtwork } from '../components/wordArtwork.js';
 import { renderWordImage } from '../components/phonemeDisplay.js';
 import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray, phonemeNotation } from '../data/words.js';
@@ -71,7 +72,7 @@ export function setupTrainCarriages(word, els) {
   ]);
 
   // Top bar: hide the per-word phoneme tiles and emoji from other modes.
-  renderWordImage(word, els.wordEmoji, false);
+  renderWordImage(word, els.wordEmoji, false, { omit: true });
   els.wordDisplay.innerHTML = '';
   els.phonemeRow.innerHTML = '';
   // Print the sound, not the spelling: /k/ whether the word has c or k.
@@ -95,15 +96,16 @@ export function setupTrainCarriages(word, els) {
   _cards.forEach((card, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'word-card';
+    btn.className = 'word-card giri-picture-choice';
     btn.dataset.idx = String(idx);
     btn.dataset.match = String(card.isMatch);
     btn.dataset.wordId = card.word.id;
     btn.setAttribute('aria-label', `Card: ${card.word.word}`);
     btn.innerHTML = `
-      <span class="word-card-emoji" aria-hidden="true">${card.word.emoji ?? '🃏'}</span>
+      <span class="word-card-emoji" aria-hidden="true"></span>
       <span class="word-card-word">${card.word.word}</span>
     `;
+    renderWordArtwork(btn.querySelector('.word-card-emoji'), card.word);
     btn.addEventListener('click', () => _handleCardTap(card, btn, els));
     grid.appendChild(btn);
     card.btn = btn;
@@ -179,9 +181,10 @@ function _addCarriage(word) {
   carriage.setAttribute('role', 'listitem');
   carriage.setAttribute('aria-label', word.word);
   carriage.innerHTML = `
-    <span class="train-carriage-cargo" aria-hidden="true">${word.emoji ?? ''}</span>
+    <span class="train-carriage-cargo" aria-hidden="true"></span>
     <span class="train-carriage-body"  aria-hidden="true">🚃</span>
   `;
+  renderWordArtwork(carriage.querySelector('.train-carriage-cargo'), word);
   track.appendChild(carriage);
 }
 

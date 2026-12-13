@@ -21,7 +21,8 @@ import { celebrateCorrect } from '../components/confettiHelper.js';
 import { audio } from '../modules/audio.js';
 import { store } from '../modules/store.js';
 import { progress } from '../modules/progress.js';
-import { WORD_GROUPS, shuffleArray, wordPicture } from '../data/words.js';
+import { WORD_GROUPS, shuffleArray } from '../data/words.js';
+import { renderGiriWordCard } from '../components/giriWordCard.js';
 import { CURRICULUM } from '../data/curriculum.js';
 import { buildWordSortRound, scoreWordSort } from './scoring/wordSort.js';
 
@@ -102,7 +103,7 @@ export function setupWordSort(word, els) {
   _queue = _buildQueue(word, _bins);
 
   // Standard word-card header stays empty — the round has its own card.
-  renderWordImage(word, els.wordEmoji, false);
+  renderWordImage(word, els.wordEmoji, false, { omit: true });
   els.wordDisplay.innerHTML = '';
   els.phonemeRow.innerHTML = '';
   els.modeInstruction.textContent = 'Put each word in the box that matches its sound.';
@@ -257,10 +258,11 @@ function _renderCurrent() {
   const card = document.getElementById('ws-card');
   if (card) {
     card.innerHTML = `
-      <span class="ws-card-emoji" aria-hidden="true">${wordPicture(item.wordObj)}</span>
+      <div class="giri-sort-visual"></div>
       <span class="ws-card-word">${item.word}</span>
       <button class="ws-card-speak" type="button" aria-label="Hear the word ${item.word}">🔊</button>
     `;
+    renderGiriWordCard(item.wordObj, card.querySelector('.giri-sort-visual'), { pose: 'present' });
     card.querySelector('.ws-card-speak')?.addEventListener('click', () => {
       audio.speakWord(item.word);
     });

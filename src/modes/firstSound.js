@@ -250,6 +250,7 @@ function _waitForWordAudio(wordData) {
 
 /** Reveal the full word: animation + labelled phoneme tiles + audio. */
 function _revealAnswer(word, els, firstGrapheme, firstType, mistake = null) {
+  renderWordImage(word, els.wordEmoji, true, { reveal: true });
   buildWordAnimation(word, els.wordDisplay);
   // Ring the opening tile — this mode asks for the FIRST sound, so the
   // reveal should show which one that was. For a blend the tile is "cl",

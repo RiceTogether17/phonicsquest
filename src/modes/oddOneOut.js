@@ -18,6 +18,7 @@
  * discrimination task, so it sits after Train in the play order.
  */
 
+import { renderWordArtwork } from '../components/wordArtwork.js';
 import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray } from '../data/words.js';
 import { firstPhoneme, firstSoundKey, isFirstSoundTarget } from './phonemePosition.js';
@@ -75,7 +76,7 @@ export function setupOddOneOut(word, els) {
 
   // Hide the word image frame entirely — the pictures live on the choice
   // cards, so an empty stage box just wastes vertical space.
-  renderWordImage(word, els.wordEmoji, false);
+  renderWordImage(word, els.wordEmoji, false, { omit: true });
   els.wordDisplay.innerHTML = '';
   els.phonemeRow.innerHTML = '';
   els.modeInstruction.textContent =
@@ -94,13 +95,14 @@ export function setupOddOneOut(word, els) {
   for (const card of cards) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'choice-btn choice-btn--emoji';
+    btn.className = 'choice-btn choice-btn--emoji giri-picture-choice';
     btn.dataset.correct = String(card.isOdd);
     btn.setAttribute('aria-label', `Card: ${card.word.word}`);
     btn.innerHTML = `
-      <span class="choice-btn-emoji" aria-hidden="true">${card.word.emoji ?? '🃏'}</span>
+      <span class="choice-btn-emoji" aria-hidden="true"></span>
       <span class="choice-btn-word choice-btn-word--hidden">${card.word.word}</span>
     `;
+    renderWordArtwork(btn.querySelector('.choice-btn-emoji'), card.word);
     btn.addEventListener('click', () => _round?.handleTap(card.isOdd, btn));
     _cardWords.set(btn, card.word);
     grid.appendChild(btn);
