@@ -1118,7 +1118,7 @@ export const UPPER_WORD_ROWS = {
       `A factory makes goods.`,
       `A market sells goods.`,
     ]],
-    ['P3-P6', `The Members of ___ discussed the new law for many hours before voting on it.`, `Parliament`, [`army`, `court`, `council`], [
+    ['P3-P6', `In Singapore, the ___ debated the new law for hours before voting to pass it.`, `Parliament`, [`army`, `court`, `council`], [
       `Parliament makes the laws.`,
       `The army defends the country.`,
       `A court decides cases using the laws.`,
