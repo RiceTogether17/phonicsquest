@@ -5,7 +5,7 @@
  * 3. Centralized XP pipeline — all XP through gamification.awardXp()
  * 4. Debounced localStorage writes
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 // ── Mock localStorage ──────────────────────────────────────────────────────
 const localStorageMock = (() => {
@@ -38,6 +38,9 @@ describe('Streak logic (gamification._checkStreak)', () => {
   let gamification, store;
 
   beforeEach(async () => {
+    // A normal weekday: Sunday refreshes the weekly token before checking the gap.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 14, 12));
     localStorageMock.clear();
     localStorageMock.getItem.mockClear();
     localStorageMock.setItem.mockClear();
@@ -46,6 +49,10 @@ describe('Streak logic (gamification._checkStreak)', () => {
     const gamMod = await import('../src/modules/gamification.js');
     store = storeMod.store;
     gamification = gamMod.gamification;
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('does not reset streak when lastPlayDate is yesterday', () => {
@@ -80,6 +87,18 @@ describe('Streak logic (gamification._checkStreak)', () => {
     store.set('streakFreezes', 0);
     gamification._checkStreak();
     expect(store.get('streak')).toBe(0);
+  });
+
+  it('refreshes and uses the weekly freeze on Sunday before checking the streak', () => {
+    vi.setSystemTime(new Date(2026, 11, 13, 12));
+    store.set('streak', 5);
+    store.set('lastPlayDate', daysAgo(4));
+    store.set('streakFreezes', 0);
+    gamification._checkStreak();
+    expect(store.get('streak')).toBe(5);
+    expect(store.get('streakFreezes')).toBe(0); // newly refreshed token was used
+    expect(gamification.wasFreezeUsed()).toBe(true);
+    expect(store.get('weeklyFreezeResetAt')).toBe(new Date().toISOString());
   });
 
   it('uses freeze token when exactly 3 days are skipped', () => {
