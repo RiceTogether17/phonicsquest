@@ -22,6 +22,7 @@
  */
 
 import { audio } from './audio.js';
+import { accentNoteFor } from './accentFair.js';
 
 /**
  * Canonical phase definitions for Gate B decoding. Each entry is one row
@@ -2884,6 +2885,7 @@ export function showPlacementTest({ container, profile, onComplete }) {
           Grown-up: it is not a real word — that is the point. Mark what the
           child does with it. Sounds: <strong>${item.sounds}</strong>
         </p>
+        <p class="pt-grammar-hint pt-accent-note">${accentNoteFor(item.word)}</p>
         <div class="pt-choices" role="group" aria-label="Adult scoring options">
           <button class="pt-choice-btn" data-score="0">Could not read it</button>
           <button class="pt-choice-btn" data-score="0.5">Sounded it out with help</button>

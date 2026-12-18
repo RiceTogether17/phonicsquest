@@ -6,6 +6,7 @@
  */
 
 import { store } from './store.js';
+import { isAccentMatch } from './accentFair.js';
 
 /** Dev-mode logging helper */
 const devWarn = (...args) => {
@@ -80,6 +81,8 @@ class SpeechRecognizer {
 
           const target = targetWord.toLowerCase().trim();
           const exactMatch = transcripts.some((t) => t.text === target);
+          // "tree" for "three", "dis" for "this": the child's accent, not a slip.
+          const accentMatch = !exactMatch && transcripts.some((t) => isAccentMatch(t.text, target));
 
           let bestMatch = { text: '', score: 0, confidence: 0 };
           for (const t of transcripts) {
@@ -94,7 +97,8 @@ class SpeechRecognizer {
             heard: bestMatch.text,
             rawScore: bestMatch.score,
             score: Math.round(bestMatch.score * 100),
-            correct: exactMatch || bestMatch.score >= threshold,
+            correct: exactMatch || accentMatch || bestMatch.score >= threshold,
+            accentAccepted: accentMatch,
             confidence: bestMatch.confidence,
             localesTried: locales.slice(0, localeIndex + 1),
           });
@@ -243,7 +247,11 @@ class SpeechRecognizer {
    * Cached; used by the read-aloud aligner.
    */
   phoneticSimilarity(a, b) {
-    return this._phoneticSimilarity((a || '').toLowerCase(), (b || '').toLowerCase());
+    const x = (a || '').toLowerCase();
+    const y = (b || '').toLowerCase();
+    // An accent-fair form counts as the word itself when reading aloud.
+    if (isAccentMatch(x, y) || isAccentMatch(y, x)) return 1;
+    return this._phoneticSimilarity(x, y);
   }
 
   /** Stop listening and settle any pending listen promise with null. */
