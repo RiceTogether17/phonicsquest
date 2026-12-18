@@ -78,6 +78,12 @@ const SOUND_SPELLINGS = Object.freeze({
   g: ['g', 'gg'],
   f: ['f', 'ff', 'ph'],
   ch: ['ch', 'tch'],
+  // /sh/ beyond the basic code (data/codeLayers.js): "ti" in station and
+  // "ci" in special. Writing "ti" for the /sh/ of a word spelled with "sh"
+  // is a real spelling of that sound, so it earns the plausible-spelling
+  // credit, not a segmenting error. "ch" (chef) is left out: it already
+  // spells /ch/, and "chip" for "ship" is a different real word.
+  sh: ['sh', 'ti', 'ci'],
   l: ['l', 'll'],
   n: ['n', 'nn', 'kn'],
   m: ['m', 'mm'],

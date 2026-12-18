@@ -5708,6 +5708,61 @@ details.story-tool-section[open] > .story-tool-summary::before {
   line-height: 1.6;
 }
 
+/* ── Sound map (modules/soundMap.js) ──────────────────────────────────────
+   Letters over sounds, one cell per part. Kind is carried by border style
+   and text (a dash for silent, "weak" in the label), never by colour alone,
+   so the panel reads the same printed in black and white. */
+.bl-map {
+  align-self: stretch;
+  font-size: var(--font-size-sm);
+}
+.bl-map summary {
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.sound-map .sm-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+}
+.sound-map .sm-part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.6em;
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-sm, 6px);
+}
+.sound-map .sm-part--silent {
+  border-style: dotted;
+  opacity: 0.75;
+}
+.sound-map .sm-part--weak {
+  border-style: dashed;
+}
+.sound-map .sm-letters {
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.sound-map .sm-sound {
+  font-size: 0.95em;
+}
+.sound-map p,
+.sound-map ul {
+  margin: 0 0 var(--space-1);
+  line-height: 1.5;
+}
+.sound-map .sm-label {
+  font-weight: 700;
+}
+
 /* ── The end of a story ──────────────────────────────────────────────────
    Finishing used to produce a disabled button and, for half the bank, a
    Quest card. A session needs an end: what you did, then again / next /

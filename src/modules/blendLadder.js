@@ -23,6 +23,7 @@
 
 import { graphemeSounds, SOUND_META } from './phonemeColors.js';
 import { html, raw } from '../utils/html.js';
+import { soundMap, renderSoundMap } from './soundMap.js';
 
 /**
  * The cumulative blend, one step per sounded grapheme.
@@ -87,6 +88,9 @@ export function renderBlendLadder(
   const sounds = graphemeSounds(word, graphemes, types);
   const steps = blendSteps(graphemes, sounds);
   const hasSilent = sounds.includes('silent');
+  // The whole map, with chunks like "tion" opened up, for a child (or adult)
+  // who wants to see every letter's job once the blend is done.
+  const mapMarkup = renderSoundMap(soundMap(word, { graphemes, types }));
   let shown = 0;
 
   const tiles = graphemes.map((g, i) => {
@@ -116,6 +120,14 @@ export function renderBlendLadder(
         <button class="btn btn--ghost bl-say" type="button">🔊 Just hear the word</button>
         ${raw(extraActions)}
       </div>
+      ${
+        mapMarkup
+          ? html`<details class="bl-map">
+            <summary>🗺️ Sound map: letters, sounds and syllables</summary>
+            ${raw(mapMarkup)}
+          </details>`
+          : ''
+      }
       <details class="bl-help">
         <summary>🧑‍🏫 How to help</summary>
         <p>
