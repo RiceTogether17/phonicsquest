@@ -119,4 +119,18 @@ describe('soundMap', () => {
       expect(m.syllables, w).toEqual(syl);
     }
   });
+
+  it('says what the bank says for words with their own sounds', () => {
+    const sounds = (w) => soundMap(w).parts.flatMap((p) => p.sounds);
+    expect(sounds('bush')).toEqual(['/b/', '/oo/', '/sh/']);
+    expect(sounds('said')).toEqual(['/s/', '/e/', '/d/']);
+    expect(sounds('enough')).toEqual(['/i/', '/n/', '/u/', '/f/']);
+    expect(sounds('nose')).toEqual(['/n/', '/ō/', '/z/']);
+    // Overrides are tied to the bank's tiles, so other tiles ignore them.
+    expect(
+      soundMap('bush', { graphemes: ['b', 'u', 'sh'], types: ['c', 'sv', 'd'], phonemeKeys: {} })
+        .parts[1].sounds,
+    ).toEqual(['/u/']);
+    expect(renderSoundMap(soundMap('their'))).not.toContain('th_voiced');
+  });
 });

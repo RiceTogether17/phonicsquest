@@ -25,7 +25,7 @@
  * Pure: no DOM, no store. `renderSoundMap` returns markup for the caller.
  */
 
-import { WORDS, phonemeNotation, splitBlend } from '../data/words.js';
+import { WORDS, phonemeNotation, splitBlend, soundKeyNotation } from '../data/words.js';
 import { graphemeSounds } from './phonemeColors.js';
 import { deriveGraphemes } from './deriveGraphemes.js';
 import { SOUND_CHOICES, otherSpellings, isNextLayer } from '../data/codeLayers.js';
@@ -246,6 +246,18 @@ const WORD_MAPS = Object.freeze({
   chef: 'ch:sh e:e f | chef',
   machine: 'm a:ə ch:sh i:ē n e:- | ma-chine',
   science: 'sc:s i:ī e:ə n ce:s | sci-ence',
+  // The bank's whole-word sound overrides (PHONEME_OVERRIDES in words.js),
+  // so the map never contradicts the word's printed sounds or its audio.
+  know: 'k:- n ow:ō | know',
+  because: 'b e:i c:k au:aw s:z e:- | be-cause',
+  enough: 'e:i n ou:u gh:f | e-nough',
+  should: 'sh ou:oo l:- d | should',
+  could: 'c:k ou:oo l:- d | could',
+  would: 'w ou:oo l:- d | would',
+  their: 'th:th_voiced eir:air | their',
+  said: 's ai:e d | said',
+  come: 'c:k o:u m e:- | come',
+  some: 's o:u m e:- | some',
 });
 
 /** Sounds that are consonants; anything else in a part makes it a vowel part. */
@@ -471,7 +483,7 @@ function applyCase(parts, rawWord) {
  * The sound map of a word.
  *
  * @param {string} rawWord
- * @param {{graphemes?: string[], types?: string[]}} [data] curated tiles,
+ * @param {{graphemes?: string[], types?: string[], phonemeKeys?: Record<number, string>}} [data] curated tiles,
  *   when the caller already has them; otherwise the bank, then a derived split
  * @returns {SoundMap|null} null when the word cannot be split
  */
@@ -498,6 +510,14 @@ export function soundMap(rawWord, data = {}) {
     const types = data.types ?? entry?.types ?? deriveGraphemes(word)?.types;
     if (!graphemes?.length || !types?.length) return null;
 
+    // A per-word sound override names the recording the tile really plays
+    // (the u in "bush", the s in "nose"); the map must say the same. Only
+    // trust the bank's overrides when its tiles are the ones being mapped.
+    const sameTiles =
+      entry &&
+      entry.graphemes?.length === graphemes.length &&
+      entry.graphemes.every((g, i) => g === graphemes[i]);
+    const keys = data.phonemeKeys ?? (sameTiles ? entry.phonemeKeys : undefined);
     const categories = graphemeSounds(word, graphemes, types);
     parts = [];
     let at = 0;
@@ -505,7 +525,9 @@ export function soundMap(rawWord, data = {}) {
       const prev = parts[parts.length - 1];
       const prevSound = prev?.sounds[prev.sounds.length - 1];
       const prevLetter = word[at - 1];
-      const made = partsForGrapheme(g, types[i], categories[i], word, prevSound, prevLetter);
+      const made = keys?.[i]
+        ? [part(g.replace(/^-/, ''), soundKeyNotation(keys[i]))]
+        : partsForGrapheme(g, types[i], categories[i], word, prevSound, prevLetter);
       // A suffix starts a new word part, and so does the base after a prefix.
       if (made.length && i > 0 && (types[i] === 'sf' || types[i - 1] === 'p')) made[0].morph = true;
       parts.push(...made);
@@ -577,14 +599,21 @@ export function renderSoundMap(map) {
   return String(_soundMapMarkup(map));
 }
 
+/**
+ * How a sound is printed for a child. Voiced th is kept apart internally
+ * (it plays a different recording) but is written /th/, as the lessons do.
+ * @param {string[]} sounds
+ */
+const shownSounds = (sounds) => sounds.map((s) => (s === '/th_voiced/' ? '/th/' : s)).join(' ');
+
 /** @param {SoundMap} map */
 function _soundMapMarkup(map) {
   const cells = map.parts.map((p) => {
     const label =
-      p.kind === 'silent' ? 'silent' : p.sounds.join(' ') + (p.kind === 'weak' ? ' weak' : '');
+      p.kind === 'silent' ? 'silent' : shownSounds(p.sounds) + (p.kind === 'weak' ? ' weak' : '');
     return html`<li class="sm-part sm-part--${p.kind}" aria-label="${p.letters}: ${label}">
       <span class="sm-letters">${p.letters}</span>
-      <span class="sm-sound">${p.kind === 'silent' ? '—' : p.sounds.join(' ')}</span>
+      <span class="sm-sound">${p.kind === 'silent' ? '—' : shownSounds(p.sounds)}</span>
     </li>`;
   });
   const notes = map.nextLayer.map((n) => {
