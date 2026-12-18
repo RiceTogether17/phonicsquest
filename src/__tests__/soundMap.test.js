@@ -105,4 +105,18 @@ describe('soundMap', () => {
       }
     });
   });
+
+  it('shows consonant-le as one weak syllable (lit·tle, ta·ble)', () => {
+    for (const [w, syl] of [
+      ['little', ['lit', 'tle']],
+      ['table', ['ta', 'ble']],
+      ['candle', ['can', 'dle']],
+    ]) {
+      const m = soundMap(w);
+      const last = m.parts[m.parts.length - 1];
+      expect(last.letters, w).toBe('le');
+      expect(last.kind, w).toBe('weak');
+      expect(m.syllables, w).toEqual(syl);
+    }
+  });
 });

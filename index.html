@@ -174,6 +174,20 @@
           </button>
         </div>
 
+        <!-- New-word check — read a made-up name in a story, check it next day -->
+        <div class="review-banner" id="new-word-check-banner" role="status">
+          <button class="stories-banner stories-banner--purple" id="btn-new-word-check" aria-label="Open the new-word check">
+            <span class="stories-banner-mascot">
+              <span style="font-size:2rem;line-height:1" aria-hidden="true">🐾</span>
+            </span>
+            <span class="stories-banner-text">
+              <span class="stories-banner-title">🐾 New Word Check</span>
+              <span class="stories-banner-sub">Meet a creature in a story. Next day, do you remember its name?</span>
+            </span>
+            <span class="stories-banner-arrow">→</span>
+          </button>
+        </div>
+
         <!-- Mistakes Den — universal review hub (rendered by app.js) -->
         <div class="review-banner" id="mistakes-den-banner" style="display:none" role="status">
           <button class="stories-banner stories-banner--blue" id="btn-mistakes-den" aria-label="Open Mistakes Den">
@@ -1399,6 +1413,21 @@
           </button>
         </div>
         <div class="modal-body" id="mistakes-den-content"><!-- Injected by app.js _renderMistakesDen --></div>
+      </div>
+    </div>
+
+    <!-- NEW-WORD CHECK MODAL — rendered by components/panels/newWordCheckPanel.js -->
+    <div class="modal-overlay" id="modal-new-word-check" role="dialog" aria-modal="true" aria-label="New Word Check" hidden>
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 class="modal-title">🐾 New Word Check</h2>
+          <button class="modal-close" aria-label="Close New Word Check" data-close="modal-new-word-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="new-word-check-content"></div>
       </div>
     </div>
 

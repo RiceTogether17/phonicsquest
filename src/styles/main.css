@@ -5712,6 +5712,118 @@ details.story-tool-section[open] > .story-tool-summary::before {
    Letters over sounds, one cell per part. Kind is carried by border style
    and text (a dash for silent, "weak" in the label), never by colour alone,
    so the panel reads the same printed in black and white. */
+/* New-word check (components/panels/newWordCheckPanel.js). No colour
+   carries meaning: buttons are outlined and labelled in words. */
+.nwc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.nwc-lead {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+}
+.nwc-picture {
+  font-size: 3rem;
+  line-height: 1;
+  margin: 0;
+  text-align: center;
+}
+.nwc-story {
+  font-size: 1.3rem;
+  line-height: 1.7;
+}
+.nwc-sentence {
+  margin: 0 0 0.25rem;
+}
+.nwc-name {
+  font: inherit;
+  font-weight: 800;
+  background: none;
+  border: none;
+  border-bottom: 2px dashed currentColor;
+  padding: 0 0.1rem;
+  cursor: pointer;
+  color: inherit;
+}
+.nwc-hint {
+  font-size: 0.95rem;
+  margin: 0;
+}
+.nwc-big-word {
+  font-size: 2.4rem;
+  font-weight: 800;
+  text-align: center;
+  margin: 0.25rem 0;
+}
+.nwc-input {
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid currentColor;
+  border-radius: 0.6rem;
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.nwc-spell-label {
+  font-weight: 700;
+}
+.nwc-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.nwc-tile,
+.nwc-option,
+.nwc-say,
+.nwc-primary {
+  min-height: 44px;
+  min-width: 44px;
+  font: inherit;
+  font-weight: 700;
+  border: 2px solid currentColor;
+  border-radius: 0.6rem;
+  background: var(--surface, #fff);
+  color: inherit;
+  cursor: pointer;
+  padding: 0.35rem 0.8rem;
+}
+.nwc-tile {
+  font-size: 1.4rem;
+}
+.nwc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+.nwc-option {
+  font-size: 1.6rem;
+  padding: 0.5rem 1.2rem;
+}
+.nwc-primary {
+  align-self: flex-start;
+  border-width: 3px;
+}
+.nwc-feedback {
+  font-weight: 700;
+  margin: 0;
+}
+.nwc-grownups {
+  border-top: 1px solid currentColor;
+  padding-top: 0.5rem;
+  font-size: 0.95rem;
+}
+.nwc-grownups summary {
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
 .bl-map {
   align-self: stretch;
   font-size: var(--font-size-sm);

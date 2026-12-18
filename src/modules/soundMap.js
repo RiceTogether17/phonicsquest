@@ -511,6 +511,18 @@ export function soundMap(rawWord, data = {}) {
       parts.push(...made);
       at += g.replace(/^-/, '').length;
     });
+    // Consonant-le (lit-tle, ta-ble): the bank often tiles it as l + silent
+    // e, which hides the weak vowel and the syllable. Show it as one "le".
+    const n = parts.length;
+    if (
+      n >= 3 &&
+      /[^aeiou]le$/.test(word) &&
+      parts[n - 1].letters.toLowerCase() === 'e' &&
+      parts[n - 1].kind === 'silent' &&
+      parts[n - 2].letters.toLowerCase() === 'l'
+    ) {
+      parts.splice(n - 2, 2, part('le', [WEAK, '/l/'], 'weak'));
+    }
     parts = applyCase(parts, shown);
     const curated = entry?.syllableBreakdown;
     syllables =
