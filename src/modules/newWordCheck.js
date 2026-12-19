@@ -2,8 +2,11 @@
  * PhonicsQuest — the new-word check (pure logic).
  *
  * The child reads a short story with a made-up creature name in it several
- * times, with no one telling them the name. A day or more later they pick
- * the name's spelling out of three and spell it. Children who store a new
+ * times, with no one telling them the name, and spells it once. A day or
+ * more later they spell it, then pick it out of three spellings. Spelling
+ * comes first so it cannot be copied from the choices. Because the child
+ * also spelled the name on day one, this checks reading plus spelling
+ * practice, not reading alone. Children who store a new
  * word's spelling after reading it a few times are teaching themselves to
  * read (Share's self-teaching idea). Children who need many more exposures
  * are worth noticing early, because more reading of the same words, and
@@ -37,7 +40,9 @@ const MIN_GAP_MS = 12 * 60 * 60 * 1000;
  * @property {'exact'|'soundAlike'|'other'} [spelledAtMeet]
  * @property {number} [checkedAt]
  * @property {'right'|'soundAlike'|'lookAlike'} [picked]
- * @property {'exact'|'soundAlike'|'other'} [spelled]
+ * @property {boolean} [spelledAtMeetWithTiles]
+ * @property {'exact'|'soundAlike'|'other'} [spelled]   day two, asked before the choices
+ * @property {boolean} [spelledWithTiles]   day two spelling used letter tiles
  */
 
 // ── Storage ────────────────────────────────────────────────────────────────
@@ -214,33 +219,40 @@ export function tileBank(word, nearWords = [], rng = Math.random) {
 /**
  * A plain summary of the last few checks for the grown-up.
  * @param {NewWordRecord[]} records
- * @returns {{checks: number, pickedRight: number, spelledExact: number, spelledSoundAlike: number, lines: string[]}}
+ * @returns {{checks: number, pickedRight: number, spelledExact: number, spelledExactWithTiles: number, spelledSoundAlike: number, lines: string[]}}
  */
 export function childSummary(records) {
   const done = records.filter((r) => r.checkedAt).slice(-SUMMARY_WINDOW);
   const checks = done.length;
   const pickedRight = done.filter((r) => r.picked === 'right').length;
   const spelledExact = done.filter((r) => r.spelled === 'exact').length;
+  const spelledExactWithTiles = done.filter(
+    (r) => r.spelled === 'exact' && r.spelledWithTiles,
+  ).length;
   const spelledSoundAlike = done.filter((r) => r.spelled === 'soundAlike').length;
   const lines = [];
 
   if (checks === 0) {
     lines.push('No checks yet. Each one takes two short visits on different days.');
   } else {
-    lines.push(
-      `Picked the right spelling ${pickedRight} of ${checks} times. Spelled it exactly ${spelledExact} of ${checks} times.`,
-    );
+    lines.push(`Spelling (asked first): exact ${spelledExact} of ${checks} times.`);
+    if (spelledExactWithTiles > 0) {
+      lines.push(
+        `${spelledExactWithTiles} of those used letter tiles, which show the letters, so they are easier than typing.`,
+      );
+    }
+    lines.push(`Finding the name among three spellings: right ${pickedRight} of ${checks} times.`);
     if (checks < SUMMARY_MIN) {
       lines.push(
         `One check tells you little on its own. After ${SUMMARY_MIN} checks this shows a pattern.`,
       );
     } else if (pickedRight / checks >= 2 / 3) {
       lines.push(
-        'Reading a new word a few times is usually enough for your child to remember how it is spelled.',
+        'After reading a new word a few times and spelling it once, your child usually remembers how it looks.',
       );
     } else {
       lines.push(
-        'Your child may need to see a new word more times before its spelling sticks. Reading the same words in more stories, and spelling them, helps.',
+        'Your child may need more practice with a new word before its spelling sticks. Reading the same words in more stories, and spelling them, helps.',
       );
     }
     if (spelledSoundAlike >= 2) {
@@ -252,5 +264,5 @@ export function childSummary(records) {
   lines.push(
     'This is a practice check, not a diagnosis. If you are worried, talk to your child’s teacher.',
   );
-  return { checks, pickedRight, spelledExact, spelledSoundAlike, lines };
+  return { checks, pickedRight, spelledExact, spelledExactWithTiles, spelledSoundAlike, lines };
 }

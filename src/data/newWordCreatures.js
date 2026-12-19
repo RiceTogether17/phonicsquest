@@ -2,10 +2,10 @@
  * PhonicsQuest — creatures for the new-word check.
  *
  * Each creature has a made-up name the child has never seen. The child
- * meets it several times in a short story they read themselves, then days
- * later picks its spelling out of three and spells it. That tells the adult
- * whether reading a new word a few times is enough for this child to store
- * its spelling (Share's self-teaching idea; Share 1999, 2004; Cunningham
+ * meets it several times in a short story they read themselves and spells
+ * it once, then days later spells it again and picks it out of three. That
+ * tells the adult whether reading and spelling a new word a few times is
+ * enough for this child to store its spelling (Share's self-teaching idea; Share 1999, 2004; Cunningham
  * 2006). It is a practice check, not a diagnosis.
  *
  * Rules every entry follows (the tests hold them):

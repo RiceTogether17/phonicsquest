@@ -6,8 +6,9 @@
  * plays it. Then a two-way round on two real story words (hear it, build
  * it; see it, say it), then the child spells the creature's name.
  *
- * Visit 2 (check, the next day or later): the child picks the name out of
- * three spellings and spells it, and only then sees it again.
+ * Visit 2 (check, the next day or later): the child spells the name first,
+ * then picks it out of three spellings, and only then sees it again.
+ * Spelling comes first so the answer cannot be copied from the choices.
  *
  * The adult gets a short summary under "For grown-ups". The app never
  * speaks a creature name: see data/newWordCreatures.js for why.
@@ -46,6 +47,8 @@ const HOST_ID = 'new-word-check-content';
  * @property {boolean} showMap
  * @property {Array<{word:string, kind:string}>} options
  * @property {string|null} picked
+ * @property {string|null} spelled   day-two spelling result, kept until the pick
+ * @property {boolean} usedTiles      a letter tile was pressed for this spelling
  */
 
 /** @type {PanelState} */
@@ -62,6 +65,8 @@ function blankState() {
     showMap: false,
     options: [],
     picked: null,
+    spelled: null,
+    usedTiles: false,
   };
 }
 
@@ -143,10 +148,10 @@ function grownUps() {
   return html`
     <details class="nwc-grownups">
       <summary>For grown-ups</summary>
-      <p>Your child reads a short story with a made-up name in it, with no one saying the name.
-        The next day or later, they pick its spelling and spell it. This shows whether reading a
-        new word a few times is enough for your child to remember it, which is how children
-        teach themselves new words.</p>
+      <p>Your child reads a short story with a made-up name in it, with no one saying the name,
+        and spells the name once. The next day or later, they spell it again, then pick it out of
+        three spellings. This checks what stuck after reading and spelling practice, not after
+        reading alone.</p>
       <p>Please let your child work the name out alone. Help with any other word in the story.</p>
       ${s.lines.map((line) => html`<p>${line}</p>`)}
     </details>`;
@@ -242,10 +247,17 @@ const VIEWS = {
     return html`
       <div class="nwc">
         <p class="nwc-picture" aria-hidden="true">${c.picture}</p>
-        <p class="nwc-lead">Remember ${c.who} from the story? Which is its name?</p>
-        <div class="nwc-options" role="group" aria-label="Choose the name">
-          ${state.options.map((o) => html`<button type="button" class="nwc-option" data-action="pick" data-kind="${o.kind}">${o.word}</button>`)}
-        </div>
+        ${
+          state.feedback
+            ? html`<p class="nwc-feedback" role="status">${state.feedback}</p>
+              <div class="nwc-map">${mapMarkup(c.name)}</div>
+              ${grownUps()}
+              <button type="button" class="nwc-primary" data-action="close" data-autofocus>Done</button>`
+            : html`<p class="nwc-lead">Now find it. Which one is the name of ${c.who}?</p>
+              <div class="nwc-options" role="group" aria-label="Choose the name">
+                ${state.options.map((o) => html`<button type="button" class="nwc-option" data-action="pick" data-kind="${o.kind}">${o.word}</button>`)}
+              </div>`
+        }
       </div>`;
   },
 
@@ -254,14 +266,8 @@ const VIEWS = {
     return html`
       <div class="nwc">
         <p class="nwc-picture" aria-hidden="true">${c.picture}</p>
-        ${
-          state.feedback
-            ? html`<p class="nwc-feedback" role="status">${state.feedback}</p>
-              <div class="nwc-map">${mapMarkup(c.name)}</div>
-              ${grownUps()}
-              <button type="button" class="nwc-primary" data-action="close" data-autofocus>Done</button>`
-            : spellBox(`Now spell the name of ${c.who}`)
-        }
+        <p class="nwc-lead">Remember ${c.who} from the story? Spell its name.</p>
+        ${spellBox('Spell the name')}
       </div>`;
   },
 };
@@ -317,9 +323,11 @@ function onClick(e) {
       break;
     case 'to-spell-new':
       state.bank = tileBank(c.name, [c.soundAlike, c.lookAlike]);
+      state.usedTiles = false;
       go('spellNew');
       break;
     case 'tile': {
+      state.usedTiles = true;
       const input = /** @type {HTMLInputElement|null} */ (host.querySelector('#nwc-input'));
       if (input) input.value += btn.getAttribute('data-letter') ?? '';
       break;
@@ -337,13 +345,18 @@ function onClick(e) {
       state.creature = pending ? creatureById(pending.id) : null;
       if (!state.creature) return go('home');
       state.options = checkOptions(state.creature);
-      go('pick');
+      state.bank = tileBank(state.creature.name, [
+        state.creature.soundAlike,
+        state.creature.lookAlike,
+      ]);
+      state.usedTiles = false;
+      go('spellCheck');
       break;
     }
     case 'pick':
+      if (state.feedback) break;
       state.picked = btn.getAttribute('data-kind');
-      state.bank = tileBank(c.name, [c.soundAlike, c.lookAlike]);
-      go('spellCheck');
+      finishCheck();
       break;
     case 'close':
       modalManager.close(MODAL_ID);
@@ -382,7 +395,12 @@ function checkSpelling() {
   const records = loadRecords();
 
   if (state.stage === 'spellNew') {
-    records.push({ id: c.id, metAt: Date.now(), spelledAtMeet: result });
+    records.push({
+      id: c.id,
+      metAt: Date.now(),
+      spelledAtMeet: result,
+      spelledAtMeetWithTiles: state.usedTiles,
+    });
     saveRecords(records);
     state.feedback =
       result === 'exact' ? `Yes! Its name is ${c.name}.` : `Good try. Its name is ${c.name}.`;
@@ -390,17 +408,29 @@ function checkSpelling() {
   }
 
   if (state.stage === 'spellCheck') {
-    const pending = pendingMeeting(records);
-    if (pending && pending.id === c.id) {
-      pending.checkedAt = Date.now();
-      pending.picked = /** @type {any} */ (state.picked ?? undefined);
-      pending.spelled = result;
-      saveRecords(records);
-    }
-    state.feedback =
-      result === 'exact'
-        ? `You remembered! Its name is ${c.name}.`
-        : `Its name is ${c.name}. New words take a few goes to stick.`;
-    render();
+    // Nothing is revealed yet: the choices come next and must not be
+    // answered from what the child is told here.
+    state.spelled = result;
+    go('pick');
   }
+}
+
+/** Save both day-two answers, then show the name. */
+function finishCheck() {
+  const c = state.creature;
+  if (!c) return;
+  const records = loadRecords();
+  const pending = pendingMeeting(records);
+  if (pending && pending.id === c.id) {
+    pending.checkedAt = Date.now();
+    pending.spelled = /** @type {any} */ (state.spelled ?? 'other');
+    pending.spelledWithTiles = state.usedTiles;
+    pending.picked = /** @type {any} */ (state.picked ?? undefined);
+    saveRecords(records);
+  }
+  const remembered = state.spelled === 'exact' || state.picked === 'right';
+  state.feedback = remembered
+    ? `You remembered! Its name is ${c.name}.`
+    : `Its name is ${c.name}. New words take a few goes to stick.`;
+  render();
 }

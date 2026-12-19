@@ -129,12 +129,19 @@ describe('new-word check logic', () => {
       checkedAt: i + 1,
       picked: i === 1 ? 'soundAlike' : 'right',
       spelled: i === 3 ? 'exact' : 'soundAlike',
+      spelledWithTiles: i === 3,
     }));
     const s = nwc.childSummary(recs);
     expect(s.pickedRight).toBe(2);
     expect(s.spelledExact).toBe(1);
-    expect(s.lines.join(' ')).toContain('usually enough');
-    expect(s.lines.join(' ')).toContain('right sounds with other letters');
+    expect(s.spelledExactWithTiles).toBe(1);
+    const text = s.lines.join(' ');
+    // Spelling and recognition are reported on separate lines.
+    expect(s.lines.find((l) => l.startsWith('Spelling'))).toContain('1 of 3');
+    expect(s.lines.find((l) => l.startsWith('Finding'))).toContain('2 of 3');
+    expect(text).toContain('letter tiles');
+    expect(text).toContain('usually remembers');
+    expect(text).toContain('right sounds with other letters');
   });
 
   it('keeps records per device storage and survives bad data', () => {
@@ -191,7 +198,7 @@ describe('new-word check panel', () => {
     expect(spoken).toHaveBeenCalled();
   });
 
-  it('runs the next-day check without showing the name before the child answers', async () => {
+  it('asks for the spelling before showing any choices on the next day', async () => {
     const { mountNewWordCheck } = await import('../components/panels/newWordCheckPanel.js');
     nwc.saveRecords([{ id: 'kaz', metAt: Date.now() - 2 * DAY, spelledAtMeet: 'other' }]);
     const host = document.createElement('div');
@@ -199,16 +206,25 @@ describe('new-word check panel', () => {
     mountNewWordCheck(host);
 
     host.querySelector('[data-action="start-check"]').click();
-    expect(host.querySelectorAll('.nwc-option')).toHaveLength(3);
-    host.querySelector('[data-kind="right"]').click();
-    expect(host.textContent).not.toContain('Kaz');
+    // Spelling first: no choices, and none of the three spellings on screen.
+    expect(host.querySelector('#nwc-input')).not.toBeNull();
+    expect(host.querySelectorAll('.nwc-option')).toHaveLength(0);
+    for (const w of ['Kaz', 'Caz', 'Kaf']) expect(host.textContent).not.toContain(w);
+    host.querySelector('[data-action="tile"]').click();
     host.querySelector('#nwc-input').value = 'caz';
     host.querySelector('[data-action="check-spelling"]').click();
+
+    // Then the choices, still without saying which is right.
+    expect(host.querySelectorAll('.nwc-option')).toHaveLength(3);
+    expect(host.textContent).not.toContain('Its name is');
+    expect(nwc.loadRecords()[0].checkedAt).toBeUndefined();
+    host.querySelector('[data-kind="right"]').click();
     expect(host.textContent).toContain('Its name is Kaz');
 
     const [rec] = nwc.loadRecords();
-    expect(rec.picked).toBe('right');
     expect(rec.spelled).toBe('soundAlike');
+    expect(rec.spelledWithTiles).toBe(true);
+    expect(rec.picked).toBe('right');
     expect(rec.checkedAt).toBeGreaterThan(0);
   });
 });
