@@ -84,6 +84,7 @@ const sentenceForgeMod = lazyModule(() => import('./modes/sentenceForge.js'));
 const sightSentencesMod = lazyModule(() => import('./modes/sightSentences.js'));
 // Sight Learn carries the per-word tricky-part table (sightWordCode.js).
 const sightLearnMod = lazyModule(() => import('./modes/sightLearn.js'));
+const newWordCheckMod = lazyModule(() => import('./components/panels/newWordCheckPanel.js'));
 const clozeCastleMod = lazyModule(() => import('./modes/clozeCastle.js'));
 const wordVaultMod = lazyModule(() => import('./modes/wordVault.js'));
 const grammarMcqMod = lazyModule(() => import('./modes/grammarMcq.js'));
@@ -792,6 +793,15 @@ class App {
 
     document.getElementById('btn-mistakes-den')?.addEventListener('click', () => {
       this._openMistakesDen();
+    });
+
+    document.getElementById('btn-new-word-check')?.addEventListener('click', async () => {
+      const m = await newWordCheckMod.load();
+      m?.openNewWordCheckPanel();
+    });
+
+    document.querySelectorAll('[data-close="modal-new-word-check"]').forEach((btn) => {
+      btn.addEventListener('click', () => modalManager.close('modal-new-word-check'));
     });
 
     document.getElementById('btn-word-workout')?.addEventListener('click', () => {

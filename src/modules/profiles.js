@@ -333,6 +333,8 @@ const PROFILE_SCOPED_BASE_KEYS = [
   // Where the child stopped in each story (storyPlace.js) — scoped from the
   // start, and listed so deleting a learner removes their bookmarks too.
   'giri_story_place',
+  // New-word check: which creatures the child met and what they remembered.
+  'new_word_checks',
 ];
 
 /**
