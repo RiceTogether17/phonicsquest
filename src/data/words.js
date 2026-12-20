@@ -197,12 +197,12 @@ const SUFFIX_PHONEMES = Object.freeze({
   '-less': ['/l/', '/e/', '/s/'],
   '-ment': ['/m/', '/ə/', '/n/', '/t/'],
   '-ness': ['/n/', '/ə/', '/s/'],
-  tion:    ['/sh/', '/uh/', '/n/'],
-  sion:    ['/zh/', '/uh/', '/n/'],
+  tion:    ['/sh/', '/ə/', '/n/'],
+  sion:    ['/zh/', '/ə/', '/n/'],
   able:    ['/ə/', '/b/', '/ə/', '/l/'],
   ible:    ['/ə/', '/b/', '/ə/', '/l/'],
-  ble:     ['/b/', '/uh/', '/l/'],
-  le:      ['/uh/', '/l/'],
+  ble:     ['/b/', '/ə/', '/l/'],
+  le:      ['/ə/', '/l/'],
 });
 
 /**
@@ -269,7 +269,7 @@ const PHONEME_OVERRIDES = Object.freeze({
   does:  ['/d/', '/u/', '/z/'],
   done:  ['/d/', '/u/', '/n/'],
   once:  ['/w/', '/u/', '/n/', '/s/'],
-  again: ['/uh/', '/g/', '/e/', '/n/'],
+  again: ['/ə/', '/g/', '/e/', '/n/'],
   who:   ['/h/', '/oo/'],
 });
 

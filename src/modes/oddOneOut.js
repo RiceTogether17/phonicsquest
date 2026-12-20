@@ -106,13 +106,15 @@ export function setupOddOneOut(word, els) {
     `;
     renderWordArtwork(btn.querySelector('.choice-btn-emoji'), card.word);
     btn.addEventListener('click', () => {
-      if (grid.dataset.audioFailed === 'true') return;
+      if (!canNameCards(grid)) return;
       _round?.handleTap(card.isOdd, btn);
     });
     _cardWords.set(btn, card.word);
     grid.appendChild(btn);
   }
 
+  // A manual replay supersedes the delayed automatic start.
+  const initial = ++_namingTimer;
   const nameCards = () => _nameCardsInSequence(grid);
   els.modeArea.querySelector('.ooo-replay')?.addEventListener('click', nameCards);
 
@@ -124,7 +126,10 @@ export function setupOddOneOut(word, els) {
     // After a wrong tap, name the cards again the way a teacher would,
     // stretching each first sound into its word: "mmmm… moon".
     onRetry: () => {
-      setTimeout(() => _nameCardsInSequence(grid, { stretch: true }), 200);
+      const retry = ++_namingTimer;
+      setTimeout(() => {
+        if (retry === _namingTimer) _nameCardsInSequence(grid, { stretch: true });
+      }, 200);
     },
     onReveal: () => _revealAnswer(roundData.odd, els),
   });
@@ -133,7 +138,27 @@ export function setupOddOneOut(word, els) {
   els.btnSayIt.style.display = 'none';
   els.btnSkip.style.display = '';
 
-  setTimeout(nameCards, 400);
+  if (canNameCards(grid))
+    setTimeout(() => {
+      if (initial === _namingTimer) nameCards();
+    }, 400);
+}
+
+// Only a disabled voice or missing speech API makes this round unanswerable.
+// An interrupted utterance or a missing end event is inconclusive.
+function canNameCards(grid) {
+  if (
+    audio.isTeachingAudioAvailable() &&
+    typeof window.speechSynthesis?.speak === 'function' &&
+    typeof SpeechSynthesisUtterance === 'function'
+  )
+    return true;
+  const note = grid.parentElement?.querySelector('.ooo-audio-note');
+  if (note) {
+    note.textContent = 'Sound unavailable. Check your voice settings, replay or skip this word.';
+    note.hidden = false;
+  }
+  return false;
 }
 
 /**
@@ -146,11 +171,14 @@ function _nameCardsInSequence(grid, { stretch = false } = {}) {
   const token = ++_namingTimer; // cancels any naming pass still running
   const btns = [...grid.querySelectorAll('.choice-btn')];
   const note = grid.parentElement?.querySelector('.ooo-audio-note');
+  if (!canNameCards(grid)) return;
+  let uncertain = false;
   const failed = () => {
     if (token !== _namingTimer || !grid.isConnected) return;
-    grid.dataset.audioFailed = 'true';
+    uncertain = true;
+    if (!canNameCards(grid)) return;
     if (note) {
-      note.textContent = 'Sound unavailable. Check your voice settings, replay or skip this word.';
+      note.textContent = 'Missed a word? Tap “Hear the words again” or choose a picture.';
       note.hidden = false;
     }
   };
@@ -169,9 +197,15 @@ function _nameCardsInSequence(grid, { stretch = false } = {}) {
             held: isHeldSound(sound ?? grapheme),
           });
         } else {
-          if ((await audio.speakWordArticulated(wordText)) === false) {
+          let timedOut = false;
+          const played = await audio.speakWordArticulated(wordText, () => {
+            timedOut = true;
+          });
+          if (played === false) {
             failed();
-            return;
+            // Keep naming on Safari when only onend was missing. Do not
+            // interrupt a help prompt that superseded this utterance.
+            if (!timedOut) return;
           }
         }
       } catch {
@@ -182,8 +216,7 @@ function _nameCardsInSequence(grid, { stretch = false } = {}) {
       }
       await new Promise((r) => setTimeout(r, 350));
     }
-    if (token === _namingTimer && !stretch) {
-      delete grid.dataset.audioFailed;
+    if (token === _namingTimer && !stretch && !uncertain) {
       if (note) note.hidden = true;
     }
   })();
