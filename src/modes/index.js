@@ -10,107 +10,27 @@
  *   oralBlend → first → last → middle → soundCount → missing → segment
  */
 
-import {
-  setupBlend,
-  cleanup as cleanupBlend,
-  getCurrentWord as getBlendWord,
-  speedRoundRecentIds,
-} from './blend.js';
-import {
-  setupClassicBlend,
-  cleanup as cleanupClassic,
-  getCurrentWord as getClassicWord,
-} from './classicBlend.js';
-import {
-  setupHearChoose,
-  cleanup as cleanupHear,
-  getCurrentWord as getHearWord,
-} from './hearChoose.js';
-import {
-  setupSegment,
-  cleanup as cleanupSegment,
-  getCurrentWord as getSegmentWord,
-} from './segment.js';
-import {
-  setupMissingSound,
-  cleanup as cleanupMissing,
-  getCurrentWord as getMissingWord,
-} from './missingSound.js';
-import {
-  setupFirstSound,
-  cleanup as cleanupFirst,
-  getCurrentWord as getFirstWord,
-} from './firstSound.js';
-import {
-  setupLastSound,
-  cleanup as cleanupLast,
-  getCurrentWord as getLastWord,
-} from './lastSound.js';
-import {
-  setupMiddleSound,
-  cleanup as cleanupMiddle,
-  getCurrentWord as getMiddleWord,
-} from './middleSound.js';
-import {
-  setupOralBlend,
-  cleanup as cleanupOralBlend,
-  getCurrentWord as getOralBlendWord,
-} from './oralBlend.js';
-import {
-  setupSoundCount,
-  cleanup as cleanupSoundCount,
-  getCurrentWord as getSoundCountWord,
-} from './soundCount.js';
-import {
-  setupTrainCarriages,
-  cleanup as cleanupTrain,
-  getCurrentWord as getTrainWord,
-} from './trainCarriages.js';
-import {
-  setupSyllableClap,
-  cleanup as cleanupSyllable,
-  getCurrentWord as getSyllableWord,
-} from './syllableClap.js';
-import {
-  setupWordSort,
-  cleanup as cleanupWordSort,
-  getCurrentWord as getWordSortWord,
-} from './wordSortMode.js';
-import {
-  setupReadAndTap,
-  cleanup as cleanupReadTap,
-  getCurrentWord as getReadTapWord,
-} from './readAndTapMode.js';
-import {
-  setupFluencySprint,
-  cleanup as cleanupFluency,
-  getCurrentWord as getFluencyWord,
-} from './fluencySprintMode.js';
-import {
-  setupSoundHunt,
-  cleanup as cleanupSoundHunt,
-  getCurrentWord as getSoundHuntWord,
-} from './soundHunt.js';
-import {
-  setupOddOneOut,
-  cleanup as cleanupOddOneOut,
-  getCurrentWord as getOddOneOutWord,
-} from './oddOneOut.js';
-import {
-  setupWordCount,
-  cleanup as cleanupWordCount,
-  getCurrentWord as getWordCountWord,
-} from './wordCountMode.js';
-import {
-  setupOralSegment,
-  cleanup as cleanupOralSegment,
-  getCurrentWord as getOralSegmentWord,
-} from './oralSegment.js';
-import {
-  setupListenAndSpell,
-  cleanup as cleanupListenAndSpell,
-  getCurrentWord as getListenAndSpellWord,
-} from './listenAndSpellMode.js';
+import { lazyModule } from './lazy.js';
+
+// Home and progress use only the metadata. Cleanup and history reads must
+// never fetch an activity that the learner hasn't opened.
+function activity(loader, setupName) {
+  const mod = lazyModule(async () => {
+    const impl = await loader();
+    if (typeof impl[setupName] !== 'function') throw new Error('Missing ' + setupName);
+    return impl;
+  });
+  return {
+    load: mod.load,
+    ready: () => !!mod.get(),
+    setup: (word, els) => mod.get()[setupName](word, els),
+    cleanup: () => mod.get()?.cleanup(),
+    getCurrentWord: () => mod.get()?.getCurrentWord() ?? null,
+    ...(setupName === 'setupBlend'
+      ? { recentUnscoredWords: () => mod.get()?.speedRoundRecentIds() ?? [] }
+      : {}),
+  };
+}
 
 /**
  * @typedef {Object} Mode
@@ -134,6 +54,8 @@ import {
  *   blend tops out at 'exposure' because the app says the word first; a mode
  *   that speaks the target before showing print tops out at 'guided'. Only an
  *   adult verdict can exceed a mode's ceiling.
+ * @property {() => Promise<unknown>} load
+ * @property {() => boolean} ready
  * @property {(word: import('../data/words.js').Word, els: Record<string, HTMLElement | null>) => void} setup
  * @property {() => void} cleanup
  * @property {() => import('../data/words.js').Word | null} getCurrentWord
@@ -153,10 +75,7 @@ export const MODES = {
     subskill: 'phoneme-blending',
     resultPolicy: 'selfAssess',
     evidenceCeiling: 'exposure',
-    setup: setupBlend,
-    cleanup: cleanupBlend,
-    getCurrentWord: getBlendWord,
-    recentUnscoredWords: speedRoundRecentIds,
+    ...activity(() => import('./blend.js'), 'setupBlend'),
   },
   classicBlend: {
     key: 'classicBlend',
@@ -167,9 +86,7 @@ export const MODES = {
     subskill: 'phoneme-blending',
     resultPolicy: 'selfAssess',
     evidenceCeiling: 'exposure',
-    setup: setupClassicBlend,
-    cleanup: cleanupClassic,
-    getCurrentWord: getClassicWord,
+    ...activity(() => import('./classicBlend.js'), 'setupClassicBlend'),
   },
   // ── Pure phonemic awareness (sound only, no print required) ───────────
   oralBlend: {
@@ -181,9 +98,7 @@ export const MODES = {
     subskill: 'oral-blending',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupOralBlend,
-    cleanup: cleanupOralBlend,
-    getCurrentWord: getOralBlendWord,
+    ...activity(() => import('./oralBlend.js'), 'setupOralBlend'),
   },
   first: {
     key: 'first',
@@ -194,9 +109,7 @@ export const MODES = {
     subskill: 'initial-phoneme',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupFirstSound,
-    cleanup: cleanupFirst,
-    getCurrentWord: getFirstWord,
+    ...activity(() => import('./firstSound.js'), 'setupFirstSound'),
   },
   last: {
     key: 'last',
@@ -207,9 +120,7 @@ export const MODES = {
     subskill: 'final-phoneme',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupLastSound,
-    cleanup: cleanupLast,
-    getCurrentWord: getLastWord,
+    ...activity(() => import('./lastSound.js'), 'setupLastSound'),
   },
   middle: {
     key: 'middle',
@@ -220,9 +131,7 @@ export const MODES = {
     subskill: 'medial-vowel',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupMiddleSound,
-    cleanup: cleanupMiddle,
-    getCurrentWord: getMiddleWord,
+    ...activity(() => import('./middleSound.js'), 'setupMiddleSound'),
   },
   soundCount: {
     key: 'soundCount',
@@ -233,9 +142,7 @@ export const MODES = {
     subskill: 'phoneme-segmenting',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupSoundCount,
-    cleanup: cleanupSoundCount,
-    getCurrentWord: getSoundCountWord,
+    ...activity(() => import('./soundCount.js'), 'setupSoundCount'),
   },
   oralSegment: {
     key: 'oralSegment',
@@ -246,9 +153,7 @@ export const MODES = {
     subskill: 'oral-phoneme-segmenting',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupOralSegment,
-    cleanup: cleanupOralSegment,
-    getCurrentWord: getOralSegmentWord,
+    ...activity(() => import('./oralSegment.js'), 'setupOralSegment'),
   },
   train: {
     key: 'train',
@@ -259,9 +164,7 @@ export const MODES = {
     subskill: 'initial-phoneme-collection',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupTrainCarriages,
-    cleanup: cleanupTrain,
-    getCurrentWord: getTrainWord,
+    ...activity(() => import('./trainCarriages.js'), 'setupTrainCarriages'),
   },
   oddOneOut: {
     key: 'oddOneOut',
@@ -272,9 +175,7 @@ export const MODES = {
     subskill: 'initial-phoneme-discrimination',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupOddOneOut,
-    cleanup: cleanupOddOneOut,
-    getCurrentWord: getOddOneOutWord,
+    ...activity(() => import('./oddOneOut.js'), 'setupOddOneOut'),
   },
   wordCount: {
     key: 'wordCount',
@@ -285,9 +186,7 @@ export const MODES = {
     subskill: 'sentence-word-counting',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupWordCount,
-    cleanup: cleanupWordCount,
-    getCurrentWord: getWordCountWord,
+    ...activity(() => import('./wordCountMode.js'), 'setupWordCount'),
   },
   syllable: {
     key: 'syllable',
@@ -298,9 +197,7 @@ export const MODES = {
     subskill: 'syllable-counting',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupSyllableClap,
-    cleanup: cleanupSyllable,
-    getCurrentWord: getSyllableWord,
+    ...activity(() => import('./syllableClap.js'), 'setupSyllableClap'),
   },
   // ── Sound-to-print bridge (phonics application) ───────────────────────
   soundHunt: {
@@ -312,9 +209,7 @@ export const MODES = {
     subskill: 'sound-letter-recognition',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupSoundHunt,
-    cleanup: cleanupSoundHunt,
-    getCurrentWord: getSoundHuntWord,
+    ...activity(() => import('./soundHunt.js'), 'setupSoundHunt'),
   },
   hear: {
     key: 'hear',
@@ -329,9 +224,7 @@ export const MODES = {
     // evidence — capped at `guided` so it can't be reported as decoding
     // the child did unaided.
     evidenceCeiling: 'guided',
-    setup: setupHearChoose,
-    cleanup: cleanupHear,
-    getCurrentWord: getHearWord,
+    ...activity(() => import('./hearChoose.js'), 'setupHearChoose'),
   },
   missing: {
     key: 'missing',
@@ -342,9 +235,7 @@ export const MODES = {
     subskill: 'phoneme-completion',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupMissingSound,
-    cleanup: cleanupMissing,
-    getCurrentWord: getMissingWord,
+    ...activity(() => import('./missingSound.js'), 'setupMissingSound'),
   },
   segment: {
     key: 'segment',
@@ -355,9 +246,7 @@ export const MODES = {
     subskill: 'grapheme-segmenting',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupSegment,
-    cleanup: cleanupSegment,
-    getCurrentWord: getSegmentWord,
+    ...activity(() => import('./segment.js'), 'setupSegment'),
   },
   // ── Reading practice (connected text & automaticity) ──────────────────
   wordSort: {
@@ -369,9 +258,7 @@ export const MODES = {
     subskill: 'pattern-sorting',
     resultPolicy: 'final',
     evidenceCeiling: 'independent',
-    setup: setupWordSort,
-    cleanup: cleanupWordSort,
-    getCurrentWord: getWordSortWord,
+    ...activity(() => import('./wordSortMode.js'), 'setupWordSort'),
   },
   readAndTap: {
     key: 'readAndTap',
@@ -385,9 +272,7 @@ export const MODES = {
     // before the child taps — its own instruction is "Tap the word you
     // hear". That is auditory-to-print matching, not independent reading.
     evidenceCeiling: 'guided',
-    setup: setupReadAndTap,
-    cleanup: cleanupReadTap,
-    getCurrentWord: getReadTapWord,
+    ...activity(() => import('./readAndTapMode.js'), 'setupReadAndTap'),
   },
   fluencySprint: {
     key: 'fluencySprint',
@@ -405,9 +290,7 @@ export const MODES = {
     // options appear, so a correct tap shows auditory-to-print matching
     // rather than decoding the child did unaided.
     evidenceCeiling: 'guided',
-    setup: setupFluencySprint,
-    cleanup: cleanupFluency,
-    getCurrentWord: getFluencyWord,
+    ...activity(() => import('./fluencySprintMode.js'), 'setupFluencySprint'),
   },
   listenAndSpell: {
     key: 'listenAndSpell',
@@ -423,9 +306,7 @@ export const MODES = {
     // graphemes, never the word, so the child has to select and order them.
     // That is encoding, and a clean first attempt is evidence of it.
     evidenceCeiling: 'independent',
-    setup: setupListenAndSpell,
-    cleanup: cleanupListenAndSpell,
-    getCurrentWord: getListenAndSpellWord,
+    ...activity(() => import('./listenAndSpellMode.js'), 'setupListenAndSpell'),
   },
 };
 

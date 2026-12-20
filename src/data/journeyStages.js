@@ -21,7 +21,7 @@ import { getProfileScopedKey } from '../modules/profiles.js';
 import { store } from '../modules/store.js';
 import { CURRICULUM } from './curriculum.js';
 import { SIGHT_QUESTS } from './sightwords.js';
-import { STORIES } from './stories.js';
+import { STORY_COUNT } from './storyCount.js';
 import { getPaProgress, getLetterSoundProgress } from '../modules/prePhaseProgress.js';
 import { getDomainMastery } from '../modules/masteryEngine.js';
 
@@ -149,7 +149,7 @@ function _storyProgress() {
   const read = _storiesReadCount();
   if (!read) return { status: 'locked', pct: 0 };
   // Was pinned at 16 against 69 real stories — same overstatement as above.
-  const total = STORIES.length || 1;
+  const total = STORY_COUNT || 1;
   const pct = Math.min(100, Math.round((read / total) * 100));
   return { status: pct >= 100 ? 'complete' : 'in-progress', pct };
 }

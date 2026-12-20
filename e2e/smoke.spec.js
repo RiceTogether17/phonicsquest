@@ -16,6 +16,7 @@ import AxeBuilder from '@axe-core/playwright';
 /** Seed a returning preschool learner who has completed placement. */
 async function seedReturningLearner(page) {
   await page.addInitScript(() => {
+    if (localStorage.getItem('phonicsquest_active_profile')) return;
     const profile = {
       id: 'p_e2e',
       name: 'Testy',
@@ -107,4 +108,39 @@ test('home screen has no critical or serious a11y violations', async ({ page }) 
     (v) => v.impact === 'critical' || v.impact === 'serious',
   );
   expect(blocking.map((v) => `${v.id}: ${v.help} (${v.nodes.length} nodes)`)).toEqual([]);
+});
+
+test('Today defers optional code and opens the wheel and tutor settings on demand', async ({
+  page,
+}) => {
+  await seedReturningLearner(page);
+  await page.goto('./');
+  await expect(page.locator('#lesson-hero-cta')).toBeVisible();
+  const scripts = () =>
+    page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .map((entry) => new URL(entry.name).pathname.split('/').pop())
+        .filter((name) => name.endsWith('.js')),
+    );
+  expect(
+    (await scripts()).filter((name) =>
+      /^(gsap|wheel|stories|aiConfig|aiProviders|askGiriPanel|blend|segment|firstSound)-/.test(
+        name,
+      ),
+    ),
+  ).toEqual([]);
+  await page.locator('#home-tab-extra').click();
+  const drawn = () =>
+    page
+      .locator('#spin-wheel')
+      .evaluate((canvas) => canvas.getContext('2d').getImageData(130, 130, 1, 1).data[3]);
+  await expect.poll(drawn).toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.locator('#home-panel-extra')).toBeVisible();
+  await expect.poll(drawn).toBeGreaterThan(0);
+  await page.locator('#home-tab-grownups').click();
+  await expect(page.locator('#home-ai-tutor-badge')).toHaveText(/On|Off/);
+  await page.locator('#btn-home-ai-tutor').click();
+  await expect(page.locator('#ai-provider-select option').first()).toBeAttached();
 });

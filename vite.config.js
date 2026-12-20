@@ -1,9 +1,20 @@
 import { defineConfig } from 'vite';
+import { STORY_COUNT } from './src/data/storyCount.js';
 import { basePath } from './scripts/base-path.mjs';
 
 export default defineConfig({
   // '/phonicsquest/' for GitHub Pages; set BASE_PATH to host anywhere else.
   base: basePath(),
+  plugins: [
+    {
+      name: 'story-count',
+      apply: 'build',
+      load(id) {
+        if (id.endsWith('/src/data/storyCount.js'))
+          return `export const STORY_COUNT = ${STORY_COUNT};`;
+      },
+    },
+  ],
   build: {
     outDir: 'docs',
     assetsDir: 'assets',
@@ -12,14 +23,6 @@ export default defineConfig({
         manualChunks: {
           gsap: ['gsap'],
           chartjs: ['chart.js'],
-          // The decodable-story bank is ~135 kB of data with two importers,
-          // Read-to-Giri (storyMode) and the sight-word weave — both loaded
-          // lazily. Rollup's default is to hoist a module shared by two
-          // dynamic chunks into their common ancestor, which here is the
-          // startup chunk, so the bank was downloaded and parsed by every
-          // child on first paint whether or not they ever opened a story.
-          // Naming it keeps it a chunk of its own, fetched on demand.
-          stories: ['./src/data/stories.js'],
           // The extra grammar MCQ rows would push the grammar bank's chunk
           // past the lazy-chunk budget, so they get a chunk of their own.
           // It is only fetched alongside the grammar bank.
