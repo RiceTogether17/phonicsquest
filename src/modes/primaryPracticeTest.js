@@ -1076,7 +1076,7 @@ function buildSummaryHtml(paper, sectionResults) {
     }
   }
   const reviewNote = reviewCount
-    ? `<p class="ptg-summary-review"><strong>Needs teacher review:</strong> ${reviewCount} question${reviewCount === 1 ? '' : 's'} (${_fmtMark(reviewMarks)} mark${reviewMarks === 1 ? '' : 's'}). These marks are excluded from the total.</p>
+    ? `<p class="ptg-summary-review"><strong>Needs teacher review:</strong> ${reviewCount} question${reviewCount === 1 ? '' : 's'} (${_fmtMark(reviewMarks)} mark${reviewMarks === 1 ? '' : 's'}). These marks are excluded from the total. At home, compare your answer with the model below. Your score is provisional until a teacher checks it.</p>
        <details><summary>Review answers with a teacher</summary><ol>${pending.join('')}</ol></details>`
     : '';
 

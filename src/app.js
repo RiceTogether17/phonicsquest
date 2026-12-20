@@ -144,7 +144,7 @@ import { modalManager } from './modules/modalManager.js';
 import { keyboardManager } from './modules/keyboardManager.js';
 import { settingsController } from './modules/settingsController.js';
 import { getQuestUnlockStatus } from './modules/questUnlocks.js';
-// The placement diagnostic runs once, for a brand-new profile, and carries
+// The placement diagnostic runs at setup or later from Home and carries
 // ~76 kB of its own item bank. Statically imported it sat in the startup
 // chunk for every returning child who will never see it again — so it loads
 // on demand, like the Quick Check it sits beside.
@@ -1814,9 +1814,21 @@ class App {
     const profileName = profile?.name ? `${escapeHtml(profile.name)}'s ` : '';
 
     const measured = isReadingBandMeasured(profile, placement);
+    const primary = profile?.schoolLevel === 'primary';
+    // A Primary recommendation records a completed grammar and vocabulary
+    // check. It gives us no evidence about independent reading.
+    const checked = primary && store.get('recommendedPracticeLevel');
     const journeyBarHtml = measured
       ? buildJourneyBarHtml(readingBand, store.get('groupMastery') || {})
-      : `<p class="journey-start">${escapeHtml(profile?.primaryGrade || 'Early reading')} · Reading level unassessed</p>`;
+      : `<p class="journey-start">${escapeHtml(profile?.primaryGrade || 'Early reading')} · We haven’t checked your reading yet.</p>
+         ${
+           checked
+             ? ''
+             : `<div class="journey-start">
+           <button type="button" id="take-check" class="btn btn--ghost">Take the quick check</button>
+           <div>${primary ? 'Grammar and vocabulary · 6 questions' : 'Reading · Ask a grown-up to help.'}</div>
+         </div>`
+         }`;
 
     const chipsHtml = chips.length
       ? `<div class="progress-chips" aria-label="Progress snapshot">
@@ -1872,6 +1884,12 @@ class App {
 
       </div>
       ${measured && chipsHtml ? `<div class="progress-snapshot" aria-label="Progress snapshot">${chipsHtml}</div>` : ''}`;
+
+    section.querySelector('#take-check')?.addEventListener('click', () => {
+      if (primary) return this._runPrimaryQuickCheck(profile);
+      this._showScreen('screen-placement');
+      this._runPlacementTest(profile);
+    });
 
     section.querySelector('#lesson-hero-cta')?.addEventListener('click', () => {
       this._runLessonStep(next);
@@ -2700,6 +2718,10 @@ class App {
   async _runPrimaryQuickCheck(profile) {
     const container = document.getElementById('screen-placement');
     const seedDefaultsAndContinue = () => {
+      if (store.get('placementComplete')) {
+        this._afterPlacement(profile, null);
+        return;
+      }
       const primaryPlacement = this._buildPrimaryDefaultPlacement(profile);
       store.set('earlyPractice', null);
       store.set('placementProfile', primaryPlacement);
@@ -2759,6 +2781,10 @@ class App {
       container,
       profile,
       onComplete: (result) => {
+        if (result.skippedDiagnostic && store.get('placementComplete')) {
+          this._afterPlacement(profile, null);
+          return;
+        }
         // Apply placement result to store
         if (result.preSeededStats && Object.keys(result.preSeededStats).length > 0) {
           const existing = store.get('wordStats') || {};

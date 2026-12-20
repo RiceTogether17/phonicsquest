@@ -117,6 +117,7 @@ describe('Paper 2 explanation questions', () => {
     ).toContain('Awaiting teacher review');
     click('finish');
     expect(root.querySelector('.ptg-summary-review').textContent).toContain('2 marks');
+    expect(root.querySelector('.ptg-summary-review').textContent).toContain('At home, compare');
     expect(root.textContent).toContain(answer);
     expect(root.textContent).toContain(coral.model);
     cleanup?.();

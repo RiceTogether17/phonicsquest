@@ -843,16 +843,17 @@ class AudioManager {
    * their setting), never faster than 0.55.
    *
    * @param {string} word
+   * @param {() => void} [onTimeout] Called only for a current utterance missing its end event.
    * @returns {Promise<boolean>} Whether the utterance finished.
    */
-  speakWordArticulated(word) {
+  speakWordArticulated(word, onTimeout) {
     if (!store.get('teachingAudioEnabled')) return Promise.resolve(false);
     const userRate = store.get('voiceSpeed') ?? 0.8;
     // Neutral pitch: the playful +10% used for chatter shifts vowel
     // formants slightly, which matters when the child is trying to hear
     // WHICH vowel it is. The longer onset delay protects the first
     // consonant from engine clipping.
-    return this._speak(spokenForm(word), Math.min(userRate, 0.55), { pitch: 1.0, preDelayMs: 150 });
+    return this._speak(spokenForm(word), Math.min(userRate, 0.55), { pitch: 1.0, preDelayMs: 150, onTimeout });
   }
 
   /**
@@ -1231,7 +1232,7 @@ class AudioManager {
   }
 
   /** @private — Web Speech API utterance */
-  _speak(text, rate = 0.8, { pitch = 1.1, preDelayMs = 80 } = {}) {
+  _speak(text, rate = 0.8, { pitch = 1.1, preDelayMs = 80, onTimeout } = {}) {
     // Bumped by every _speak and by cancelSpeech. An utterance still inside
     // its onset guard has not reached the engine yet, so speechSynthesis
     // .cancel() has nothing to cancel — the generation is what lets the
@@ -1270,7 +1271,10 @@ class AudioManager {
       // the whole playback chain. Resolve after a generous time limit based
       // on text length so the app always continues.
       const estimatedMs = Math.max(1500, Math.ceil(text.length * 80 / rate)) + 800;
-      const safariFallback = setTimeout(done, estimatedMs);
+      const safariFallback = setTimeout(() => {
+        done(false);
+        if (generation === this._speakGeneration) onTimeout?.();
+      }, estimatedMs);
 
       // Safari iOS: synthesis silently pauses when the page loses focus or
       // another audio event fires. Poll and resume so sounds keep playing.

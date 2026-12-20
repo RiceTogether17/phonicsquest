@@ -34,9 +34,43 @@ test('skipping the primary check retains access without awarding reading fluency
     if (i) await page.reload();
     await expect(page.locator('#lesson-hero-cta')).toBeVisible();
     const home = page.locator('#guided-journey-section');
-    await expect(home).toContainText('P1 · Reading level unassessed');
+    await expect(home).toContainText('P1 · We haven’t checked your reading yet.');
     await expect(home).not.toContainText(/Reading fluently|Reading journey complete/);
   }
   await page.locator('#home-tab-learn').click();
   await expect(page.locator('#btn-grammar-mcq')).toBeEnabled();
+});
+
+test('a skipped Primary check can be completed later without claiming fluency', async ({
+  page,
+}) => {
+  await addReader(page);
+  await page.locator('.cp-level-btn[data-level=primary]').click();
+  await page.locator('.cp-grade-btn[data-grade=P1]').click();
+  await page.locator('#cp-confirm-btn').click();
+  await page.locator('#screen-placement [data-action=skip]').click();
+  await page.locator('#ob-skip-btn').click();
+  await page.reload();
+  await page.locator('#take-check').click();
+  await page.locator('#screen-placement [data-action=start]').click();
+  for (let i = 0; i < 6; i++) await page.locator('.pqc-choice:enabled').first().click();
+  await page.locator('#screen-placement [data-action=continue]').click();
+  await expect(page.locator('#lesson-hero-cta')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#guided-journey-section')).toContainText(
+    'We haven’t checked your reading yet.',
+  );
+  await expect(page.locator('#take-check')).toHaveCount(0);
+});
+
+test('early readers can reopen the reading check and safely skip it again', async ({ page }) => {
+  await addReader(page);
+  await page.locator('#cp-confirm-btn').click();
+  for (let i = 0; i < 2; i++) {
+    await page.locator('#pt-skip').click();
+    await page.locator('#pt-skip-confirm').click();
+    if (!i) await page.locator('#ob-skip-btn').click();
+    await page.locator('#take-check').click();
+    await expect(page.locator('#pt-intake-next')).toBeVisible();
+  }
 });
