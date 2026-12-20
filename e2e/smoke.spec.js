@@ -16,6 +16,7 @@ import AxeBuilder from '@axe-core/playwright';
 /** Seed a returning preschool learner who has completed placement. */
 async function seedReturningLearner(page) {
   await page.addInitScript(() => {
+    if (localStorage.getItem('phonicsquest_active_profile')) return;
     const profile = {
       id: 'p_e2e',
       name: 'Testy',

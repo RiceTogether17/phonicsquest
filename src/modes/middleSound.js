@@ -83,8 +83,8 @@ export function setupMiddleSound(word, els) {
 
   // Speak the word first; gate the choice previews on it finishing so the
   // two audio streams never overlap. Gate combines TTS-end + wall-clock
-  // floor (see _waitForWordAudio).
-  const wordPlayed = _waitForWordAudio(word);
+  // floor (see audio.waitForWordAudio).
+  const wordPlayed = audio.waitForWordAudio(word.word);
 
   renderPhonemeChoiceGrid(els.modeArea, choices, {
     onChoose: (choice, btn) => round?.handleTap(choice.correct, btn, choice),
@@ -114,24 +114,6 @@ export function setupMiddleSound(word, els) {
   els.btnCheck.style.display = 'none';
   els.btnSayIt.style.display = '';
   els.btnSkip.style.display = '';
-}
-
-/**
- * See firstSound.js — same gating combining TTS-end + wall-clock floor.
- * Duplicated locally to keep each mode file self-contained.
- */
-function _waitForWordAudio(wordData) {
-  const text = wordData?.word ?? String(wordData ?? '');
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const ttsDone = audio.speakWordTwiceClear(text).catch(() => {});
-      // Two utterances (articulated + near-natural repeat) plus the pause
-      // between them — the floor covers the whole double-say.
-      const minHoldMs = Math.max(2600, text.length * 340 + 900);
-      const floorHold = new Promise((r) => setTimeout(r, minHoldMs));
-      Promise.all([ttsDone, floorHold]).finally(resolve);
-    }, 350);
-  });
 }
 
 /** Reveal the full word: animation + labelled phoneme tiles + audio. */

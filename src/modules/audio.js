@@ -949,6 +949,20 @@ class AudioManager {
   }
 
   /**
+   * First, Middle and Last Sound share this automatic prompt. A newer
+   * instruction or leaving the game takes priority over queued speech.
+   * Keep the floor even when Safari signals completion before audio ends.
+   * @param {string} word
+   */
+  async waitForWordAudio(word) {
+    const generation = this._speakGeneration;
+    await this._delay(350);
+    const floor = this._delay(Math.max(2600, word.length * 340 + 900));
+    if (generation !== this._speakGeneration) return floor;
+    await Promise.all([this.speakWordTwiceClear(word).catch(() => {}), floor]);
+  }
+
+  /**
    * The classroom "say it twice" model for phonemic-awareness prompts:
    * once slow and fully articulated, a beat of silence, then again at a
    * gentler near-natural rate so the child hears the word both ways
@@ -960,8 +974,11 @@ class AudioManager {
   async speakWordTwiceClear(word) {
     if (!store.get('teachingAudioEnabled')) return;
     const userRate = store.get('voiceSpeed') ?? 0.8;
-    await this._speak(spokenForm(word), Math.min(userRate, 0.55), { pitch: 1.0, preDelayMs: 150 });
-    await new Promise(r => setTimeout(r, 450));
+    const first = this._speak(spokenForm(word), Math.min(userRate, 0.55), { pitch: 1.0, preDelayMs: 150 });
+    const generation = this._speakGeneration;
+    await first;
+    await this._delay(450);
+    if (generation !== this._speakGeneration || !store.get('teachingAudioEnabled')) return;
     await this._speak(spokenForm(word), Math.min(userRate, 0.7), { pitch: 1.0, preDelayMs: 80 });
   }
 

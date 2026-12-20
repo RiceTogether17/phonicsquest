@@ -175,7 +175,7 @@ export function setupFirstSound(word, els) {
   // floor: some browsers (notably iOS Safari) resolve the speak Promise before
   // the audio buffer actually finishes outputting, so the TTS signal alone
   // isn't reliable on every device.
-  const wordPlayed = _waitForWordAudio(word);
+  const wordPlayed = audio.waitForWordAudio(word.word);
 
   renderPhonemeChoiceGrid(els.modeArea, choices, {
     onChoose: (choice, btn) => round?.handleTap(choice.correct, btn, choice),
@@ -215,37 +215,6 @@ export function setupFirstSound(word, els) {
   els.btnCheck.style.display = 'none';
   els.btnSayIt.style.display = '';
   els.btnSkip.style.display = '';
-}
-
-/**
- * Resolve only when the target-word audio is genuinely done playing.
- *
- * Combines the TTS promise (which reports completion based on the
- * SpeechSynthesis `onend` event) with a wall-clock floor derived from
- * word length. On some browsers `onend` fires before the audio actually
- * leaves the speaker — the floor catches that case so the choice phonemes
- * never bleed into the end of the word.
- */
-function _waitForWordAudio(wordData) {
-  const text = wordData?.word ?? String(wordData ?? '');
-  // Always articulated for PA prompts — the segmented "stretched" path
-  // would reveal the answer (it literally plays /c/-/a/-/t/ for "cat",
-  // which IS the first/last/middle sound the child is being asked to
-  // identify). Articulated mode slows the whole word right down without
-  // segmenting it, which is exactly what classroom teachers do.
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const ttsDone = audio.speakWordTwiceClear(text).catch(() => {});
-      // At ~0.55 rate the audio is roughly 45% longer than the default
-      // 0.8 path, so the wall-clock floor grows accordingly. Some
-      // browsers resolve onend early so the floor is the real guard.
-      // Two utterances (articulated + near-natural repeat) plus the pause
-      // between them — the floor covers the whole double-say.
-      const minHoldMs = Math.max(2600, text.length * 340 + 900);
-      const floorHold = new Promise((r) => setTimeout(r, minHoldMs));
-      Promise.all([ttsDone, floorHold]).finally(resolve);
-    }, 350);
-  });
 }
 
 /** Reveal the full word: animation + labelled phoneme tiles + audio. */
