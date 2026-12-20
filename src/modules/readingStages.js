@@ -43,6 +43,7 @@ export function getReadingBand(profile = null, placementProfile = null) {
  * @returns {boolean} true only when a placement or an explicit profile band set it
  */
 export function isReadingBandMeasured(profile = null, placementProfile = null) {
+  if (placementProfile?.skippedDiagnostic) return false;
   return !!(placementProfile?.readingBand || profile?.readingBand);
 }
 

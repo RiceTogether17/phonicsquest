@@ -387,7 +387,8 @@ function _shortAnswerAttrs(q) {
     Array.isArray(q.requiredGroups) && q.requiredGroups.length
       ? JSON.stringify(q.requiredGroups)
       : '';
-  return `data-answer="${escapeAttr(q.model || '')}"
+  return `data-review-paraphrases="${q.reviewParaphrases === true}"
+          data-answer="${escapeAttr(q.model || '')}"
           data-keywords="${escapeAttr(keywordsAttr)}"
           data-accept="${escapeAttr(acceptsAttr)}"
           data-required-groups="${escapeAttr(requiredGroupsAttr)}"`;
@@ -612,6 +613,7 @@ function gradeInput(el) {
     const requiredGroups = _parseRequiredGroups(el.getAttribute('data-required-groups'));
     const marks = Number(el.getAttribute('data-marks')) || 1;
     const result = gradeShortAnswer(value, {
+      reviewParaphrases: el.dataset.reviewParaphrases === 'true',
       expected,
       accepts,
       keywords,
@@ -1024,7 +1026,7 @@ function buildSummaryHtml(paper, sectionResults) {
           ${targetBtn}</li>`;
         })
         .join('')
-    : '<li>No clear weak skill — you nailed it across the board! 🎉</li>';
+    : '<li>No repeated errors identified in the marked skills.</li>';
 
   const perSection = sectionResults
     .map((r) => {
@@ -1038,7 +1040,7 @@ function buildSummaryHtml(paper, sectionResults) {
       return `<tr>
       <td>${escapeHtml(r.title)}</td>
       <td>${_fmtMark(r.scored)} / ${_fmtMark(r.total)}</td>
-      <td>${r.total > 0 ? Math.round((100 * r.scored) / r.total) : 0}%</td>
+      <td>${r.total > 0 ? `${Math.round((100 * r.scored) / r.total)}%` : '—'}</td>
     </tr>`;
     })
     .join('');
@@ -1057,18 +1059,25 @@ function buildSummaryHtml(paper, sectionResults) {
 
   // Questions the grader declined to mark, surfaced as a count rather than
   // folded silently into the total. Audit 2026-09-19, finding 2.
+  const pending = [];
   let reviewCount = 0;
   let reviewMarks = 0;
   for (const r of sectionResults) {
     if (r.selfAssessed) continue;
     for (const v of r.perKey.values()) {
       if (!v.needsReview) continue;
+      const number = Number(v.key.split('/')[1]) + 1;
+      pending.push(`<li><strong>${escapeHtml(r.title)} · Q${number}</strong>
+        <p>${escapeHtml(v.stem || '')}</p>
+        <p>Your answer — ${escapeHtml(v.userValue || '')}</p>
+        <p>Model answer — ${escapeHtml(v.expected || '')}</p></li>`);
       reviewCount += 1;
       reviewMarks += v.marks || 0;
     }
   }
   const reviewNote = reviewCount
-    ? `<p class="ptg-summary-review"><strong>Needs teacher review:</strong> ${reviewCount} question${reviewCount === 1 ? '' : 's'} (${_fmtMark(reviewMarks)} mark${reviewMarks === 1 ? '' : 's'}). These ask for an explanation in the child's own words, which this app cannot mark reliably, so they are left out of the total above rather than guessed either way.</p>`
+    ? `<p class="ptg-summary-review"><strong>Needs teacher review:</strong> ${reviewCount} question${reviewCount === 1 ? '' : 's'} (${_fmtMark(reviewMarks)} mark${reviewMarks === 1 ? '' : 's'}). These marks are excluded from the total.</p>
+       <details><summary>Review answers with a teacher</summary><ol>${pending.join('')}</ol></details>`
     : '';
 
   // A total a parent or teacher reads must say what it is a total OF. Papers
@@ -1086,7 +1095,7 @@ function buildSummaryHtml(paper, sectionResults) {
     ${reviewNote}
     ${selfNote}
     ${writingReview}
-    <p class="ptg-note"><em>Where an open-ended answer could be marked automatically, it was matched against authored meaning units — not the whole model answer. Anything less certain is listed above for a teacher.</em></p>
+    <p class="ptg-note"><em>The app checks accepted answers and marking points. Ask a teacher to confirm the meaning of longer answers.</em></p>
     <table class="ptg-summary-table">
       <thead><tr><th>Section</th><th>Score</th><th>%</th></tr></thead>
       <tbody>${perSection}</tbody>
@@ -1242,6 +1251,14 @@ export function mountPracticeTest(
         if (hasApiKey()) _appendAiSituationalMarks(fb, paper, sectionData, info.userValue);
         return;
       }
+      if (info.needsReview) {
+        fb.className = 'ptg-feedback ptg-feedback--info';
+        fb.innerHTML = html`<strong>Awaiting teacher review</strong>
+          <p>These marks are pending. Ask your teacher to check how you explained your answer.</p>
+          <details class="ptg-model-peek"><summary>Compare with the model answer</summary>
+          <p>${info.expected || ''}</p></details>`;
+        return;
+      }
       const markingGuide = _markingGuideHtml(info);
       if (info.correct) {
         fb.className = 'ptg-feedback ptg-feedback--ok';
@@ -1315,14 +1332,16 @@ export function mountPracticeTest(
     // in test mode too — the feedback is deferred there, but the mistake is
     // just as real, and the parent report should see it.
     recordMisconceptionsFromReview(
-      [...result.perKey.values()].map((info) => {
-        const diagnosis = _diagnoseGraded(info);
-        return {
-          misconceptionId: diagnosis?.id || null,
-          status: info.correct ? 'Correct' : 'Try again',
-          skillTag: info.skill || '',
-        };
-      }),
+      [...result.perKey.values()]
+        .filter((info) => !info.needsReview)
+        .map((info) => {
+          const diagnosis = _diagnoseGraded(info);
+          return {
+            misconceptionId: diagnosis?.id || null,
+            status: info.correct ? 'Correct' : 'Try again',
+            skillTag: info.skill || '',
+          };
+        }),
       { mode: 'practiceTest' },
     );
 

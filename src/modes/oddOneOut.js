@@ -66,7 +66,9 @@ export function setupOddOneOut(word, els) {
     // whole bank). Don't strand the child on a blank screen — record
     // nothing punitive and let the framework advance to the next word.
     els.modeArea.innerHTML = '';
-    setTimeout(() => els.onResult(true, 0), 0);
+    els.modeInstruction.textContent = 'No matching pictures. Tap Skip for another word.';
+    els.btnCheck.style.display = 'none';
+    els.btnSkip.style.display = '';
     return;
   }
   const cards = shuffleArray([
@@ -79,14 +81,14 @@ export function setupOddOneOut(word, els) {
   renderWordImage(word, els.wordEmoji, false, { omit: true });
   els.wordDisplay.innerHTML = '';
   els.phonemeRow.innerHTML = '';
-  els.modeInstruction.textContent =
-    "Three words start with the same sound. Which one doesn't belong?";
+  els.modeInstruction.textContent = 'Tap the picture that starts with a different sound.';
 
   els.modeArea.innerHTML = /* html */ `
     <div class="odd-one-out">
       <button class="ooo-replay btn btn--ghost btn--sm" type="button">
         🔊 Hear the words again
       </button>
+      <p class="ooo-audio-note" role="status" hidden></p>
       <div class="choice-grid choice-grid--emoji" role="group" aria-label="Tap the word that starts with a different sound"></div>
     </div>
   `;
@@ -103,7 +105,10 @@ export function setupOddOneOut(word, els) {
       <span class="choice-btn-word choice-btn-word--hidden">${card.word.word}</span>
     `;
     renderWordArtwork(btn.querySelector('.choice-btn-emoji'), card.word);
-    btn.addEventListener('click', () => _round?.handleTap(card.isOdd, btn));
+    btn.addEventListener('click', () => {
+      if (grid.dataset.audioFailed === 'true') return;
+      _round?.handleTap(card.isOdd, btn);
+    });
     _cardWords.set(btn, card.word);
     grid.appendChild(btn);
   }
@@ -140,6 +145,15 @@ export function setupOddOneOut(word, els) {
 function _nameCardsInSequence(grid, { stretch = false } = {}) {
   const token = ++_namingTimer; // cancels any naming pass still running
   const btns = [...grid.querySelectorAll('.choice-btn')];
+  const note = grid.parentElement?.querySelector('.ooo-audio-note');
+  const failed = () => {
+    if (token !== _namingTimer || !grid.isConnected) return;
+    grid.dataset.audioFailed = 'true';
+    if (note) {
+      note.textContent = 'Sound unavailable. Check your voice settings, replay or skip this word.';
+      note.hidden = false;
+    }
+  };
 
   (async () => {
     for (const btn of btns) {
@@ -155,19 +169,29 @@ function _nameCardsInSequence(grid, { stretch = false } = {}) {
             held: isHeldSound(sound ?? grapheme),
           });
         } else {
-          await audio.speakWordArticulated(wordText);
+          if ((await audio.speakWordArticulated(wordText)) === false) {
+            failed();
+            return;
+          }
         }
       } catch {
-        /* keep naming */
+        failed();
+        return;
+      } finally {
+        btn.classList.remove('previewing');
       }
-      btn.classList.remove('previewing');
       await new Promise((r) => setTimeout(r, 350));
+    }
+    if (token === _namingTimer && !stretch) {
+      delete grid.dataset.audioFailed;
+      if (note) note.hidden = true;
     }
   })();
 }
 
 /** Reveal: show the word labels and contrast the odd word's first sound. */
 function _revealAnswer(oddWord, els) {
+  _namingTimer++;
   els.modeArea
     .querySelectorAll('.choice-btn-word--hidden')
     .forEach((el) => el.classList.remove('choice-btn-word--hidden'));

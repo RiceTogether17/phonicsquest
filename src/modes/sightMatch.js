@@ -20,6 +20,7 @@
  * also display a status badge: Not started / Studied / Completed.
  */
 
+import { creditPractice } from '../modules/practiceCredit.js';
 import { SIGHT_QUESTS, TIER_LABELS, getQuestsByTier } from '../data/sightwords.js';
 import { lazyModule } from './lazy.js';
 
@@ -396,6 +397,7 @@ function _onCardClick(cardEl) {
 }
 
 function _onQuestComplete() {
+  creditPractice('sight-words', _activeQuest.id);
   // Save completion
   const completed = store.get('sightQuestsCompleted') || {};
   completed[_activeQuest.id] = true;

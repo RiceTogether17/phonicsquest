@@ -1813,9 +1813,10 @@ class App {
     // imported profile file, and this string is spliced into innerHTML below.
     const profileName = profile?.name ? `${escapeHtml(profile.name)}'s ` : '';
 
-    const journeyBarHtml = buildJourneyBarHtml(readingBand, store.get('groupMastery') || {}, {
-      measured: isReadingBandMeasured(profile, placement),
-    });
+    const measured = isReadingBandMeasured(profile, placement);
+    const journeyBarHtml = measured
+      ? buildJourneyBarHtml(readingBand, store.get('groupMastery') || {})
+      : `<p class="journey-start">${escapeHtml(profile?.primaryGrade || 'Early reading')} · Reading level unassessed</p>`;
 
     const chipsHtml = chips.length
       ? `<div class="progress-chips" aria-label="Progress snapshot">
@@ -1843,9 +1844,10 @@ class App {
       ? `
       <div class="home-start-card" aria-label="Today's lesson with Giri">
         <div class="start-card-eyebrow">
-          <span class="start-card-label">${giriInline('whiteboard', 18)}TODAY'S LESSON WITH GIRI</span>
+          <span class="start-card-label">TODAY'S LESSON WITH GIRI</span>
           <span class="start-card-urgency">${lesson.complete ? '🎉 Complete' : `${lesson.done}/${lesson.total} steps done`}</span>
         </div>
+        ${lesson.band === 'early' ? `<div class="lesson-guide" aria-hidden="true">${giriInline('whiteboard', 64)}</div>` : ''}
         <h2 class="start-card-title">${next ? `${esc(next.icon)} ${esc(next.title)}` : '🎉 Lesson complete — great work!'}</h2>
         <p class="start-card-reason">${next ? esc(next.detail) : `You finished every step today and earned a +${LESSON_BONUS_XP} XP bonus.`}</p>
         ${
@@ -1859,17 +1861,17 @@ class App {
       : '';
 
     section.innerHTML = `
+      ${lessonHeroHtml}
+      <div class="journey-summary">
       ${journeyBarHtml}
-
       <button class="pathway-badge ${pathwayMod}" id="pathway-badge-btn" aria-label="Learning pathway: ${pathwayLabel} — open the learning roadmap">
         <span class="pathway-badge-icon" aria-hidden="true">${pathwayIcon}</span>
-        <span class="pathway-badge-text">${profileName}${pathwayLabel}</span>
+        <span class="pathway-badge-text">${profileName}Learning Map</span>
         <span class="pathway-badge-map" aria-hidden="true">🗺️</span>
       </button>
 
-      ${lessonHeroHtml}
-
-      ${chipsHtml ? `<div class="progress-snapshot" aria-label="Progress snapshot">${chipsHtml}</div>` : ''}`;
+      </div>
+      ${measured && chipsHtml ? `<div class="progress-snapshot" aria-label="Progress snapshot">${chipsHtml}</div>` : ''}`;
 
     section.querySelector('#lesson-hero-cta')?.addEventListener('click', () => {
       this._runLessonStep(next);
@@ -2272,6 +2274,13 @@ class App {
         if (action.missionStepId === 'comprehension-clue') {
           markMissionStepDone(action.missionStepId);
         }
+        if (action.target === 'oddOneOut' && !action.group) {
+          this._mode = 'oddOneOut';
+          store.set('currentMode', this._mode);
+          store.set('currentGroup', PICTURE_GROUP);
+          this._startPictureWords();
+          return;
+        }
         this._navigateTo(action.target, action.group || null);
     }
   }
@@ -2433,7 +2442,7 @@ class App {
     const activeProfile = getActiveProfile();
 
     if (profiles.length === 0) {
-      grid.innerHTML = '<p class="profile-empty">No players yet. Add one below!</p>';
+      grid.innerHTML = '<p class="profile-empty">Ask a grown-up to help you get started.</p>';
       return;
     }
 
@@ -2692,6 +2701,7 @@ class App {
     const container = document.getElementById('screen-placement');
     const seedDefaultsAndContinue = () => {
       const primaryPlacement = this._buildPrimaryDefaultPlacement(profile);
+      store.set('earlyPractice', null);
       store.set('placementProfile', primaryPlacement);
       store.set('placementComplete', true);
       this._afterPlacement(profile, primaryPlacement);
@@ -2764,6 +2774,7 @@ class App {
           const prev = store.get('stagesUnlocked') || [];
           store.set('stagesUnlocked', [...new Set([...prev, ...placed])]);
         }
+        store.set('earlyPractice', null);
         store.set('placementProfile', result);
         store.set('placementComplete', true);
         this._afterPlacement(profile, result);

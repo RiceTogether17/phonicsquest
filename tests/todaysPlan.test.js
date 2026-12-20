@@ -2,9 +2,15 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { store } from '../src/modules/store.js';
 import { getEarlyReadingPlan, WARMUP_TARGET } from '../src/modules/todaysPlan.js';
 import { DAILY_BONUS_XP } from '../src/modules/dailyChallenge.js';
+import { creditPractice } from '../src/modules/practiceCredit.js';
 import { WORDS } from '../src/data/words.js';
 
 const NOW = new Date(2026, 4, 23, 9, 0, 0); // 2026-05-23 09:00
+
+function play(ids) {
+  const task = getEarlyReadingPlan().steps.find((s) => s.id === 'warmup');
+  for (const id of ids) creditPractice(task.target, id, task.group);
+}
 
 function todayYmd(date = NOW) {
   return date.toDateString();
@@ -68,8 +74,8 @@ describe("Today's Plan — early-reading 3-step daily quest", () => {
     expect(daily.detail).toMatch(new RegExp(`\\+${DAILY_BONUS_XP}`));
   });
 
-  it('marks the Warm-up step done after sessionWordsToday hits the target', () => {
-    store.set('sessionWordsToday', ['cat', 'hat', 'mat']);
+  it('marks the Warm-up step done after three assigned words', () => {
+    play(['cat', 'hat', 'mat']);
     const plan = getEarlyReadingPlan();
     const warmup = plan.steps.find((s) => s.id === 'warmup');
     expect(warmup.done).toBe(true);
@@ -77,7 +83,7 @@ describe("Today's Plan — early-reading 3-step daily quest", () => {
   });
 
   it('Warm-up shows partial progress (X/3) when below target', () => {
-    store.set('sessionWordsToday', ['cat']);
+    play(['cat']);
     const plan = getEarlyReadingPlan();
     const warmup = plan.steps.find((s) => s.id === 'warmup');
     expect(warmup.done).toBe(false);
@@ -86,7 +92,7 @@ describe("Today's Plan — early-reading 3-step daily quest", () => {
 
   it('reports done/total/complete accurately when all three are done', () => {
     store.set('dailyChallenge', { date: '2026-05-23', complete: true });
-    store.set('sessionWordsToday', ['cat', 'hat', 'mat', 'sit']);
+    play(['cat', 'hat', 'mat', 'sit']);
     // Review Lane is empty by default → step 1 already done.
     const plan = getEarlyReadingPlan();
     expect(plan.done).toBe(3);
@@ -98,12 +104,20 @@ describe("Today's Plan — early-reading 3-step daily quest", () => {
     // Simulate: child cleared their queue today, completed daily + warm-up.
     // (In practice, getReviewDueCount() === 0 after clearing.)
     store.set('dailyChallenge', { date: '2026-05-23', complete: true });
-    store.set('sessionWordsToday', ['cat', 'hat', 'mat']);
+    play(['cat', 'hat', 'mat']);
     const plan = getEarlyReadingPlan();
     expect(plan.complete).toBe(true);
     // allCaughtUp is true only when due === 0; we still set it true here
     // because no due items exist post-clear. Documented behaviour.
     expect(plan.allCaughtUp).toBe(true);
+  });
+
+  it('ignores unrelated or repeated attempts and resets on a new day', () => {
+    play(['cat', 'cat']);
+    creditPractice('unrelated', 'hat');
+    expect(store.get('earlyPractice').ids).toEqual(['cat']);
+    vi.advanceTimersByTime(86400000);
+    expect(getEarlyReadingPlan().steps.find((s) => s.id === 'warmup').progressLabel).toBe('0/3');
   });
 
   it('every step carries the data needed to navigate', () => {

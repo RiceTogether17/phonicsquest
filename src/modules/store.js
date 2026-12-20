@@ -335,6 +335,8 @@ const DEFAULT_STATE = {
 
   // Word history (last 50 words played)
   wordHistory: [],
+  earlyPractice: null,
+  mcqSeenSeeds: {},
 
   // Mascot
   mascotName: 'Giri',

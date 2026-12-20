@@ -10,7 +10,7 @@ import {
   categoryAppliesToLevel,
 } from '../data/grammarCategories.js';
 import { checkPostAttempt } from '../modules/remediationRouter.js';
-import { getDueReviews, recordMcqAttempt } from '../modules/mcqReviewLane.js';
+import { freshPractice, getDueReviews, recordMcqAttempt } from '../modules/mcqReviewLane.js';
 import { escapeHtml, escapeAttr } from '../utils/escapeHtml.js';
 import { attachMcqAnswerLadder, attachGiriHint } from './mcqFeedback.js';
 import {
@@ -271,7 +271,13 @@ function _startScope({ level = null, category = null, label = '', difficulty = _
   const limit = store.get('paperItemLimit');
   store.set('paperItemLimit', null);
   const roundSize = limit || MCQ_ROUND_SIZE;
-  _items = _items.slice(0, roundSize);
+  const gradeIndex = GRAMMAR_MCQ_LEVELS.indexOf(level);
+  _items = freshPractice(
+    'grammarMcq',
+    _items,
+    GRAMMAR_MCQ_ITEMS[GRAMMAR_MCQ_LEVELS[gradeIndex - 1]],
+    gradeIndex < 0 ? [] : GRAMMAR_MCQ_ITEMS[GRAMMAR_MCQ_LEVELS[gradeIndex + 1]],
+  ).slice(0, roundSize);
 
   // A tutor opens with yesterday's corrections: questions missed in earlier
   // sessions that are due again lead the round (same scope only).

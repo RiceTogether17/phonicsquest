@@ -843,10 +843,10 @@ class AudioManager {
    * their setting), never faster than 0.55.
    *
    * @param {string} word
-   * @returns {Promise<void>}
+   * @returns {Promise<boolean>} Whether the utterance finished.
    */
   speakWordArticulated(word) {
-    if (!store.get('teachingAudioEnabled')) return Promise.resolve();
+    if (!store.get('teachingAudioEnabled')) return Promise.resolve(false);
     const userRate = store.get('voiceSpeed') ?? 0.8;
     // Neutral pitch: the playful +10% used for chatter shifts vowel
     // formants slightly, which matters when the child is trying to hear
@@ -1238,7 +1238,10 @@ class AudioManager {
     // queued speak() see that it has been superseded and drop itself.
     const generation = ++this._speakGeneration;
     return new Promise((resolve) => {
-      if (!window.speechSynthesis) { resolve(); return; }
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+        resolve(false);
+        return;
+      }
       speechSynthesis.cancel();
       const utt = new SpeechSynthesisUtterance(text);
       utt.rate  = rate;
@@ -1249,19 +1252,19 @@ class AudioManager {
       // voiceschanged event sometimes fires after the first utterance, so
       // lang is what nudges the engine to pick an English voice instead of
       // the device default (which may be muffled or non-English).
-      utt.lang = this._ttsVoice?.lang || 'en-US';
+      utt.lang = this._ttsVoice?.lang || 'en-GB';
 
       let resolved = false;
-      const done = () => {
+      const done = (played = false) => {
         if (resolved) return;
         resolved = true;
         clearTimeout(safariFallback);
         clearInterval(safariResumeCheck);
-        resolve();
+        resolve(played && generation === this._speakGeneration);
       };
 
-      utt.onend  = done;
-      utt.onerror = done;
+      utt.onend = () => done(true);
+      utt.onerror = () => done(false);
 
       // Safari bug: speechSynthesis.onend can silently never fire, stalling
       // the whole playback chain. Resolve after a generous time limit based
@@ -1284,7 +1287,7 @@ class AudioManager {
         // called cancelSpeech). Starting now would talk over whatever screen
         // the child is on, and nothing would be left to cancel it.
         if (generation !== this._speakGeneration) { done(); return; }
-        speechSynthesis.speak(utt);
+        try { speechSynthesis.speak(utt); } catch { done(false); }
       }, preDelayMs);
     });
   }

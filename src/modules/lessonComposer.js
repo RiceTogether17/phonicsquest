@@ -104,7 +104,7 @@ function _composeEarly() {
   const steps = [];
 
   // 1 · Warm-up: clear the spaced-review queue (or it's already clear).
-  if (byId.review) {
+  if (byId.review && (!byId.review.done || byId.review.reviewedToday)) {
     steps.push(_fromEarlyStep(byId.review, 'warmup', 'Warm-up'));
   }
 

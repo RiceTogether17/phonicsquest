@@ -8,6 +8,7 @@
  *  - Unseen words → 3× (introduce new material)
  */
 
+import { creditPractice } from '../modules/practiceCredit.js';
 import { store } from './store.js';
 import { WORDS, getWordsByLevel, getWordStructure, getShortVowelLetter } from '../data/words.js';
 import { CURRICULUM, MASTERY_THRESHOLD, MIN_ATTEMPTS_FOR_MASTERY } from '../data/curriculum.js';
@@ -496,6 +497,7 @@ class Progress {
   recordAttempt(wordId, correct, mode = 'blend', responseMs = null, evidence = null) {
     const level = evidence ?? evidenceCeilingForMode(mode);
     store.recordWordAttempt(wordId, correct, level);
+    creditPractice(mode, wordId, store.get('currentGroup'));
     store.addWordHistory({
       wordId,
       correct,

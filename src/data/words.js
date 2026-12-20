@@ -199,8 +199,8 @@ const SUFFIX_PHONEMES = Object.freeze({
   '-ness': ['/n/', '/ə/', '/s/'],
   tion:    ['/sh/', '/uh/', '/n/'],
   sion:    ['/zh/', '/uh/', '/n/'],
-  able:    ['/uh/', '/b/', '/l/'],
-  ible:    ['/uh/', '/b/', '/l/'],
+  able:    ['/ə/', '/b/', '/ə/', '/l/'],
+  ible:    ['/ə/', '/b/', '/ə/', '/l/'],
   ble:     ['/b/', '/uh/', '/l/'],
   le:      ['/uh/', '/l/'],
 });
@@ -2193,6 +2193,8 @@ export const WORDS = [
  * the parent dashboard and reports, which label it with the word.
  */
 export const NO_FAITHFUL_PICTURE = Object.freeze(new Set([
+  // A volcano, letters and a clapperboard invite competing labels in sound games.
+  'ash', 'alphabet', 'action',
   'mat', 'sat', 'had', 'jam', 'ham', 'dam', 'gap', 'lap', 'nap', 'rap', 'sap', 'wag', 'rag',
   'lag', 'nag', 'jab', 'tab', 'pad', 'lad', 'tax', 'wax', 'fed', 'beg', 'peg', 'den', 'bet',
   'get', 'let', 'pet', 'set', 'wet', 'vet', 'hem', 'pep', 'hex', 'vex', 'big', 'fig', 'jig',

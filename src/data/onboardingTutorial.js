@@ -189,41 +189,23 @@ export const ONBOARDING_TUTORIAL = {
     reader: [
       {
         icon: '🏫',
-        title: "Your child's Reader Journey",
-        body: `<p class="ob-intro">PhonicsQuest guides your child through three daily quests:</p>
-               <ul class="ob-list">
-                 <li><strong>🔨 Sentence Forge</strong> — unscramble &amp; build sentences</li>
-                 <li><strong>🏰 Cloze Castle</strong> — grammar cloze passages P1–P6</li>
-                 <li><strong>🔑 Word Vault</strong> — vocabulary in context</li>
-               </ul>`,
+        title: 'Your English Journey',
+        body: `<p class="ob-intro">Open Today to see your lesson. Giri will show you what to practise first.</p>
+               <p>Choose Learn to try Cloze Castle, Word Vault or a practice paper.</p>`,
       },
       {
         icon: '📋',
         title: 'Follow this order each day',
         body: `<div class="ob-steps">
-                 <div class="ob-step">
-                   <span class="ob-step-num">1</span>
-                   <div><strong>Start with Sentence Forge</strong><br><small>Build sentence structure skills</small></div>
-                 </div>
-                 <div class="ob-step">
-                   <span class="ob-step-num">2</span>
-                   <div><strong>Do Cloze Castle</strong><br><small>Grammar cloze with clue detection</small></div>
-                 </div>
-                 <div class="ob-step">
-                   <span class="ob-step-num">3</span>
-                   <div><strong>Finish with Word Vault</strong><br><small>Vocabulary in context practice</small></div>
-                 </div>
+                 <div class="ob-step"><span class="ob-step-num">1</span><div>Try the question on your own.</div></div>
+                 <div class="ob-step"><span class="ob-step-num">2</span><div>If you get stuck, look for a clue.</div></div>
+                 <div class="ob-step"><span class="ob-step-num">3</span><div>Read the explanation. Try the next question without help.</div></div>
                </div>`,
       },
       {
         icon: '⭐',
-        title: 'Look for this card every day',
-        body: `<div class="ob-highlight-card">
-                 <div class="ob-highlight-eyebrow">TODAY'S START POINT</div>
-                 <p class="ob-highlight-title">Best Next Step</p>
-                 <p class="ob-highlight-body">This card is always first on the home screen. It targets your child's <strong>weakest skill</strong> so every session has a clear, focused starting point.</p>
-               </div>
-               <p class="ob-highlight-hint">👆 Just tap the big button — the app guides you from there.</p>`,
+        title: 'Look for the lesson card every day',
+        body: `<p>Return to Today to find your next step. Revisit earlier mistakes to check what you remember.</p>`,
       },
       {
         icon: '🎮',
