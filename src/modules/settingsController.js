@@ -191,13 +191,13 @@ export const settingsController = {
     document.getElementById('ai-provider-select')?.addEventListener('change', async (e) => {
       const { store: s } = await import('./store.js');
       s.set('aiProvider', /** @type {HTMLSelectElement} */ (e.target).value);
-      await this._renderAiSettings();
+      await this.renderAiSettings();
     });
 
     document.getElementById('ai-model-select')?.addEventListener('change', async (e) => {
       const { activeProviderId, setModel } = await import('./aiConfig.js');
       setModel(activeProviderId(), /** @type {HTMLSelectElement} */ (e.target).value);
-      await this._renderAiSettings();
+      await this.renderAiSettings();
     });
 
     // One tap: turn on the browser's built-in model. No account, no key.
@@ -235,7 +235,7 @@ export const settingsController = {
       const detected = detectProviderFromKey(/** @type {HTMLInputElement} */ (e.target).value);
       if (detected && detected !== s.get('aiProvider')) {
         s.set('aiProvider', detected);
-        await this._renderAiSettings();
+        await this.renderAiSettings();
       }
     });
 
@@ -249,7 +249,7 @@ export const settingsController = {
         setApiKey(activeProviderId(), '');
         const status = document.getElementById('gemini-key-status');
         if (status) status.textContent = 'Key cleared';
-        await this._renderAiSettings();
+        await this.renderAiSettings();
         return;
       }
       await this._adoptKey(key);
@@ -260,7 +260,7 @@ export const settingsController = {
       setApiKey(activeProviderId(), '');
       const status = document.getElementById('gemini-key-status');
       if (status) status.textContent = 'Signed out — the key has been forgotten.';
-      await this._renderAiSettings();
+      await this.renderAiSettings();
     });
 
     document.getElementById('ai-test-btn')?.addEventListener('click', async () => {
@@ -282,14 +282,14 @@ export const settingsController = {
         }
       } finally {
         if (btn) btn.disabled = false;
-        await this._renderAiSettings();
+        await this.renderAiSettings();
       }
     });
 
     document.getElementById('ai-spend-reset')?.addEventListener('click', async () => {
       const { resetSpend } = await import('./aiConfig.js');
       resetSpend();
-      await this._renderAiSettings();
+      await this.renderAiSettings();
     });
 
     // ── Reset progress (lives in the PIN-gated Parent Dashboard) ────────────
@@ -414,8 +414,6 @@ export const settingsController = {
     );
     if (bilingualToggle) bilingualToggle.checked = bilingual;
     document.documentElement.setAttribute('data-bilingual', bilingual ? 'true' : 'false');
-
-    this._renderAiSettings();
   },
 
   /** Show the type-it-yourself field (used when the clipboard is unavailable). */
@@ -492,7 +490,7 @@ export const settingsController = {
         ? `✓ ${successLine}`
         : `⚠ ${lastError()?.message || 'That did not work. Check the key and try again.'}`;
     }
-    await this._renderAiSettings();
+    await this.renderAiSettings();
   },
 
   /**
@@ -503,7 +501,7 @@ export const settingsController = {
    * no key and no model list), so a partial update would leave a key field
    * on screen for a provider that has no use for one.
    */
-  async _renderAiSettings() {
+  async renderAiSettings() {
     const [{ AI_PROVIDERS, PROVIDER_ORDER, getProvider }, aiConfig, { html }] = await Promise.all([
       import('./aiProviders.js'),
       import('./aiConfig.js'),

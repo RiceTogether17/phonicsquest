@@ -22,7 +22,7 @@ import { focusTimer, showFocusBreak } from './modules/focusBreak.js';
 import * as onboardingController from './modules/onboardingController.js';
 import * as navigationRouter from './modules/navigationRouter.js';
 import * as sessionStarters from './modules/sessionStarters.js';
-import * as askGiriPanel from './components/panels/askGiriPanel.js';
+
 import * as mistakesDenPanel from './components/panels/mistakesDenPanel.js';
 import * as trophyRoomPanel from './components/panels/trophyRoomPanel.js';
 import { html, raw } from './utils/html.js';
@@ -51,7 +51,7 @@ import {
   maybeShowStageLesson,
   showTipLesson,
 } from './components/miniLesson.js';
-import { spinWheel } from './components/wheel.js';
+
 import {
   celebrateCorrect,
   celebrateLevelUp,
@@ -75,6 +75,8 @@ import { lazyModule } from './modes/lazy.js';
 // own chunks and fetched on first open instead of bloating the initial bundle.
 // Cleanup paths use `.get()?.fn()` so a feature that was never opened is a
 // safe no-op.
+const askGiriMod = lazyModule(() => import('./components/panels/askGiriPanel.js'));
+const wheelMod = lazyModule(() => import('./components/wheel.js'));
 const dashboardMod = lazyModule(() => import('./components/dashboard.js'));
 // Only shown once a day's goal is reached, so it stays out of the startup chunk.
 const sessionSummaryMod = lazyModule(() => import('./components/sessionSummary.js'));
@@ -255,15 +257,12 @@ class App {
     // practice yet" right after a session is worse than no snapshot at all.
     initHomeTabs({
       onChange: (tab) => {
-        if (tab === 'grownups') this._renderParentSnapshot();
+        this._prepareHomeTab(tab);
       },
     });
 
     gamification.init();
     mascot.init();
-
-    const canvas = document.getElementById('spin-wheel');
-    if (canvas) spinWheel.init(canvas);
 
     const micBtn = document.getElementById('btn-mic');
     if (micBtn && !speech.supported) {
@@ -282,17 +281,9 @@ class App {
     } else {
       this._updateProfileChip();
       store.set('totalSessions', (store.get('totalSessions') || 0) + 1);
+      this._refreshHome();
       setTimeout(() => this._checkReturnEvents(), 800);
     }
-
-    this._updateDailyBanner();
-    this._updateQuestBanners();
-    this._updateReviewBanner();
-    this._updateWordWorkoutBanner();
-    this._updateMistakesDenBanner();
-    this._updatePersonalBestBanner();
-    this._refreshBedtimeToggle();
-    this._renderGuidedJourney();
 
     console.log('[PhonicsQuest] App initialized');
   }
@@ -355,14 +346,23 @@ class App {
 
     document.getElementById('spin-btn')?.addEventListener('click', async () => {
       const btn = document.getElementById('spin-btn');
-      if (!btn || spinWheel.isSpinning) return;
+      if (!btn || btn.disabled) return;
       btn.disabled = true;
-      const group = await spinWheel.spin();
-      store.set('currentGroup', group);
-      audio.playSfx('correct');
-      this._mode = 'blend';
-      setTimeout(() => this._startGame(group), 500);
-      btn.disabled = false;
+      try {
+        const { spinWheel } = await this._loadWheel();
+        const group = await spinWheel.spin();
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        if (this._screen !== SCREENS.HOME || document.getElementById('home-panel-extra')?.hidden)
+          return;
+        store.set('currentGroup', group);
+        audio.playSfx('correct');
+        this._mode = 'blend';
+        this._startGame(group);
+      } catch {
+        this._showToast('Could not load the wheel. Try again.', 'warning');
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     this._els.btnBack?.addEventListener('click', () => {
@@ -1018,20 +1018,31 @@ class App {
     // leaves or a new round starts while Giri is talking, the stale setup
     // is dropped.
     const startToken = ++this._startToken;
-    const introThenSetup = () => {
-      if (this._introsPlayed.has(this._mode)) {
-        setupMode();
+    const current = () => startToken === this._startToken && this._screen === SCREENS.GAME;
+    // Fetch in parallel with the spoken instruction or mini-lesson. Handle
+    // rejection immediately even if the lesson stays open for minutes.
+    const loading = mode.ready()
+      ? null
+      : mode.load().then(
+          () => true,
+          () => false,
+        );
+    const introThenSetup = async () => {
+      if (!current()) return;
+      if (!this._introsPlayed.has(this._mode)) {
+        this._introsPlayed.add(this._mode);
+        const line = spokenInstructionFor(this._mode);
+        if (this._els.modeInstruction) this._els.modeInstruction.textContent = line;
+        if (line) await audio.speakText(line).catch(() => {});
+      }
+      if (loading && !(await loading)) {
+        if (!current()) return;
+        this._introsPlayed.delete(this._mode);
+        this._showScreen(SCREENS.HOME);
+        this._showToast('Could not load this activity. Please try again.', 'warning');
         return;
       }
-      this._introsPlayed.add(this._mode);
-      const line = spokenInstructionFor(this._mode);
-      if (this._els.modeInstruction) this._els.modeInstruction.textContent = line;
-      const spoken = line ? audio.speakText(line) : Promise.resolve();
-      const go = () => {
-        if (startToken !== this._startToken || this._screen !== SCREENS.GAME) return;
-        setupMode();
-      };
-      spoken.then(go, go);
+      if (current()) setupMode();
     };
 
     // Explicit instruction first: the first time a child practises a
@@ -1348,20 +1359,44 @@ class App {
     });
     this._screen = screenId;
 
-    if (screenId === SCREENS.HOME) {
-      this._updateQuestBanners();
-      this._updateReviewBanner();
-      this._updateMistakesDenBanner();
-      this._updatePersonalBestBanner();
-      this._renderGuidedJourney();
-      this._refreshQuestProgress();
-      // Re-apply tab choice on every return home: covers a day rolling over
-      // mid-session (back to Today) and a profile switch (their last tab).
-      selectTab(getInitialTab(), { persist: false });
+    if (screenId === SCREENS.HOME) this._refreshHome();
+  }
+
+  _refreshHome() {
+    this._updateDailyBanner();
+    this._updateQuestBanners();
+    this._updateReviewBanner();
+    this._updateWordWorkoutBanner();
+    this._updateMistakesDenBanner();
+    this._updatePersonalBestBanner();
+    this._renderGuidedJourney();
+    this._refreshQuestProgress();
+    // A saved tab needs the same setup as a tap, including on a cold start.
+    const tab = getInitialTab();
+    selectTab(tab, { persist: false });
+    this._prepareHomeTab(tab);
+  }
+
+  _prepareHomeTab(tab) {
+    if (tab === 'grownups') this._renderParentSnapshot();
+    if (tab === 'extra')
+      this._loadWheel().catch(() => {
+        // The spin button retries a failed import.
+      });
+  }
+
+  async _loadWheel() {
+    const mod = await wheelMod.load();
+    const canvas = document.getElementById('spin-wheel');
+    if (canvas && canvas !== this._wheelCanvas) {
+      mod.spinWheel.init(canvas);
+      this._wheelCanvas = canvas;
     }
+    return mod;
   }
 
   _cleanupMode() {
+    this._startToken++;
     // Drop any pending confirmation-round timer/listener before the mode
     // tears down its DOM, so a late callback can't commit against a word
     // that has already been replaced.
@@ -1915,7 +1950,6 @@ class App {
 
     // Manage section visibility for preschool vs primary layout
     this._manageSectionVisibility(readingBand);
-    this._renderParentSnapshot();
   }
 
   /**
@@ -2420,6 +2454,10 @@ class App {
   // ── Modals ──
 
   _openModal(id) {
+    if (id === 'modal-settings')
+      settingsController.renderAiSettings().catch(() => {
+        this._showToast('Tutor settings could not load. Please try again.', 'warning');
+      });
     modalManager.open(id, {
       onClose: () => this._onModalClosed(id),
     });
@@ -2512,7 +2550,6 @@ class App {
         this._showScreen(SCREENS.HOME);
         mascot.setHomeState('holdCard');
         audio.playSfx('correct');
-        this._renderGuidedJourney();
       });
     });
 
@@ -2818,8 +2855,6 @@ class App {
   _afterPlacement(profile, placementResult) {
     this._showScreen(SCREENS.HOME);
     mascot.setHomeState('holdCard');
-    this._renderGuidedJourney();
-    this._updateQuestBanners();
 
     if (!store.get('onboardingComplete')) {
       setTimeout(() => this._showOnboardingTutorial(profile), 400);
@@ -3275,13 +3310,13 @@ class App {
    * profiles with a key also get a typed question box.
    */
   /** @see components/panels/askGiriPanel.js */
-  _openAskGiri() {
-    askGiriPanel.openAskGiriPanel();
-  }
-
-  /** @see components/panels/askGiriPanel.js */
-  _renderAskGiri(host) {
-    askGiriPanel.renderAskGiriPanel(host);
+  async _openAskGiri() {
+    try {
+      const panel = await askGiriMod.load();
+      if (this._screen === SCREENS.HOME) panel.openAskGiriPanel();
+    } catch {
+      this._showToast('Could not load Ask Giri. Please try again.', 'warning');
+    }
   }
 
   /**
