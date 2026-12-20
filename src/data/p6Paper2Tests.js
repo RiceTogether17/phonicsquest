@@ -120,7 +120,14 @@ const ADDITIONS = {
       fix: [['Do you think Dr Nair is', 'Do you think Dr Chong is']],
       add: [
         short(0.5, 'inference', 'Why are coral reefs called the "rainforests of the sea"? Use information from paragraph 1.', 'Like rainforests, they take up very little space (less than one percent of the ocean floor) yet support a huge share of living things (about a quarter of all marine species).', [['one percent', 'small', 'little space', 'tiny', 'less than'], ['twenty-five percent', 'quarter', '25', 'many species', 'marine species']]),
-        short(3.5, 'factual', 'From paragraph 3, explain how land reclamation and boat traffic harm corals.', 'They stir up sediment that clouds the water and blocks the sunlight that corals need for photosynthesis.', [['sediment', 'cloud', 'murky', 'dirty'], ['sunlight', 'light', 'photosynthesis']]),
+        short(3.5, 'factual', 'From paragraph 3, explain how land reclamation and boat traffic harm corals.', 'They stir up sediment that clouds the water and blocks the sunlight that corals need for photosynthesis.', [['sediment', 'cloud', 'murky', 'dirty'], ['sunlight', 'light', 'photosynthesis']], {
+          acceptable: [
+            'Sediment blocks sunlight.',
+            'The water becomes cloudy and the coral gets less sun.',
+            'They stir up sediment that blocks sunlight.',
+            'The sediment makes the water cloudy so less sunlight reaches the corals.',
+          ],
+        }),
         short(4.5, 'vocabulary', 'Which word in paragraph 4 tells you that the early results give reason to be hopeful?', 'promising', null, { acceptable: ['promising'] }),
       ],
     },
@@ -253,7 +260,9 @@ function buildComprehension(base, extra) {
     });
   const questions = [...kept, ...extra.add]
     .sort((a, b) => a.pos - b.pos)
-    .map(({ pos: _pos, ...q }) => q);
+    // A list of keywords cannot establish a causal link or an inference.
+    // Keep exact answers automatic and refer other explanations for review.
+    .map(({ pos: _pos, ...q }) => q.requiredGroups?.length ? { ...q, reviewParaphrases: true } : q);
   return {
     title: 'Section I: Comprehension',
     marks: 20,

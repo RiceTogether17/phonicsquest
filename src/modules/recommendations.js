@@ -350,8 +350,8 @@ export function getLearnerSummaryChips() {
   }
 
   // Story/sentence readiness
-  if (placement?.storyReadiness === 'ready') chips.push('Ready for stories');
-  else if (placement?.sentenceReady) chips.push('Ready for sentences');
+  if (measured && placement?.storyReadiness === 'ready') chips.push('Ready for stories');
+  else if (measured && placement?.sentenceReady) chips.push('Ready for sentences');
 
   // Pathway
   if (readingBand === 'reader') chips.push('Grammar pathway unlocked');

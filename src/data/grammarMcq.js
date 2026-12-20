@@ -1399,15 +1399,15 @@ const GRAMMAR_BUILDERS = {
         'across': '"Across" means on the other side of or over a distance; the cat is directly below.',
         'into': '"Into" shows movement entering something; the cat is staying still below the seat.',
       }],
-      ['The children ran ___ the playground after the bell rang.', 'to', ['at', 'on', 'in'], {
+      ['The children ran from their classroom ___ the playground.', 'to', ['at', 'on', 'in'], {
         'to': '"To" is correct because the children are moving in the direction of the playground.',
         'at': '"At" shows a fixed location; the children are moving towards, not already at, the playground.',
         'on': '"On" is for a surface; the movement is towards the playground.',
         'in': '"In" is for being inside an area; the children are heading towards the playground.',
       }],
-      ['She kept her storybook ___ her bag to read later.', 'in', ['on', 'at', 'under'], {
+      ['She unzipped her bag, put her storybook ___ it and zipped it up again.', 'in', ['on', 'at', 'under'], {
         'in': '"In" is correct because the storybook is placed inside the bag.',
-        'on': '"On" is for surfaces; a bag is a container, and the book goes inside it.',
+        'on': '"On" would leave the book outside the bag. She unzips the bag to put the book inside.',
         'at': '"At" shows a point or location, not placement inside a container.',
         'under': '"Under" means below; the book is placed inside the bag, not beneath it.',
       }],

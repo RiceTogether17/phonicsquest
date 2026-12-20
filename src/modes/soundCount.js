@@ -17,6 +17,7 @@
 import { renderPhonemes, renderWordImage } from '../components/phonemeDisplay.js';
 import { buildWordAnimation } from '../components/wheel.js';
 import { audio } from '../modules/audio.js';
+import { derivePhonemes } from '../data/words.js';
 import { store } from '../modules/store.js';
 import { createChoiceRound } from './choiceRound.js';
 
@@ -109,7 +110,35 @@ function _revealAnswer(word, els) {
   buildWordAnimation(word, els.wordDisplay);
   renderPhonemes(word, els.phonemeRow, { showDiacritics: true, showLabels: true });
 
+  // Count each tile's contribution in context, including -ed and silent e.
+  // For a whole-word override, fall back to one tally for the whole word.
+  let previous = 0;
+  const counts = word.graphemes.map((_, i) => {
+    const end = derivePhonemes({
+      ...word,
+      id: '',
+      graphemes: word.graphemes.slice(0, i + 1),
+    }).length;
+    const count = end - previous;
+    previous = end;
+    return count;
+  });
+  const dots = (count) => {
+    const el = document.createElement('span');
+    el.className = 'sound-tally';
+    el.textContent = '●'.repeat(count);
+    el.setAttribute('aria-label', count === 1 ? '1 sound' : `${count} sounds`);
+    return el;
+  };
+  if (previous === word.phonemes.length) {
+    els.phonemeRow
+      .querySelectorAll('.phoneme-tile')
+      .forEach((tile, i) => tile.append(dots(counts[i])));
+  } else {
+    els.phonemeRow.append(dots(word.phonemes.length));
+  }
   setTimeout(async () => {
+    if (currentWord !== word) return;
     await audio.revealPhonemes(word);
   }, 500);
 }

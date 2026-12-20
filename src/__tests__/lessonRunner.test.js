@@ -53,7 +53,7 @@ async function seedBlendingStage(store) {
 }
 
 describe('lessonComposer — early reading pathway', () => {
-  it('composes warm-up → teach → practice → review for a K1 profile', async () => {
+  it('omits an empty review queue from a new reader’s lesson', async () => {
     setProfile({ readingBand: 'emerging-decoder' });
     const mods = await loadModules();
     const { composeTodaysLesson } = mods;
@@ -63,7 +63,7 @@ describe('lessonComposer — early reading pathway', () => {
     expect(band).toBe('early');
 
     const kinds = steps.map((s) => s.kind);
-    expect(kinds).toEqual(['warmup', 'teach', 'practice', 'review']);
+    expect(kinds).toEqual(['teach', 'practice', 'review']);
 
     const teach = steps.find((s) => s.kind === 'teach');
     expect(teach.action.type).toBe('teach-phonics');

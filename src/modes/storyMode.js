@@ -1,3 +1,4 @@
+import { creditPractice } from '../modules/practiceCredit.js';
 import { getProfileScopedKey } from '../modules/profiles.js';
 /**
  * Giri Stories — Story browser and reader
@@ -22,7 +23,11 @@ import { isReadAloudSupported, listenToLine, stopListening } from '../modules/re
 import { createRuler, scrollHost, RULER_MODES } from '../modules/readingRuler.js';
 import { savePlace, getPlace, clearPlace } from '../modules/storyPlace.js';
 import { store } from '../modules/store.js';
-import { getBandReadiness, getRecommendedBand } from '../modules/storyGating.js';
+import {
+  getBandReadiness,
+  getRecommendedBand,
+  needsSharedReading,
+} from '../modules/storyGating.js';
 import { storySupportLevel } from '../modules/decodability.js';
 import { wordsToMeet } from '../modules/wordsToMeet.js';
 import { escapeHtml, escapeAttr } from '../utils/escapeHtml.js';
@@ -130,6 +135,7 @@ function getReadStories() {
 }
 
 function markStoryRead(id) {
+  creditPractice('stories', id);
   const read = getReadStories();
   if (!read.includes(id)) {
     read.push(id);
@@ -507,7 +513,7 @@ function _storyCardHtml(story, levelMeta, isChapter = false, isRead = false) {
         ${
           // Two things a grown-up wants before opening it: is this one the
           // child can take on alone, and how many words need meeting first.
-          storySupportLevel(story) === 'adult-supported'
+          storySupportLevel(story) === 'adult-supported' || needsSharedReading(story)
             ? '<span class="story-card-support" data-support="adult">🧑‍🏫 With a grown-up</span>'
             : (() => {
                 const n = wordsToMeet(story).length;
@@ -559,7 +565,7 @@ function _renderReader(story) {
           // controlled readers while playing by looser rules (FORMAT_RULES
           // lifts their HFW cap; STORY_PHASES grants them the full code).
           // Saying so is the whole point of the two labels.
-          storySupportLevel(story) === 'adult-supported'
+          storySupportLevel(story) === 'adult-supported' || needsSharedReading(story)
             ? `<span class="story-meta-badge story-meta-badge--supported">🧑‍🏫 Read with a grown-up</span>`
             : `<span class="story-meta-badge story-meta-badge--independent">🙋 Read by myself</span>`
         }

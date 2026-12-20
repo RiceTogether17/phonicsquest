@@ -8,7 +8,7 @@ import { store } from '../modules/store.js';
 import { VOCAB_MCQ_ITEMS, VOCAB_MCQ_LEVELS, buildVocabMcqLevel } from '../data/vocabMcq.js';
 import { VOCAB_CATEGORIES, VOCAB_CATEGORY_KEYS } from '../data/vocabCategories.js';
 import { checkPostAttempt } from '../modules/remediationRouter.js';
-import { getDueReviews, recordMcqAttempt } from '../modules/mcqReviewLane.js';
+import { freshPractice, getDueReviews, recordMcqAttempt } from '../modules/mcqReviewLane.js';
 import { getWordGloss } from '../data/vocabGlosses.js';
 import { VOCAB_TOPICS, getVocabTopic, topicWords } from '../data/vocabTopics.js';
 import {
@@ -401,7 +401,13 @@ function _startScope({
   const limit = store.get('paperItemLimit');
   store.set('paperItemLimit', null);
   const roundSize = limit || MCQ_ROUND_SIZE;
-  _items = _items.slice(0, roundSize);
+  const gradeIndex = VOCAB_MCQ_LEVELS.indexOf(level);
+  _items = freshPractice(
+    'vocabMcq',
+    _items,
+    VOCAB_MCQ_ITEMS[VOCAB_MCQ_LEVELS[gradeIndex - 1]],
+    gradeIndex < 0 ? [] : VOCAB_MCQ_ITEMS[VOCAB_MCQ_LEVELS[gradeIndex + 1]],
+  ).slice(0, roundSize);
 
   // A tutor opens with yesterday's corrections: questions missed in earlier
   // sessions that are due again lead the round (same scope only).

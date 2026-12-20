@@ -328,6 +328,16 @@ export function gradeShortAnswer(userValue, opts = {}) {
     }
   }
 
+  // For explanation questions the relationship between ideas is essential.
+  // Neither a bag of keywords nor an unfamiliar paraphrase proves correctness.
+  if (opts.reviewParaphrases) {
+    return {
+      fraction: 0,
+      needsReview: true,
+      trace: { reason: 'check-meaning', hits: [], misses: [] },
+    };
+  }
+
   // No mark scheme: the 21-question case. Comparing prose to prose is what
   // failed "50%", so decline rather than guess.
   if (!hasMarkingKey) {

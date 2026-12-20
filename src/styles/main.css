@@ -21598,3 +21598,97 @@ body.class-lesson-on .level-bar-wrapper {
 .mini-lesson-giri-card {
   width: 100%;
 }
+
+/* Keep intake fields inside their own scrolling panel on small phones. */
+@media (max-width: 500px) {
+  .pt-intake-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pt-intake-grid > *,
+  .pt-intake-grid :is(input, select, textarea),
+  .pt-wrapper,
+  .pt-title-row > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .pt-title-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .pt-title-icon {
+    display: none;
+  }
+  .pt-title {
+    font-size: 1.12rem;
+  }
+  .pt-wrapper {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+body:has(#screen-profiles.active) :is(.header-stats, .level-bar-wrapper),
+#home-quests-section .module-level-badge[aria-label='Covers Primary 1 to Primary 6'] {
+  display: none;
+}
+.profile-hero {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: var(--text);
+}
+.profile-hero img {
+  object-fit: contain;
+  width: clamp(84px, 22vh, 156px);
+  height: auto;
+  filter: drop-shadow(0 8px 8px rgb(64 46 140 / 14%));
+}
+.lesson-guide {
+  float: right;
+  margin: 0 0 8px 8px;
+}
+.home-start-card .start-card-cta {
+  clear: both;
+}
+.home-start-card .start-card-eyebrow {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.home-start-card .start-card-urgency {
+  white-space: nowrap;
+}
+.home-start-card .start-card-label {
+  letter-spacing: 0.055em;
+}
+.journey-summary {
+  min-width: 0;
+}
+.journey-start {
+  color: var(--text);
+  font-weight: 700;
+  text-align: center;
+  margin: 10px 0;
+}
+.sound-tally {
+  color: var(--text);
+  letter-spacing: 2px;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 900px) {
+  #guided-journey-section:has(.home-start-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+  }
+  #guided-journey-section .progress-snapshot {
+    grid-column: 1 / -1;
+  }
+  #guided-journey-section .home-start-card {
+    margin-bottom: 0;
+  }
+}

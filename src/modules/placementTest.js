@@ -2618,6 +2618,7 @@ function _defaultResult(profile) {
   const readingBand = 'pre-reader';
   const base = {
     readingBand,
+    skippedDiagnostic: true,
     phonicsPhase: 1,
     phase: 1,
     startGroup: 'cvc-a',

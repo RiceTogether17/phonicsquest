@@ -97,6 +97,14 @@ function _pruneMode(lane, mode) {
 export function recordMcqAttempt(mode, item, correct, now = Date.now(), { promote = true } = {}) {
   const seedId = item?.seedId;
   if (!seedId) return;
+  // Stable seed IDs span grades. Keep a bounded, per-profile history,
+  // including successes which never enter the spaced-review queue.
+  const seen = store.get('mcqSeenSeeds') || {};
+  const recent = Array.isArray(seen[mode]) ? seen[mode] : [];
+  store.set('mcqSeenSeeds', {
+    ...seen,
+    [mode]: [seedId, ...recent.filter((id) => id !== seedId)].slice(0, 1500),
+  });
   const lane = { ..._readLane() };
   const key = `${mode}:${seedId}`;
   const existing = lane[key];
@@ -159,4 +167,35 @@ export function countDueReviews(mode, now = Date.now()) {
   return Object.values(lane).filter(
     (entry) => entry.mode === mode && entry.item && isDue(entry, now),
   ).length;
+}
+
+// Preserve the adaptive skill order while differentiating adjacent grades.
+// Within each skill, favour unseen grade-specific questions, then shared
+// questions at the right difficulty. Spaced corrections still lead a round.
+export function freshPractice(mode, items, previous = [], next = []) {
+  const history = store.get('mcqSeenSeeds')?.[mode];
+  const seen = new Set(Array.isArray(history) ? history : []);
+  const selected = new Set();
+  const fresh = [];
+  const revision = [];
+  for (const item of items) {
+    if (item.seedId && selected.has(item.seedId)) continue;
+    selected.add(item.seedId);
+    if (seen.has(item.seedId)) revision.push({ ...item, isReview: true });
+    else fresh.push(item);
+  }
+  const adjacent = new Set([...previous, ...next].map((item) => item.seedId));
+  const bySkill = new Map();
+  for (const item of fresh) {
+    if (!bySkill.has(item.category)) bySkill.set(item.category, []);
+    bySkill.get(item.category).push(item);
+  }
+  const rank = (item) => {
+    if (!adjacent.has(item.seedId)) return 0;
+    const later = ['P2', 'P4', 'P6'].includes(item.level);
+    const stretch = item.contextType === 'multi' || item.difficulty >= 3;
+    return later === stretch ? 1 : 2;
+  };
+  for (const pool of bySkill.values()) pool.sort((a, b) => rank(a) - rank(b)).reverse();
+  return [...fresh.map((item) => bySkill.get(item.category).pop()), ...revision];
 }

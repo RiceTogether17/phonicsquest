@@ -39,8 +39,7 @@ export const SPOKEN_INSTRUCTIONS = Object.freeze({
   soundCount: 'Listen to the word. How many sounds can you hear? Tap the number.',
   oralSegment: 'Listen to the word. Say it slowly, and tap once for every sound.',
   train: 'Listen to the sound. Tap every word that starts with that sound.',
-  oddOneOut:
-    'Listen to the words. Three of them start with the same sound. Tap the one that is different.',
+  oddOneOut: 'Listen to the words. Tap the picture that starts with a different sound.',
   wordCount: 'Listen to the sentence. How many words can you hear? Tap the number.',
   syllable: 'Listen to the word. Clap for each beat. Then tap how many beats.',
   soundHunt: 'Listen to the sound. Tap the letter that makes it.',

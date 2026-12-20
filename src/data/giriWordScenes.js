@@ -6,6 +6,9 @@
 
 /** @type {Readonly<Record<string, readonly [props: string, sentence: string]>>} */
 export const GIRI_WORD_SCENES = Object.freeze({
+  "action": ["🏃🎬", "Giri showed the action of running."],
+  "alphabet": ["🔠📖", "The first letter of the alphabet is A."],
+  "ash": ["🌋🌫️", "Grey ash fell from the volcano."],
   "age": ["🎂🕯️", "Giri put candles on the cake to show his age."],
   "aim": ["🎯👀", "Giri took aim at the target."],
   "ate": ["🍚🥄", "Giri ate a bowl of rice."],

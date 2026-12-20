@@ -54,12 +54,12 @@ describe('story band readiness', () => {
     expect(r.D.hint).toMatch(/Phase 8/i);
   });
 
-  it('opens Band B once early phases are mostly mastered', async () => {
+  it('keeps Band B for shared reading until long vowels have started', async () => {
     await masterPhases([1, 2, 3, 4, 5]);
     const { getBandReadiness } = await import('../modules/storyGating.js');
     const r = getBandReadiness();
-    expect(r.B.ready).toBe(true);
-    expect(r.B.hint).toBe('');
+    expect(r.B.ready).toBe(false);
+    expect(r.B.hint).toMatch(/Phase 6/);
   });
 
   it('opens Band B as soon as long vowels are merely started', async () => {
@@ -127,9 +127,10 @@ describe('recommended band', () => {
   });
 
   it('moves to the next ready band once the current one is finished', async () => {
-    await masterPhases([1, 2, 3, 4, 5]);
+    await masterPhases([1, 2, 3, 4, 5, 6]);
     const { getRecommendedBand } = await import('../modules/storyGating.js');
     expect(getRecommendedBand(['a1', 'a2'], shelves)).toBe('B');
+    expect(getRecommendedBand(['a1', 'a2', 'b1'], shelves)).toBe('B');
   });
 
   it('stops at the last ready band rather than recommending a locked one', async () => {
