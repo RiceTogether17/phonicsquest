@@ -2,7 +2,7 @@ export const MCQ_DIFFICULTIES = Object.freeze({
   guided: {
     key: 'guided',
     label: 'Learn',
-    hint: 'Get a thinking prompt before you choose.',
+    hint: 'Start with simpler questions and a clue.',
   },
   normal: {
     key: 'normal',
@@ -12,7 +12,7 @@ export const MCQ_DIFFICULTIES = Object.freeze({
   challenge: {
     key: 'challenge',
     label: 'PSLE Challenge',
-    hint: 'Try harder questions without a hint button.',
+    hint: 'Try harder questions at this level without hints.',
   },
 });
 
@@ -20,6 +20,13 @@ const UPPER_LEVELS = new Set(['P4', 'P5', 'P6']);
 
 export function filterMcqItemsForDifficulty(items, { level = null, difficulty = 'normal' } = {}) {
   const list = [...items];
+  if (level === 'P1' || level === 'P2') {
+    // A short sentence can still have close choices (is/are). Preserve
+    // these in Learn so every basic grammar skill has an entry point.
+    if (difficulty !== 'challenge') return list;
+    const matching = list.filter((item) => item.difficulty === 2);
+    return matching.length ? matching : list;
+  }
   if (difficulty === 'guided') {
     const guided = list.filter((item) => (item.difficulty ?? 1) <= 2);
     return guided.length ? guided : list;
@@ -38,7 +45,11 @@ export function filterMcqItemsForDifficulty(items, { level = null, difficulty = 
   return challengePool;
 }
 
-export function renderMcqDifficultyToggle({ selected = 'normal', prefix = 'mcq' } = {}) {
+export function challengeLabel(level) {
+  return level === 'P6' ? 'PSLE Challenge' : 'Challenge';
+}
+
+export function renderMcqDifficultyToggle({ level, selected = 'normal', prefix = 'mcq' } = {}) {
   return `
     <div class="cloze-mode-toggle mcq-difficulty-toggle" role="group" aria-label="MCQ difficulty">
       <span class="cloze-mode-label">Mode:</span>
@@ -47,7 +58,7 @@ export function renderMcqDifficultyToggle({ selected = 'normal', prefix = 'mcq' 
           (mode) => `
         <button class="btn btn--ghost btn--sm ${selected === mode.key ? 'is-active' : ''}"
                 data-${prefix}-difficulty="${mode.key}"
-                aria-pressed="${selected === mode.key}">${mode.label}</button>
+                aria-pressed="${selected === mode.key}">${mode.key === 'challenge' ? challengeLabel(level) : mode.label}</button>
       `,
         )
         .join('')}

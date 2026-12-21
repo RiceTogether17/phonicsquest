@@ -1,3 +1,4 @@
+import { castleOrder } from './primaryDifficulty.js';
 import {
   tappedSpan,
   blankTarget,
@@ -338,33 +339,20 @@ function _renderCategoryPicker(level) {
 
 // ── Level flow ─────────────────────────────────────────────────────────────
 
-/**
- * Shuffle a scope, then bring one passage per seed to the front.
- *
- * Audit finding 12: most of a scope is the same few passages re-presented. A
- * plain shuffle can hand a child the same body three times before they have
- * seen the second one. This keeps the shuffle but guarantees the distinct
- * material comes first, with the repeats behind it for revision.
- */
-function _seedFirstOrder(list) {
-  const shuffled = [...list].sort(() => Math.random() - 0.5);
-  const seen = new Set();
-  const first = [];
-  const repeats = [];
-  for (const passage of shuffled) {
-    const seed = practiceSeedId(passage);
-    if (seen.has(seed)) repeats.push(passage);
-    else {
-      seen.add(seed);
-      first.push(passage);
-    }
-  }
-  return [...first, ...repeats];
+function _orderedPassages(list, level, category) {
+  const byCategory = store.get('ccqCompletedByPassage')?.[level] || {};
+  const groups = category ? [byCategory[category] || {}] : Object.values(byCategory);
+  const done = groups.flatMap((group) =>
+    Object.entries(group)
+      .filter(([, r]) => r?.done)
+      .map(([id, r]) => r.seedId || id),
+  );
+  return castleOrder(list, level, done, _sessionMode === 'exam');
 }
 
 function _startCategory(level, catKey) {
   const raw = passages[level]?.[catKey] || [];
-  _levelPassages = _seedFirstOrder(raw);
+  _levelPassages = _orderedPassages(raw, level, catKey);
   _passageIdx = 0;
   _sessionCorrect = 0;
   _sessionTotal = 0;
@@ -390,7 +378,7 @@ function _startCategory(level, catKey) {
 function _startAllCategories(level) {
   const cats = Object.keys(passages[level] || {});
   const all = cats.flatMap((c) => passages[level][c]);
-  _levelPassages = _seedFirstOrder(all);
+  _levelPassages = _orderedPassages(all, level);
   _passageIdx = 0;
   _sessionCorrect = 0;
   _sessionTotal = 0;

@@ -1378,9 +1378,14 @@ const baseVocabPassages = {
       {
         id: 'gp-p1-01',
         title: 'Classroom Objects',
-        text: 'The bag is ___ the table. The ruler is ___ the drawer. We sit ___ our partners.',
+        text: 'The bag rests ___ the flat top of the table. The ruler is ___ a closed drawer. We sit side by side, each ___ a partner.',
         answers: ['on', 'in', 'beside'],
-        wordBank: ['on', 'in', 'beside', 'over', 'between', 'under'],
+        wordBank: ['on', 'in', 'beside', 'through', 'between', 'along'],
+        clues: [
+          actionClue(0, 'Which words tell you where the bag rests?', 'flat top', 'The bag is touching the top. Use on for a surface.'),
+          actionClue(1, 'What tells you that you must open something?', 'closed drawer', 'The ruler is inside the drawer. Use in.'),
+          actionClue(2, 'Which words show how the partners sit?', 'side by side', 'Beside means next to someone.'),
+        ],
         xp: 20,
       },
     ],
@@ -1418,6 +1423,26 @@ export const vocabPassages = mergeVocabPassageBanks(baseVocabPassages, vocabPass
 
 const EXTRA_VOCAB_CONTENT = {
   idiomaticExpressions: {
+    p1: [{
+      id: 'idi-p1-intro', title: 'At the Fair',
+      text: 'The puzzle was easy. It was a ___! I was so happy. I was ___.',
+      answers: ['piece of cake', 'over the moon'], wordBank: ['piece of cake', 'over the moon', 'rainy day', 'out of luck'], xp: 20,
+      definitions: { 'piece of cake': 'A piece of cake means something very easy.', 'over the moon': 'Over the moon means very happy.' },
+      clues: [
+        actionClue(0, 'What tells you the puzzle was simple?', 'easy', 'A piece of cake means something very easy.'),
+        actionClue(1, 'How did the rider feel?', 'happy', 'Over the moon means very happy.'),
+      ],
+    }],
+    p2: [{
+      id: 'idi-p2-intro', title: 'Our Class Pet',
+      text: 'Please ___ the rabbit so it stays safe. If it gets out, ___ and help me catch it.',
+      answers: ['keep an eye on', 'lend a hand'], wordBank: ['keep an eye on', 'lend a hand', 'turn away from', 'give up'], xp: 25,
+      definitions: { 'keep an eye on': 'Keep an eye on means watch carefully.', 'lend a hand': 'Lend a hand means help someone.' },
+      clues: [
+        actionClue(0, 'Why should you watch the pet?', 'stays safe', 'Keep an eye on means watch carefully.'),
+        actionClue(1, 'Which words ask you to do something together?', 'help me', 'Lend a hand means help someone.'),
+      ],
+    }],
     p3: [
       { id: 'idi-p3-01', title: 'Cool Down', text: 'After hearing the misunderstanding, Amir decided to ___ and speak politely. His teacher reminded him not to ___ over a small mistake.', answers: ['cool down', 'blow up'], wordBank: ['cool down', 'blow up', 'warm up', 'calm up', 'cheer up'], xp: 32, clues: [
         { blankIndex: 0, prompt: 'Tap the context showing he should become less angry.', acceptableSpans: ['speak politely'], partialSpans: ['misunderstanding'], clueType: 'context-clue', explanation: '"Cool down" means become calm.' },
@@ -1439,6 +1464,26 @@ const EXTRA_VOCAB_CONTENT = {
     ],
   },
   proverbsSayings: {
+    p1: [{
+      id: 'prov-p1-intro', title: 'Keep Trying',
+      text: 'I sing every day to get better. Mum says, “Practice makes ___.” I keep trying and never give ___.',
+      answers: ['perfect', 'up'], wordBank: ['perfect', 'up', 'slow', 'away'], xp: 20,
+      definitions: { 'perfect': 'Practice makes perfect means you improve when you practise.', 'up': 'Give up means stop trying.' },
+      clues: [
+        actionClue(0, 'Why does the child sing every day?', 'get better', 'Practice makes perfect means you improve when you practise.'),
+        actionClue(1, 'What shows that the child does not stop?', 'keep trying', 'Give up means stop trying.'),
+      ],
+    }],
+    p2: [{
+      id: 'prov-p2-intro', title: 'A Smarter Start',
+      text: 'We started early and got the last seats. Dad said, “The early bird catches the ___.” Our plan worked. We were glad we thought ___.',
+      answers: ['worm', 'ahead'], wordBank: ['worm', 'ahead', 'nest', 'aloud'], xp: 25,
+      definitions: { 'worm': 'The early bird catches the worm means acting early can help you succeed.', 'ahead': 'Thinking ahead means preparing for what comes next.' },
+      clues: [
+        actionClue(0, 'Which action helped the family get seats?', 'started early', 'The early bird catches the worm means acting early can help you succeed.'),
+        actionClue(1, 'What shows they prepared before leaving?', 'plan', 'Thinking ahead means preparing for what comes next.'),
+      ],
+    }],
     p3: [
       { id: 'prov-p3-01', title: 'Finish Early', text: 'Grandma says, "A stitch in ___ saves ___." She means solving a problem early prevents bigger trouble.', answers: ['time', 'nine'], wordBank: ['time', 'nine', 'line', 'mine', 'ten'], xp: 32, clues: [
         { blankIndex: 0, prompt: 'Tap the phrase that means doing something early.', acceptableSpans: ['early prevents bigger trouble'], partialSpans: ['problem early'], clueType: 'context-clue', explanation: 'The proverb begins with "in time".' },
@@ -1460,6 +1505,26 @@ const EXTRA_VOCAB_CONTENT = {
     ],
   },
   scienceTechTerms: {
+    p1: [{
+      id: 'st-p1-intro', title: 'Our Plant',
+      text: 'The ___ grow under the soil. The green ___ catch sunlight.',
+      answers: ['roots', 'leaves'], wordBank: ['roots', 'leaves', 'flowers', 'pots'], xp: 20,
+      definitions: { 'roots': 'Roots take in water from the soil.', 'leaves': 'Leaves use sunlight to make food for a plant.' },
+      clues: [
+        actionClue(0, 'Where are the parts that take in water?', 'under the soil', 'Roots take in water from the soil.'),
+        actionClue(1, 'What do the green parts do?', 'catch sunlight', 'Leaves use sunlight to make food for a plant.'),
+      ],
+    }],
+    p2: [{
+      id: 'st-p2-intro', title: 'After the Rain',
+      text: 'Sunlight warmed a puddle. The water began to ___ into the air. A nearby tree blocked the light and cast a ___.',
+      answers: ['evaporate', 'shadow'], wordBank: ['evaporate', 'shadow', 'freeze', 'rainbow'], xp: 25,
+      definitions: { 'evaporate': 'Evaporate means change from liquid to gas.', 'shadow': 'A shadow is a dark shape made when something blocks light.' },
+      clues: [
+        actionClue(0, 'Where did the water go?', 'into the air', 'Evaporate means change from liquid to gas.'),
+        actionClue(1, 'What did the tree do to the light?', 'blocked the light', 'A shadow is a dark shape made when something blocks light.'),
+      ],
+    }],
     p3: [
       { id: 'st-p3-01', title: 'Living Things', text: 'A group of living things and their surroundings is an ___. Plants need ___ from the Sun to make food.', answers: ['ecosystem', 'energy'], wordBank: ['ecosystem', 'energy', 'planet', 'machine', 'gravity'], xp: 32 },
       { id: 'st-p3-02', title: 'Simple Devices', text: 'A computer uses ___ to process data. A keyboard is an ___ device because we type with it.', answers: ['software', 'input'], wordBank: ['software', 'input', 'output', 'battery', 'screen'], xp: 32 },
@@ -1478,6 +1543,26 @@ const EXTRA_VOCAB_CONTENT = {
     ],
   },
   socialStudiesVocab: {
+    p1: [{
+      id: 'ss-p1-intro', title: 'Our Street',
+      text: 'We borrow books at the ___. We post letters at the ___.',
+      answers: ['library', 'post office'], wordBank: ['library', 'post office', 'playground', 'pool'], xp: 20,
+      definitions: { 'library': 'A library lends books.', 'post office': 'A post office helps people send letters.' },
+      clues: [
+        actionClue(0, 'What do we do at the first place?', 'borrow books', 'A library lends books.'),
+        actionClue(1, 'What do we do at the second place?', 'post letters', 'A post office helps people send letters.'),
+      ],
+    }],
+    p2: [{
+      id: 'ss-p2-intro', title: 'Our Block',
+      text: 'The people living next door are our ___. We take turns cleaning the shared space. Keeping it tidy is our ___.',
+      answers: ['neighbours', 'responsibility'], wordBank: ['neighbours', 'responsibility', 'visitors', 'reward'], xp: 25,
+      definitions: { 'neighbours': 'Neighbours live near us.', 'responsibility': 'A responsibility is something we have a duty to do.' },
+      clues: [
+        actionClue(0, 'Where do these people live?', 'next door', 'Neighbours live near us.'),
+        actionClue(1, 'Which words show a job that everyone shares?', 'take turns cleaning', 'A responsibility is something we have a duty to do.'),
+      ],
+    }],
     p3: [
       { id: 'ss-p3-01', title: 'Good Citizen', text: 'A responsible ___ follows rules and helps others. In school, we show ___ by listening and sharing.', answers: ['citizen', 'respect'], wordBank: ['citizen', 'respect', 'leader', 'traffic', 'noise'], xp: 32 },
       { id: 'ss-p3-02', title: 'Our Community', text: 'A ___ is a place where people live and work together. Community helpers provide useful ___.', answers: ['community', 'services'], wordBank: ['community', 'services', 'machines', 'signals', 'experiments'], xp: 32 },
