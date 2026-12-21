@@ -3,17 +3,21 @@ import { escapeHtml } from '../utils/escapeHtml.js';
 function review(row) {
   const correct = row.status === 'Correct';
   const clue = row.missedClue || row.clue;
-  const why = [row.whyWrong, row.whyRight].filter(Boolean);
+  // Label each explanation so a child knows which one is about their answer.
+  const why = [
+    ['Why wrong', row.whyWrong],
+    ['Why right', row.whyRight],
+  ].filter(([, text]) => text);
   const tip = row.examTip || row.nextStepPrompt;
   return `<details class="review-entry" ${correct ? '' : 'open'}>
  <summary>${correct ? '✓' : '↺'} Blank ${escapeHtml(row.blank)} · ${escapeHtml(row.studentAnswer)}${correct ? '' : ' → ' + escapeHtml(row.correctAnswer)}</summary>
  <p><strong>${escapeHtml(row.skillLabel)}</strong> · ${escapeHtml(row.passageTitle)}</p>
- ${clue && clue !== '—' ? `<p>Clue · <b>${escapeHtml(clue)}</b> ${escapeHtml(row.clueTypeLabel || '')}</p>` : ''}
- ${(why.length ? why : [row.explanation])
-   .filter(Boolean)
-   .map((text) => `<p>${escapeHtml(text)}</p>`)
+ ${clue && clue !== '—' ? `<p>${row.missedClue ? '<strong>Missed clue:</strong>' : 'Clue ·'} <strong>${escapeHtml(clue)}</strong> ${escapeHtml(row.clueTypeLabel || '')}</p>` : ''}
+ ${(why.length ? why : [['', row.explanation]])
+   .filter(([, text]) => text)
+   .map(([label, text]) => `<p>${label ? `<strong>${label}:</strong> ` : ''}${escapeHtml(text)}</p>`)
    .join('')}
- ${tip ? `<p><b>Next time</b> · ${escapeHtml(tip)}</p>` : ''}
+ ${tip ? `<p><strong>Next time</strong> · ${escapeHtml(tip)}</p>` : ''}
  </details>`;
 }
 

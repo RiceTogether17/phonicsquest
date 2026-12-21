@@ -33,8 +33,9 @@ function mergeVocabPassageBanks(baseMap = {}, extraMap = {}) {
   return merged;
 }
 
-const actionClue = (blankIndex, prompt, span, explanation) => ({
-  blankIndex, prompt, acceptableSpans: [span], partialSpans: [], clueType: 'action-clue', explanation,
+// partial: a nearby word that points the right way but is not the whole clue.
+const actionClue = (blankIndex, prompt, span, explanation, partial) => ({
+  blankIndex, prompt, acceptableSpans: [span], partialSpans: [partial], clueType: 'action-clue', explanation,
 });
 
 const baseVocabPassages = {
@@ -99,7 +100,7 @@ const baseVocabPassages = {
             clueType: 'action-clue',
             explanation: 'He "opened" a container and found a "sandwich" — this describes opening a "lunchbox", not a pencil case.',
           },
-          actionClue(2, 'Look ahead. What shows that Tom enjoyed the food?', 'loved every bite', 'Tom loved the taste. Yummy means very tasty.'),
+          actionClue(2, 'Look ahead. What shows that Tom enjoyed the food?', 'loved every bite', 'Tom loved the taste. Yummy means very tasty.', 'loved'),
         ],
         definitions: { hungry: 'needing food', lunchbox: 'a container for a meal', yummy: 'very tasty', sleepy: 'ready for sleep', 'pencil case': 'a holder for pens and pencils', awful: 'very bad' },
       },
@@ -111,9 +112,9 @@ const baseVocabPassages = {
         wordBank: ['ran', 'slide', 'happy', 'crawled', 'swing', 'angry'],
         xp: 20,
         clues: [
-          actionClue(0, 'Which word tells you the children wanted to be first?', 'raced', 'They raced on foot. They ran instead of crawling slowly.'),
-          actionClue(1, 'What did they do after climbing the steps?', 'slid down', 'You slide down a slide. A swing moves back and forth.'),
-          actionClue(2, 'What did their faces show?', 'laughed and smiled', 'Laughter and smiles show that the children felt happy.'),
+          actionClue(0, 'Which word tells you the children wanted to be first?', 'raced', 'They raced on foot. They ran instead of crawling slowly.', 'as fast as'),
+          actionClue(1, 'What did they do after climbing the steps?', 'slid down', 'You slide down a slide. A swing moves back and forth.', 'climbed the steps'),
+          actionClue(2, 'What did their faces show?', 'laughed and smiled', 'Laughter and smiles show that the children felt happy.', 'laughed'),
         ],
         definitions: { ran: 'moved quickly on foot', slide: 'a smooth slope to play on', happy: 'feeling glad', crawled: 'moved on hands and knees', swing: 'a hanging seat', angry: 'feeling cross' },
       },
@@ -122,9 +123,9 @@ const baseVocabPassages = {
         text: 'It was eight o’clock, just after breakfast. We sat down on our ___. Our teacher said, "Good ___, class." We felt ___. We were wide awake and ready to listen.',
         answers: ['seats', 'morning', 'alert'], wordBank: ['seats', 'morning', 'alert', 'shoes', 'night', 'sleepy'], xp: 20,
         clues: [
-          actionClue(0, 'What did the pupils do?', 'sat down', 'A seat is a place to sit. Shoes go on your feet.'),
-          actionClue(1, 'Which meal tells you the time of day?', 'breakfast', 'We normally eat breakfast in the morning.'),
-          actionClue(2, 'Look ahead. What tells you the pupils were not tired?', 'wide awake', 'Alert means awake and ready to pay attention.'),
+          actionClue(0, 'What did the pupils do?', 'sat down', 'A seat is a place to sit. Shoes go on your feet.', 'sat'),
+          actionClue(1, 'Which meal tells you the time of day?', 'breakfast', 'We normally eat breakfast in the morning.', 'eight o’clock'),
+          actionClue(2, 'Look ahead. What tells you the pupils were not tired?', 'wide awake', 'Alert means awake and ready to pay attention.', 'ready to listen'),
         ],
         definitions: {seats:'places to sit', morning:'the first part of the day',alert:'awake and paying attention', shoes:'things worn on your feet', night:'the dark part of the day', sleepy:'ready to fall asleep'},
       },

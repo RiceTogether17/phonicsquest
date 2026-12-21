@@ -27,9 +27,12 @@
 
 const LEVELS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
 
-/** The GrammarMaster expansion passages are copied into every level. */
-function atLevels(stem, clues) {
-  return Object.fromEntries(LEVELS.map((level) => [`gm-${level}-${stem}`, clues]));
+/**
+ * The GrammarMaster expansion passages are copied into the levels that
+ * teach the skill (every level unless `levels` says otherwise).
+ */
+function atLevels(stem, clues, levels = LEVELS) {
+  return Object.fromEntries(levels.map((level) => [`gm-${level}-${stem}`, clues]));
 }
 
 /** Pronouns: tap the person or thing the pronoun stands for. */
@@ -116,22 +119,22 @@ export const GRAMMAR_CLOZE_CLUES = {
     time(['since May','still'], 'Practice began in May and continues now. One goalkeeper has been practising.'),
     time(['By last Friday'], 'Use “had improved” for progress already made by a past point.'),
     time(['At noon yesterday'], 'One coach was in the middle of reviewing the recording.'),
-  ]),
+  ], ['p4', 'p5', 'p6']),
   ...atLevels('perfectContinuousTenses-3',[
     time(['Since January'], 'The diary began in January and continues now. Use “I have been keeping”.'),
     time(['By last Monday'], 'The entries were complete before a past point. Use “had completed”.'),
     time(['At noon that day'], 'The discussion was in progress then. Use “we were discussing”.'),
-  ]),
+  ], ['p4', 'p5', 'p6']),
   ...atLevels('conditionals-2',[
     signal('Which word introduces the condition?', ['If'], 'Use the simple present after “if” here. With “you”, use “review”.'),
     time(['tomorrow'], '“Will feel” predicts a future result.'),
     signal('What could lead to careless slips?', ['panic'], '“May lose” describes a possible consequence.'),
-  ]),
+  ], ['p3', 'p4', 'p5', 'p6']),
   ...atLevels('conditionals-3',[
     subject(['each class'], '“Each class” takes a singular verb. Use “uses” in this condition.'),
     time(['next term'], '“Will produce” predicts the result next term.'),
     signal('What action helps to conserve resources?', ['reusing bottles'], '“Can save” describes a possible benefit of reusing bottles.'),
-  ]),
+  ], ['p3', 'p4', 'p5', 'p6']),
 
   // ── Articles ───────────────────────────────────────────────────────────
   // Blanks 0 and 3 have inline clues in passages.js.

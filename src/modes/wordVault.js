@@ -484,7 +484,7 @@ function _renderLevelBrowser(catKey) {
         <span class="cloze-mode-label">Mode:</span>
         <button class="btn btn--ghost btn--sm ${_sessionMode === 'practice' ? 'is-active' : ''}" id="wv-mode-practice" aria-pressed="${_sessionMode === 'practice'}">Practice Mode</button>
         <button class="btn btn--ghost btn--sm ${_sessionMode === 'exam' ? 'is-active' : ''}" id="wv-mode-exam" aria-pressed="${_sessionMode === 'exam'}">Exam Mode</button>
-        <span class="cloze-mode-hint">${_sessionMode === 'practice' ? 'Find clues and get feedback as you go.' : 'Work independently. Check your answers at the end.'}</span>
+        <span class="cloze-mode-hint">${_sessionMode === 'practice' ? 'Find clues and get feedback as you go.' : 'No hints. Work on your own and check your answers at the end.'}</span>
       </div>
       <div class="wv-level-grid">`;
 

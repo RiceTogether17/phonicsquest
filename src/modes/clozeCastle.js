@@ -263,7 +263,7 @@ function _renderCategoryPicker(level) {
     <span class="cloze-mode-label">Mode:</span>
     <button class="btn btn--ghost btn--sm ${modeCfg.mode === 'practice' ? 'is-active' : ''}" id="cloze-mode-practice" aria-pressed="${modeCfg.mode === 'practice'}">Practice Mode</button>
     <button class="btn btn--ghost btn--sm ${modeCfg.mode === 'exam' ? 'is-active' : ''}" id="cloze-mode-exam" aria-pressed="${modeCfg.mode === 'exam'}">Exam Mode</button>
-    <span class="cloze-mode-hint">${modeCfg.mode === 'practice' ? 'Find clues and get feedback as you go.' : 'Work independently. Check your answers at the end.'}</span>
+    <span class="cloze-mode-hint">${modeCfg.mode === 'practice' ? 'Find clues and get feedback as you go.' : 'No hints. Work on your own and check your answers at the end.'}</span>
   </div>`;
 
   const totalAll = cats.reduce((s, c) => s + seedBreakdown(passages[level][c]).seeds, 0);
