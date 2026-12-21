@@ -1479,11 +1479,11 @@ const VOCAB_BUILDERS = {
         'heavily': '"Heavily" means with a loud thud. Judges take marks off for a heavy landing.',
         'roughly': '"Roughly" means in a hard, uncontrolled way. Judges do not give top marks for that.',
       }],
-      ['The children cheered ___ when the extra holiday was announced.', 'joyfully', ['sadly', 'quietly', 'bitterly'], {
-        'joyfully': '"Joyfully" is right — it means with great happiness. An extra holiday is good news.',
-        'sadly': '"Sadly" means unhappily. An extra holiday is good news.',
-        'quietly': '"Quietly" means with little noise. Cheering is loud.',
-        'bitterly': '"Bitterly" means with anger or hurt. Nobody is upset about an extra holiday.',
+      ['The children jumped ___, grinning and shouting with delight as their team won.', 'joyfully', ['sadly', 'silently', 'bitterly'], {
+        'joyfully': 'Grinning and shouting with delight show great happiness. Joyfully describes how they jumped.',
+        'sadly': 'Sadly suggests unhappiness, but the children were grinning with delight.',
+        'silently': 'Silently means without making a sound. The children were shouting.',
+        'bitterly': 'Bitterly suggests anger or disappointment. The team won and the children were delighted.',
       }],
       ['The knight fought ___, without a trace of fear, to defend the castle gates.', 'bravely', ['fearfully', 'timidly', 'nervously'], {
         'bravely': '"Bravely" is right — it means with courage. "Without a trace of fear" tells us he was brave.',

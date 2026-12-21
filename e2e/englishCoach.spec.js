@@ -22,6 +22,7 @@ function seed(page) {
         placementComplete: true,
         placementProfile: { readingBand: 'reader' },
         onboardingComplete: true,
+        srsSchedule: { contextinference__yummy: { dueAt: '2020-01-01', repetitions: 0 } },
       }),
     );
   });
@@ -35,9 +36,11 @@ async function enter(page, mode, width) {
   await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
   await page.locator('#btn-' + mode).click();
   const demo = page.locator('.screen.active .coach-demo');
-  await demo.locator('summary').click();
+  await demo.locator(':scope > summary').click();
   await expect(demo.locator('mark')).toBeVisible();
-  await demo.locator('summary').click();
+  await demo.locator('.demo-try label').first().click();
+  await expect(demo.locator('.demo-try [role="status"]:visible')).toHaveCount(1);
+  await demo.locator(':scope > summary').click();
 }
 for (const mode of ['grammar-mcq', 'vocab-mcq']) {
   test(mode + ' guided support stays open and highlights the thinking prompt', async ({ page }) => {
@@ -86,3 +89,62 @@ for (const vault of [true, false]) {
     await expect(page.locator('.passage-guide')).toContainText('0 filled');
   });
 }
+
+test('a missed grammar skill opens three new guided questions', async ({ page }) => {
+  await enter(page, 'grammar-mcq', 390);
+  await page.locator('.mcq-chooser__summary').click();
+  await page.locator('[data-scope-category=articles]').click();
+  await page.locator('#mcq-rule-start').click();
+  const seen = [];
+  for (let i = 0; i < 10; i++) {
+    seen.push(await page.locator('.coach-card .sfq-instruction').innerText());
+    await page.locator('[data-choice]').first().click();
+    if (!(await page.locator('.pt-choice--correct').count()))
+      await page.locator('[data-choice]:enabled').first().click();
+    await page.locator('#gmcq-next').click();
+  }
+  await expect(page.locator('.practice-report')).toContainText('First tries');
+  if (!(await page.locator('.practice-focus').count())) return;
+  await page.locator('.practice-focus').click();
+  await page.locator('#mcq-rule-start').click();
+  await expect(page.locator('.coach-tip')).toBeVisible();
+  await expect(page.locator('.sfq-progress')).toHaveText('1/3');
+  expect(seen).not.toContain(await page.locator('.coach-card .sfq-instruction').innerText());
+});
+
+test('Word Vault keeps the initial result after teach-back and lets the pupil write a new sentence', async ({
+  page,
+}) => {
+  await enter(page, 'word-vault', 390);
+  await page.locator('.word-shelf > summary').click();
+  await page.locator('.shelf-list details').filter({ hasText: 'yummy' }).locator('summary').click();
+  await page.locator('[data-vault-card]').first().click();
+  await page.locator('#wv-rule-skip').click();
+  await page.locator('#wv-read-first').click();
+  await page.locator('#scan-task-skip,#clue-skip-btn').first().waitFor();
+  if (await page.locator('#scan-task-skip').isVisible())
+    await page.locator('#scan-task-skip').click();
+  const pick = async (word) =>
+    page.locator('#wv-bank').getByRole('button', { name: word, exact: true }).click();
+  for (const word of ['sleepy', 'lunchbox', 'yummy']) {
+    await page.locator('#clue-skip-btn').click();
+    await expect(page.locator('.passage-evidence')).toBeVisible();
+    await pick(word);
+  }
+  await page.locator('#wv-check').click();
+  await expect(page.locator('.coach-retry-note')).toContainText('blank 1');
+  await page.locator('#wv-check').click();
+  await page.locator('#cloze-answer-review-next').click();
+  await page.locator('#wv-tb-got-it').click();
+  await expect(page.locator('[data-blank="0"]')).toHaveAttribute('aria-pressed', 'true');
+  for (const word of ['hungry', 'lunchbox', 'yummy']) await pick(word);
+  await page.locator('#wv-check').click();
+  await page.locator('#cloze-answer-review-next').click();
+  await page.locator('#wv-explanation-next').click();
+  const done = page.locator('#wv-sentence-similar');
+  await expect(done).toBeDisabled();
+  await page.locator('#wv-sentence-input').fill('My birthday cake was yummy.');
+  await expect(done).toBeEnabled();
+  await done.click();
+  await expect(page.locator('.wv-complete-score').first()).toContainText('2 / 3');
+});

@@ -48,6 +48,9 @@ const SNAPSHOT_FIELDS = [
   'explain',
   'optionExplanations',
   'clueWords',
+  'agreementCue',
+  'underline',
+  'taskInstruction',
   'reasoning',
   'contextType',
 ];

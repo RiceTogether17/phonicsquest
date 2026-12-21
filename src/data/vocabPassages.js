@@ -33,6 +33,11 @@ function mergeVocabPassageBanks(baseMap = {}, extraMap = {}) {
   return merged;
 }
 
+// partial: a nearby word that points the right way but is not the whole clue.
+const actionClue = (blankIndex, prompt, span, explanation, partial) => ({
+  blankIndex, prompt, acceptableSpans: [span], partialSpans: [partial], clueType: 'action-clue', explanation,
+});
+
 const baseVocabPassages = {
   // ── CONTEXT INFERENCE ──────────────────────────────────────────────────────
   contextInference: {
@@ -74,18 +79,18 @@ const baseVocabPassages = {
       {
         id: 'ci-p1-02',
         title: 'Lunchtime',
-        text: 'It was time to eat. Tom was very ___. He opened his ___ and took out a sandwich. The food was ___.',
+        text: 'Tom could hear his tummy rumble. He was very ___. He opened his ___ and took out a sandwich. The food was ___. He loved every bite.',
         answers: ['hungry', 'lunchbox', 'yummy'],
-        wordBank: ['hungry', 'lunchbox', 'yummy', 'sleepy', 'pencil case', 'ugly'],
+        wordBank: ['hungry', 'lunchbox', 'yummy', 'sleepy', 'pencil case', 'awful'],
         xp: 20,
         clues: [
           {
             blankIndex: 0,
-            prompt: 'Find the clue that tells you how Tom felt about food at this moment.',
-            acceptableSpans: ['time to eat'],
-            partialSpans: ['eat'],
+            prompt: 'What sound did Tom hear?',
+            acceptableSpans: ['tummy rumble'],
+            partialSpans: ['hear'],
             clueType: 'action-clue',
-            explanation: '"It was time to eat" tells us Tom was about to have a meal — when you are ready to eat, you feel "hungry".',
+            explanation: 'A rumbling tummy can mean that Tom needs to eat. He feels hungry.',
           },
           {
             blankIndex: 1,
@@ -95,17 +100,35 @@ const baseVocabPassages = {
             clueType: 'action-clue',
             explanation: 'He "opened" a container and found a "sandwich" — this describes opening a "lunchbox", not a pencil case.',
           },
+          actionClue(2, 'Look ahead. What shows that Tom enjoyed the food?', 'loved every bite', 'Tom loved the taste. Yummy means very tasty.', 'loved'),
         ],
+        definitions: { hungry: 'needing food', lunchbox: 'a container for a meal', yummy: 'very tasty', sleepy: 'ready for sleep', 'pencil case': 'a holder for pens and pencils', awful: 'very bad' },
       },
       {
         id: 'ci-p1-03',
         title: 'At the Park',
-        text: 'The children ___ to the playground after school. They went down the ___ and played on the swings. They were very ___.',
+        text: 'The children raced to the playground on foot. They ___ as fast as they could. They climbed the steps and slid down the ___. They were very ___. They laughed and smiled.',
         answers: ['ran', 'slide', 'happy'],
-        wordBank: ['ran', 'slide', 'happy', 'slept', 'table', 'angry'],
+        wordBank: ['ran', 'slide', 'happy', 'crawled', 'swing', 'angry'],
         xp: 20,
+        clues: [
+          actionClue(0, 'Which word tells you the children wanted to be first?', 'raced', 'They raced on foot. They ran instead of crawling slowly.', 'as fast as'),
+          actionClue(1, 'What did they do after climbing the steps?', 'slid down', 'You slide down a slide. A swing moves back and forth.', 'climbed the steps'),
+          actionClue(2, 'What did their faces show?', 'laughed and smiled', 'Laughter and smiles show that the children felt happy.', 'laughed'),
+        ],
+        definitions: { ran: 'moved quickly on foot', slide: 'a smooth slope to play on', happy: 'feeling glad', crawled: 'moved on hands and knees', swing: 'a hanging seat', angry: 'feeling cross' },
       },
-      { id: 'ci-p1-04', title: 'Classroom Morning', text: 'The bell rang and everyone hurried to their ___. Our teacher smiled and said, "Good ___, class." We felt ready and ___.', answers: ['seats', 'morning', 'alert'], wordBank: ['seats', 'morning', 'alert', 'shoes', 'night', 'sleepy'], xp: 20 },
+      {
+        id: 'ci-p1-04', title: 'Classroom Morning',
+        text: 'It was eight o’clock, just after breakfast. We sat down on our ___. Our teacher said, "Good ___, class." We felt ___. We were wide awake and ready to listen.',
+        answers: ['seats', 'morning', 'alert'], wordBank: ['seats', 'morning', 'alert', 'shoes', 'night', 'sleepy'], xp: 20,
+        clues: [
+          actionClue(0, 'What did the pupils do?', 'sat down', 'A seat is a place to sit. Shoes go on your feet.', 'sat'),
+          actionClue(1, 'Which meal tells you the time of day?', 'breakfast', 'We normally eat breakfast in the morning.', 'eight o’clock'),
+          actionClue(2, 'Look ahead. What tells you the pupils were not tired?', 'wide awake', 'Alert means awake and ready to pay attention.', 'ready to listen'),
+        ],
+        definitions: {seats:'places to sit', morning:'the first part of the day',alert:'awake and paying attention', shoes:'things worn on your feet', night:'the dark part of the day', sleepy:'ready to fall asleep'},
+      },
     ],
     p2: [
       {

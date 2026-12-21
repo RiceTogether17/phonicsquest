@@ -27,9 +27,12 @@
 
 const LEVELS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
 
-/** The GrammarMaster expansion passages are copied into every level. */
-function atLevels(stem, clues) {
-  return Object.fromEntries(LEVELS.map((level) => [`gm-${level}-${stem}`, clues]));
+/**
+ * The GrammarMaster expansion passages are copied into the levels that
+ * teach the skill (every level unless `levels` says otherwise).
+ */
+function atLevels(stem, clues, levels = LEVELS) {
+  return Object.fromEntries(levels.map((level) => [`gm-${level}-${stem}`, clues]));
 }
 
 /** Pronouns: tap the person or thing the pronoun stands for. */
@@ -82,7 +85,57 @@ const ALREADY = 'Tap the word that tells you this already happened.';
 const WHEN = 'Tap the words that tell you when this was happening.';
 
 /** Cloze Castle — keyed by `passages.js` / `passagesExtra` seed ids. */
+const signal = (prompt, acceptableSpans, explanation) => ({
+  prompt, acceptableSpans, explanation, partialSpans: [], clueType: 'context-signal',
+});
+
 export const GRAMMAR_CLOZE_CLUES = {
+  'g-p2-pos-01': [
+    standsFor(['Ali','He'], 'The robot belongs to Ali. Put “his” before the word robot.'),
+    signal('Who is the teacher asking?', ['Ali'], 'The teacher is speaking to Ali. “Yours” means “your robot”.'),
+    signal('Who is speaking in the last sentence?', ['Ali','replied'], 'Ali owns the robot. When he speaks, he calls it “mine”.'),
+  ],
+  'g-p4-comp-01': [
+    signal('What tells us about the size of the hall?', ['twice as many people'], 'The hall has room for more people. Compare two halls with “larger”.'),
+    signal('Which two words describe the flavour?', ['tastes better'], 'The better taste makes the soup more delicious.'),
+    signal('Which detail tells us about sound?', ['less noise'], 'A place with less noise is quieter.'),
+  ],
+  'g-p4-comp-02': [
+    signal('Which words tell you how the writer rated swimming?', ['higher score'], 'A higher score shows that the writer rated swimming as better.'),
+    signal('What shows that learning badminton took less effort here?', ['less time'], 'The writer learnt badminton faster and found it easier.'),
+    signal('Which words tell us how many people chose football?', ['More pupils'], 'More pupils chose football, so it was more popular in this class.'),
+  ],
+  ...atLevels('modals-2',[
+    signal('Which word shows that sharing is allowed?', ['permission'], '“Can” gives permission. It does not make sharing a duty.'),
+    signal('Which words show that checking is good advice?', ['optional but wise'], '“Should” gives advice. Checking is sensible, but optional.'),
+    signal('Which words show that Friday is a firm limit?', ['strict deadline'], 'The deadline is a rule. “Must” expresses a requirement.'),
+  ]),
+  ...atLevels('modals-3',[
+    signal('What kind of help does the teacher offer?', ['advice'], 'Use “should” for the action the teacher recommends.'),
+    signal('What tells you that pushing breaks a rule?', ['strictly forbidden'], '“Must not” tells us that an action is forbidden.'),
+    signal('Which word tells us the monitors are allowed to help?', ['permission'], '“Can” tells us the monitors have permission.'),
+  ]),
+  ...atLevels('perfectContinuousTenses-2',[
+    time(['since May','still'], 'Practice began in May and continues now. One goalkeeper has been practising.'),
+    time(['By last Friday'], 'Use “had improved” for progress already made by a past point.'),
+    time(['At noon yesterday'], 'One coach was in the middle of reviewing the recording.'),
+  ], ['p4', 'p5', 'p6']),
+  ...atLevels('perfectContinuousTenses-3',[
+    time(['Since January'], 'The diary began in January and continues now. Use “I have been keeping”.'),
+    time(['By last Monday'], 'The entries were complete before a past point. Use “had completed”.'),
+    time(['At noon that day'], 'The discussion was in progress then. Use “we were discussing”.'),
+  ], ['p4', 'p5', 'p6']),
+  ...atLevels('conditionals-2',[
+    signal('Which word introduces the condition?', ['If'], 'Use the simple present after “if” here. With “you”, use “review”.'),
+    time(['tomorrow'], '“Will feel” predicts a future result.'),
+    signal('What could lead to careless slips?', ['panic'], '“May lose” describes a possible consequence.'),
+  ], ['p3', 'p4', 'p5', 'p6']),
+  ...atLevels('conditionals-3',[
+    subject(['each class'], '“Each class” takes a singular verb. Use “uses” in this condition.'),
+    time(['next term'], '“Will produce” predicts the result next term.'),
+    signal('What action helps to conserve resources?', ['reusing bottles'], '“Can save” describes a possible benefit of reusing bottles.'),
+  ], ['p3', 'p4', 'p5', 'p6']),
+
   // ── Articles ───────────────────────────────────────────────────────────
   // Blanks 0 and 3 have inline clues in passages.js.
   'g-p1-art-01': [

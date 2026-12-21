@@ -1,4 +1,11 @@
-import { blankTarget, draftText, passageGuide, markTarget, retryBlanks } from './passageCoach.js';
+import {
+  tappedSpan,
+  blankTarget,
+  draftText,
+  passageGuide,
+  markTarget,
+  retryBlanks,
+} from './passageCoach.js';
 import { strategy, modelLesson } from './englishCoach.js';
 /**
  * PhonicsQuest – Word Vault Quest 🔑
@@ -75,7 +82,13 @@ import { getTopWeakSkills, recordWeakSkills } from './clozeCompletionTracker.js'
 import { KNOWN_PREFIXES_EXTENDED, KNOWN_SUFFIXES_EXTENDED } from '../data/words.js';
 import { getTopMasteryGaps, recordMasteryAttempt, summariseMasteryGap } from './masteryMap.js';
 import { getActiveProfile } from '../modules/profiles.js';
-import { scheduleWord, getDueCount } from '../modules/srsScheduler.js';
+import {
+  recordVaultWords,
+  modelSentence as sentenceFor,
+  validExample,
+  vaultShelf,
+  shelfHtml,
+} from './vaultReview.js';
 
 // ── Module state ───────────────────────────────────────────────────────────
 
@@ -96,6 +109,7 @@ let _keyHandler = null;
 // ── Clue-mode state ────────────────────────────────────────────────────────
 
 let _activeBlankIndex = -1;
+let _matchedSpans = {};
 let _clueResults = {};
 let _hintLevel = 0;
 let _bankLocked = false;
@@ -132,6 +146,7 @@ let _affixWrongAttempts = {};
 let _affixParts = [];
 
 // Wrong-attempt counter per passage — resets each new passage
+let _firstSubmission = true;
 let _passageWrongCount = 0;
 
 let _readFirstAcknowledged = false;
@@ -345,7 +360,7 @@ function _renderCategoryBrowser() {
 
   const levelLabel = _getProfileLevelLabel();
 
-  const dueCount = getDueCount();
+  const shelf = vaultShelf(vocabPassages, _getProfileLevelKey(), store.get('srsSchedule') || {});
 
   let html = '<div class="wv-browser">';
   html += `<div class="wv-level-context-banner" aria-live="polite">
@@ -353,9 +368,7 @@ function _renderCategoryBrowser() {
   </div>`;
   html +=
     '<p class="coach-intro">Read beyond the gap. Find the meaning.</p>' + modelLesson('vault');
-  if (dueCount > 0) {
-    html += `<div class="wv-srs-due-badge" aria-live="polite">📅 ${dueCount} word${dueCount === 1 ? '' : 's'} due for review</div>`;
-  }
+  html += shelfHtml(shelf);
   html += '<div class="wv-cat-grid">';
 
   const keys = Object.keys(VOCAB_CATEGORIES);
@@ -427,6 +440,15 @@ function _renderCategoryBrowser() {
   </div>`;
   _container.innerHTML = html;
 
+  _container.querySelectorAll('[data-vault-card]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const card = shelf[Number(btn.dataset.vaultCard)];
+      _currentCat = card.cat;
+      _currentLevel = _getProfileLevelKey();
+      _sessionMode = 'practice';
+      _startPassage(_currentCat, _currentLevel, card);
+    }),
+  );
   _container.querySelectorAll('.wv-cat-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       _currentCat = btn.dataset.cat;
@@ -462,7 +484,7 @@ function _renderLevelBrowser(catKey) {
         <span class="cloze-mode-label">Mode:</span>
         <button class="btn btn--ghost btn--sm ${_sessionMode === 'practice' ? 'is-active' : ''}" id="wv-mode-practice" aria-pressed="${_sessionMode === 'practice'}">Practice Mode</button>
         <button class="btn btn--ghost btn--sm ${_sessionMode === 'exam' ? 'is-active' : ''}" id="wv-mode-exam" aria-pressed="${_sessionMode === 'exam'}">Exam Mode</button>
-        <span class="cloze-mode-hint">${_sessionMode === 'practice' ? 'Find clues and get feedback as you go.' : 'Work independently. Check your answers at the end.'}</span>
+        <span class="cloze-mode-hint">${_sessionMode === 'practice' ? 'Find clues and get feedback as you go.' : 'No hints. Work on your own and check your answers at the end.'}</span>
       </div>
       <div class="wv-level-grid">`;
 
@@ -517,7 +539,9 @@ function _renderLevelBrowser(catKey) {
 
 // ── Passage flow ───────────────────────────────────────────────────────────
 
-function _startPassage(catKey, level) {
+let _reviewWord = null;
+function _startPassage(catKey, level, card = null) {
+  _reviewWord = card?.word;
   const passageList = (vocabPassages[catKey] || {})[level] || [];
   if (!passageList.length) return;
 
@@ -561,6 +585,13 @@ function _startPassage(catKey, level) {
     }
   }
 
+  if (card) {
+    const options = passageList.filter(
+      (p) => p.answers.includes(card.word) && practiceSeedId(p) !== practiceSeedId(card.passage),
+    );
+    _passage =
+      options.find((p) => !doneSeeds.includes(practiceSeedId(p))) || options[0] || card.passage;
+  }
   // Show rule card before the passage in practice mode.
   if (_sessionMode !== 'exam') {
     _renderVaultRuleCard(_currentCat, () => _initPassage(_passage));
@@ -575,6 +606,7 @@ function _initPassage(passage) {
   _blankFills = round.blankFills;
   _affixWrongAttempts = {};
   _affixParts = [];
+  _firstSubmission = true;
   _passageWrongCount = 0;
 
   if (_isAffixMode(passage)) {
@@ -597,6 +629,7 @@ function _initPassage(passage) {
   }
 
   // Reset clue state
+  _matchedSpans = {};
   _clueResults = {};
   _hintLevel = 0;
   _weakAttempts = 0;
@@ -725,7 +758,7 @@ function _renderPassage(passage) {
 
       ${inClueMode ? _buildClueHuntPanel(passage) : ''}
 
-      ${passageGuide({ passage, category: _currentCat, fills: _blankFills, target: _target, locked: inClueMode, exam: _sessionMode === 'exam', vault: true, affix: _isAffixMode(passage), results: _clueResults })}
+      ${passageGuide({ passage, category: _currentCat, fills: _blankFills, target: _target, locked: inClueMode, exam: _sessionMode === 'exam', vault: true, affix: _isAffixMode(passage), spans: _matchedSpans, results: _clueResults })}
       ${showLegend ? '<div class="wv-pos-legend">POS: <span class="pos-noun">Noun</span><span class="pos-verb">Verb</span><span class="pos-adjective">Adjective</span><span class="pos-adverb">Adverb</span></div>' : ''}
 
       <div class="wv-passage-text" id="wv-passage-text" aria-live="polite"></div>
@@ -953,6 +986,7 @@ function _handleClueWordTap(tappedWord, passage) {
   });
 
   if (result === 'strong' || result === 'partial') {
+    _matchedSpans[_activeBlankIndex] = tappedSpan(clueData, tappedWord);
     _clueResults[_activeBlankIndex] = result;
     audio.playSfx(result === 'strong' ? 'correct' : 'pop');
     _unlockBankAfterClue(passage, result);
@@ -1156,11 +1190,6 @@ function _getActiveClueData(passage) {
   return passage.clues.find((c) => c.blankIndex === _activeBlankIndex) || null;
 }
 
-function _getClueDataForBlank(passage, blankIndex) {
-  if (!passage.clues) return null;
-  return passage.clues.find((c) => c.blankIndex === blankIndex) || null;
-}
-
 function _getVocabSkillLabel() {
   if (_currentCat === 'synonymContrast') return 'synonym';
   if (_currentCat === 'collocationCloze') return 'collocation';
@@ -1173,7 +1202,7 @@ function _getVocabSkillLabel() {
 function _buildVocabReviewRows(passage, userAnswers) {
   const fallbackSkill = _currentCat === 'collocationCloze' ? 'collocation' : 'vocabularyInContext';
   return passage.answers.map((correctAnswer, idx) => {
-    const clue = _getClueDataForBlank(passage, idx);
+    const clue = huntableClue(passage, idx);
     const meta = getBlankSkillMeta(passage, idx);
     const skillTag = normaliseSkillTag(meta.primarySkill || passage.skillTag || fallbackSkill);
     const chosen = userAnswers[idx] || '';
@@ -1195,7 +1224,7 @@ function _buildVocabReviewRows(passage, userAnswers) {
       (passage.wrongOptionTraps || []).find((t) => t.option === chosen)?.reason ||
       meta.wrongOptionTraps?.[chosen];
 
-    const explanationParts = [simpleMeaning];
+    const explanationParts = [clue?.explanation || simpleMeaning];
     if (trapReason) explanationParts.push(`Trap check: ${trapReason}`);
     else explanationParts.push('Choose the word that matches the clue meaning.');
 
@@ -1212,7 +1241,11 @@ function _buildVocabReviewRows(passage, userAnswers) {
       skillTag,
       skillLabel: getSkillLabel(skillTag),
       clueTypeLabel: getClueTypeLabel(meta.clueType || clue?.clueType || passage.clueType),
-      clue: clue?.acceptableSpans?.[0] || (passage.hints || [])[idx] || 'Look near this blank.',
+      clue:
+        _matchedSpans[idx] ||
+        clue?.acceptableSpans?.[0] ||
+        (passage.hints || [])[idx] ||
+        'Look near this blank.',
       explanation: explanationParts.join(' '),
       nextStepPrompt: nextStepParts.join(' '),
       whyWrong: why?.whyWrong,
@@ -1255,70 +1288,87 @@ function _checkPassage(passage) {
       (_currentCat === 'collocationCloze' ? 'collocation' : 'vocabularyInContext'),
   );
 
-  _sessionTotal++;
-  const weakMap = recordWeakSkills({
-    storageKey: 'wvWeakSkills',
-    level: String(_currentLevel).toUpperCase(),
-    skills: passage.answers.map(() => skillTag),
-    wrongSkillSet: new Set(allCorrect ? [] : [skillTag]),
-    current: store.get('wvWeakSkills') || {},
-  });
-  store.set('wvWeakSkills', weakMap);
-
-  let masteryMap = store.get('masteryMap') || {};
   const vocabRows = _buildVocabReviewRows(passage, userAnswers);
-  // First submission only — a retry of the same blanks is the child working
-  // on the slip, not repeating it.
-  if (_passageWrongCount === 0) {
-    recordMisconceptionsFromReview(vocabRows, { mode: 'wordVault' });
-  }
-  const vaultLevel = String(_currentLevel).toUpperCase();
-  vocabRows.forEach((row, idx) => {
-    const meta = getBlankSkillMeta(passage, idx);
-    const wasWrong = row.status !== 'Correct';
-    const skillKey = meta.primarySkill || skillTag;
-    if (!_sessionSkillStats[skillKey]) {
-      _sessionSkillStats[skillKey] = {
-        correct: 0,
-        total: 0,
-        label: row.skillLabel || getSkillLabel(skillKey),
-        lastWrongExamples: [],
-      };
-    }
-    const stat = _sessionSkillStats[skillKey];
-    stat.total += 1;
-    if (!wasWrong) stat.correct += 1;
-    else if (row.correctAnswer && stat.lastWrongExamples.length < 3) {
-      stat.lastWrongExamples.push(row.correctAnswer);
-    }
-    masteryMap = recordMasteryAttempt({
-      mode: 'wordVault',
-      level: vaultLevel,
-      category: _currentCat,
-      skill: skillKey,
-      clueType: meta.clueType,
-      wasWrong,
-      example: wasWrong
-        ? {
-            passageId: passage.id,
-            blankIndex: idx,
-            chosen: row.studentAnswer,
-            correct: row.correctAnswer,
-            clueType: meta.clueType,
-          }
-        : null,
-      current: masteryMap,
-    });
-  });
-  store.set('masteryMap', masteryMap);
-
-  userAnswers.forEach((ans, i) =>
-    _recordVocabPerformance(passage.answers[i], isBlankAnswerCorrect(passage, i, ans)),
-  );
-
-  if (modeCfg.showFinalReviewOnly) {
+  // One measurement per passage. Retries and teach-back practise the same blanks.
+  if (_firstSubmission) {
+    _firstSubmission = false;
     _sessionBlankCorrect = blankCorrect;
     _sessionBlankTotal = blankTotal;
+
+    recordVaultWords(_currentCat, passage.answers, (i) =>
+      isBlankAnswerCorrect(passage, i, userAnswers[i]),
+    );
+    if (!modeCfg.showFinalReviewOnly) {
+      questMastery.recordAttempt({
+        quest: 'wordVault',
+        skill: _currentCat,
+        correct: allCorrect,
+        responseMs: null,
+        level: _currentLevel,
+      });
+      questMastery.updateSkill('wordVault', _currentCat, allCorrect);
+    }
+    _sessionTotal++;
+    const weakMap = recordWeakSkills({
+      storageKey: 'wvWeakSkills',
+      level: String(_currentLevel).toUpperCase(),
+      skills: passage.answers.map(() => skillTag),
+      wrongSkillSet: new Set(allCorrect ? [] : [skillTag]),
+      current: store.get('wvWeakSkills') || {},
+    });
+    store.set('wvWeakSkills', weakMap);
+
+    let masteryMap = store.get('masteryMap') || {};
+
+    // First submission only — a retry of the same blanks is the child working
+    // on the slip, not repeating it.
+
+    recordMisconceptionsFromReview(vocabRows, { mode: 'wordVault' });
+    const vaultLevel = String(_currentLevel).toUpperCase();
+    vocabRows.forEach((row, idx) => {
+      const meta = getBlankSkillMeta(passage, idx);
+      const wasWrong = row.status !== 'Correct';
+      const skillKey = meta.primarySkill || skillTag;
+      if (!_sessionSkillStats[skillKey]) {
+        _sessionSkillStats[skillKey] = {
+          correct: 0,
+          total: 0,
+          label: row.skillLabel || getSkillLabel(skillKey),
+          lastWrongExamples: [],
+        };
+      }
+      const stat = _sessionSkillStats[skillKey];
+      stat.total += 1;
+      if (!wasWrong) stat.correct += 1;
+      else if (row.correctAnswer && stat.lastWrongExamples.length < 3) {
+        stat.lastWrongExamples.push(row.correctAnswer);
+      }
+      masteryMap = recordMasteryAttempt({
+        mode: 'wordVault',
+        level: vaultLevel,
+        category: _currentCat,
+        skill: skillKey,
+        clueType: meta.clueType,
+        wasWrong,
+        example: wasWrong
+          ? {
+              passageId: passage.id,
+              blankIndex: idx,
+              chosen: row.studentAnswer,
+              correct: row.correctAnswer,
+              clueType: meta.clueType,
+            }
+          : null,
+        current: masteryMap,
+      });
+    });
+    store.set('masteryMap', masteryMap);
+
+    userAnswers.forEach((ans, i) =>
+      _recordVocabPerformance(passage.answers[i], isBlankAnswerCorrect(passage, i, ans)),
+    );
+  }
+  if (modeCfg.showFinalReviewOnly) {
     _sessionReviewRows.push(
       ...vocabRows
         .filter((r) => r.status !== 'Correct')
@@ -1354,7 +1404,7 @@ function _checkPassage(passage) {
     audio.playSfx('correct');
     mascot.celebrate(false);
 
-    const accPercent = Math.round((blankCorrect / Math.max(1, blankTotal)) * 100);
+    const accPercent = Math.round((_sessionBlankCorrect / Math.max(1, blankTotal)) * 100);
     const stars = getWordVaultStars({ accuracy: accPercent, hintsUsed: _sessionHintsUsed });
     if (passage.id) {
       const tracked = recordWordVaultCompletion({
@@ -1371,31 +1421,16 @@ function _checkPassage(passage) {
       store.set('wvqCompleted', tracked.nextCompleted);
     }
 
-    questMastery.recordAttempt({
-      quest: 'wordVault',
-      skill: _currentCat,
-      correct: true,
-      // Audit finding 26: was a literal 1500. A Word Vault passage is several
-      // blanks answered over time, not one response, and the parent
-      // dashboard averages this into "Avg response".
-      responseMs: null,
-      level: _currentLevel,
-    });
-    questMastery.updateSkill('wordVault', _currentCat, true);
-
     document
       .querySelectorAll('.wv-blank--filled')
       .forEach((b) => b.classList.add('wv-blank--correct'));
 
-    _sessionBlankCorrect = blankCorrect;
-    _sessionBlankTotal = blankTotal;
-
     // In practice mode, wrap _showComplete with the sentence step.
     const _advanceToComplete = () => {
       if (_sessionMode === 'practice') {
-        _showSentenceStep(passage, () => _showComplete({ blankCorrect, blankTotal }));
+        _showSentenceStep(passage, () => _showComplete());
       } else {
-        _showComplete({ blankCorrect, blankTotal });
+        _showComplete();
       }
     };
 
@@ -1417,15 +1452,6 @@ function _checkPassage(passage) {
     });
   } else {
     audio.playSfx('wrong');
-    questMastery.recordAttempt({
-      quest: 'wordVault',
-      skill: _currentCat,
-      correct: false,
-      // As above — was a literal 2000.
-      responseMs: null,
-      level: _currentLevel,
-    });
-    questMastery.updateSkill('wordVault', _currentCat, false);
     document.querySelectorAll('.wv-blank--filled').forEach((b, i) => {
       const ans = userAnswers[i] || '';
       b.classList.toggle('wv-blank--wrong', !isBlankAnswerCorrect(passage, i, ans));
@@ -1444,18 +1470,12 @@ function _checkPassage(passage) {
     }
 
     if (_passageWrongCount >= 2) {
-      _showFeedback("❌ Let's review the mistakes first.", false);
-      setTimeout(() => {
-        document
-          .querySelectorAll('.wv-blank--wrong')
-          .forEach((b) => b.classList.remove('wv-blank--wrong'));
-        showAnswerReviewPanel({
-          host: _container.querySelector('.wv-game'),
-          title: 'Review Mistakes',
-          rows: _buildVocabReviewRows(passage, userAnswers),
-          onContinue: () => _showVaultTeachBackOverlay(passage),
-        });
-      }, 800);
+      showAnswerReviewPanel({
+        host: _container.querySelector('.wv-game'),
+        title: 'Review Mistakes',
+        rows: _buildVocabReviewRows(passage, userAnswers),
+        onContinue: () => _showVaultTeachBackOverlay(passage),
+      });
     } else {
       retryBlanks(
         _container,
@@ -1542,8 +1562,7 @@ function _showVaultTeachBackOverlay(passage) {
     });
     _blankFills.fill(null);
     _passageWrongCount = 0;
-    _renderText(passage);
-    _renderBank(passage);
+    _selectBlank(passage, 0);
     const fb = document.getElementById('wv-feedback');
     if (fb) fb.hidden = true;
   });
@@ -1557,7 +1576,8 @@ function _showClueExplanation(passage, onContinue) {
   if (!_container) return;
 
   const primaryClue = passage.clues.find((c) => !c.generated);
-  const clueSpan = (primaryClue.acceptableSpans || [])[0] || '';
+  const clueSpan =
+    _matchedSpans[primaryClue.blankIndex] || (primaryClue.acceptableSpans || [])[0] || '';
   const playerResult = _clueResults[primaryClue.blankIndex] || 'weak';
   const { cssClass } = clueResultFeedback(playerResult);
 
@@ -1585,13 +1605,6 @@ function _showClueExplanation(passage, onContinue) {
     overlay.remove();
     onContinue();
   });
-
-  setTimeout(() => {
-    if (document.getElementById('wv-explanation-overlay')) {
-      overlay.remove();
-      onContinue();
-    }
-  }, 4000);
 }
 
 function _showMorphologySummary(passage, onContinue) {
@@ -1659,51 +1672,13 @@ function _getSentenceTargetWord(passage) {
   return withDef || answers[0] || null;
 }
 
-/**
- * Build a model sentence fragment from the passage text for the target word.
- * Finds the sentence in the passage that contains the blank corresponding to
- * the target word, then returns it with the blank filled.
- */
-function _getModelSentence(passage, targetWord) {
-  const answers = passage.answers || [];
-  const blankIndex = answers.indexOf(targetWord);
-  if (blankIndex === -1) return `Use "${targetWord}" in a complete sentence.`;
-
-  // Split on ___ and reconstruct the surrounding sentence
-  const parts = (passage.text || '').split('___');
-  if (blankIndex >= parts.length - 1) return `Use "${targetWord}" in a complete sentence.`;
-
-  // Grab the text segment that spans the blank
-  const before = parts[blankIndex];
-  const after = parts[blankIndex + 1];
-
-  // Find the start of the sentence containing the blank
-  const sentenceStartMatch = before.match(/(?:^|[.!?]\s+)([^.!?]*)$/s);
-  const sentenceBefore = sentenceStartMatch ? sentenceStartMatch[1] : before.slice(-60);
-
-  // Find the end of the sentence after the blank
-  const sentenceEndMatch = after.match(/^([^.!?]*[.!?])/s);
-  const sentenceAfter = sentenceEndMatch ? sentenceEndMatch[1] : after.slice(0, 60);
-
-  const model = `${sentenceBefore.trimStart()}${targetWord}${sentenceAfter}`.trim();
-  return model || `Use "${targetWord}" in a complete sentence.`;
-}
-
-/**
- * Show the "Use it in a sentence" intermediate screen.
- * Only called in practice mode. Calls scheduleWord() on self-assessment or skip,
- * then invokes onContinue.
- *
- * @param {object} passage     - current passage object
- * @param {function} onContinue - called after the step resolves
- */
 function _showSentenceStep(passage, onContinue) {
   if (!_container) {
     onContinue();
     return;
   }
 
-  const targetWord = _getSentenceTargetWord(passage);
+  const targetWord = _reviewWord || _getSentenceTargetWord(passage);
   if (!targetWord) {
     onContinue();
     return;
@@ -1711,9 +1686,7 @@ function _showSentenceStep(passage, onContinue) {
 
   const defs = passage.definitions || {};
   const definition = defs[targetWord] || 'Use the sentence context to understand this word.';
-  const modelSentence = _getModelSentence(passage, targetWord);
-  const wordId = `${_currentCat}__${targetWord}`.toLowerCase().replace(/\s+/g, '_');
-
+  const modelSentence = sentenceFor(passage, targetWord);
   const existing = document.getElementById('wv-sentence-step-overlay');
   if (existing) existing.remove();
 
@@ -1723,7 +1696,7 @@ function _showSentenceStep(passage, onContinue) {
   overlay.innerHTML = `
     <div class="clue-explanation-card wv-sentence-step">
       <p class="clue-explanation-title">📝 Use the word in a sentence!</p>
-      <p class="clue-explanation-text">Making your own sentence with a new word is the best way to remember it.</p>
+      <p class="clue-explanation-text">Try a different place, person or event. Keep the meaning of the word.</p>
       <div class="clue-explanation-body">
         <p class="wv-sentence-step__word">Word: <strong>${escapeHtml(targetWord)}</strong></p>
         <p class="wv-sentence-step__meaning">Meaning: ${escapeHtml(definition)}</p>
@@ -1738,14 +1711,15 @@ function _showSentenceStep(passage, onContinue) {
           autocomplete="off"
           aria-label="Write a sentence using the word ${escapeHtml(targetWord)}"
         />
+        <p role="status" id="wv-writing-tip">Use the whole word in a new sentence.</p>
         <div class="wv-sentence-step__model" id="wv-sentence-model" hidden>
           <p class="wv-sentence-step__model-label">Model sentence:</p>
           <p class="wv-sentence-step__model-text">${escapeHtml(modelSentence)}</p>
         </div>
       </div>
       <div class="wv-sentence-step__actions">
-        <button class="btn btn--primary" id="wv-sentence-similar">✓ My sentence is similar</button>
-        <button class="btn btn--ghost btn--sm" id="wv-sentence-skip">↩ Skip</button>
+        <button class="btn btn--primary" id="wv-sentence-similar" disabled>I checked the meaning</button>
+        <button class="btn btn--ghost btn--sm" id="wv-sentence-skip">Skip writing</button>
       </div>
     </div>`;
 
@@ -1754,21 +1728,22 @@ function _showSentenceStep(passage, onContinue) {
   const input = overlay.querySelector('#wv-sentence-input');
   const modelEl = overlay.querySelector('#wv-sentence-model');
 
-  // Show model sentence once at least 5 characters have been typed
-  input?.addEventListener('input', () => {
-    if (input.value.length >= 5 && modelEl) {
-      modelEl.hidden = false;
-    }
+  const done = overlay.querySelector('#wv-sentence-similar');
+  input.addEventListener('input', () => {
+    const ready = validExample(input.value, targetWord, modelSentence);
+    done.disabled = !ready;
+    modelEl.hidden = !ready;
+    overlay.querySelector('#wv-writing-tip').textContent = ready
+      ? 'Does your word mean the same thing as in the example? Check your capital letter and punctuation.'
+      : 'Use the whole word in a new sentence of your own.';
   });
 
-  overlay.querySelector('#wv-sentence-similar')?.addEventListener('click', () => {
-    scheduleWord(wordId, true);
+  done.addEventListener('click', () => {
     overlay.remove();
     onContinue();
   });
 
   overlay.querySelector('#wv-sentence-skip')?.addEventListener('click', () => {
-    scheduleWord(wordId, false);
     overlay.remove();
     onContinue();
   });
@@ -1858,7 +1833,7 @@ function _showComplete(summary = {}) {
       <h3 class="wv-complete-title">Vault Opened! 🔑</h3>
       <p class="wv-complete-sub">${meta.label} · ${LEVEL_LABELS[_currentLevel]}</p>
       <div class="wv-stars">${renderSummaryStars(stars)}</div>
-      <p class="wv-complete-score">Blanks: ${correctBlanks} / ${totalBlanks} correct · ${acc}%</p>
+      <p class="wv-complete-score">First try · ${correctBlanks} / ${totalBlanks} correct · ${acc}%</p>
       <p class="wv-complete-score">Mode: ${modeCfg.label} · Hints used: ${_sessionHintsUsed} · Time: ${elapsedSec}s</p>
       ${weakSkillsLine}
       ${clueAccLine}
@@ -1900,7 +1875,7 @@ function _showComplete(summary = {}) {
       nextStep: recommendation,
     });
     try {
-      await navigator.clipboard?.writeText(text);
+      await navigator.clipboard.writeText(text);
       _showFeedback('Summary copied!', true);
     } catch {
       _showFeedback('Unable to copy summary on this device.', false);
@@ -1919,7 +1894,7 @@ function _showComplete(summary = {}) {
       recommendation,
     });
     try {
-      await navigator.clipboard?.writeText(text);
+      await navigator.clipboard.writeText(text);
       _showFeedback('Parent report copied!', true);
     } catch {
       _showFeedback('Unable to copy parent report on this device.', false);
