@@ -1,3 +1,4 @@
+import { vaultWeights } from './primaryDifficulty.js';
 import {
   tappedSpan,
   blankTarget,
@@ -563,16 +564,7 @@ function _startPassage(catKey, level, card = null) {
   const pool = wordVaultDealPool(passageList, doneSeeds, practiceSeedId);
 
   const perf = store.get('wvqWordPerformance') || {};
-  const weighted = pool.map((p) => {
-    const avg =
-      (p.answers || []).reduce((acc, ans) => {
-        const st = perf[String(ans || '').toLowerCase()] || { attempts: 0, correct: 0 };
-        const score = st.attempts ? st.correct / st.attempts : 0.45;
-        return acc + score;
-      }, 0) / Math.max(1, (p.answers || []).length);
-    const weight = Math.max(0.2, 1.2 - avg);
-    return { passage: p, weight };
-  });
+  const weighted = vaultWeights(pool, level, perf, _sessionMode === 'exam');
 
   const totalWeight = weighted.reduce((a, w) => a + w.weight, 0);
   let roll = Math.random() * totalWeight;

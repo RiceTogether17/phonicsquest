@@ -148,3 +148,24 @@ test('Word Vault keeps the initial result after teach-back and lets the pupil wr
   await done.click();
   await expect(page.locator('.wv-complete-score').first()).toContainText('2 / 3');
 });
+
+for (const mode of ['grammar-mcq', 'vocab-mcq']) {
+  test(mode + ' keeps Challenge independent when switching grades', async ({ page }) => {
+    await enter(page, mode, 390);
+    await page.locator('.mcq-chooser__summary').click();
+    const challenge = page.locator('[data-' + mode[0] + 'mcq-difficulty=challenge]');
+    await expect(challenge).toHaveText('Challenge');
+    await challenge.click();
+    await page.locator('[data-pick-level=P6]').click();
+    await expect(challenge).toHaveText('PSLE Challenge');
+    await page.locator('[data-pick-level=P1]').click();
+    await expect(challenge).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.mcq-quickstart__go').click();
+    await page.locator('#mcq-rule-start,.pt-choice-btn').first().waitFor();
+    if (await page.locator('#mcq-rule-start').isVisible())
+      await page.locator('#mcq-rule-start').click();
+    await expect(page.locator('.pt-choice-btn').first()).toBeVisible();
+    await expect(page.locator('.coach-tip')).toBeHidden();
+    await expect(page.locator('.mcq-hint-btn')).toBeHidden();
+  });
+}

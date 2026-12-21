@@ -1,3 +1,4 @@
+import { gradePool, calibratedRound } from './primaryDifficulty.js';
 import { attachPracticeReport, practicePlan, skillReport } from './englishPractice.js';
 import { coachQuestion, questionCard, modelLesson, strategy } from './englishCoach.js';
 import { MCQ_ROUND_SIZE } from '../constants.js';
@@ -23,11 +24,7 @@ import {
 import { escapeHtml, escapeAttr } from '../utils/escapeHtml.js';
 import { html } from '../utils/html.js';
 import { attachMcqAnswerLadder, attachGiriHint } from './mcqFeedback.js';
-import {
-  filterMcqItemsForDifficulty,
-  MCQ_DIFFICULTIES,
-  renderMcqDifficultyToggle,
-} from './mcqDifficulty.js';
+import { challengeLabel, MCQ_DIFFICULTIES, renderMcqDifficultyToggle } from './mcqDifficulty.js';
 
 function _getVocabTip(category) {
   const cat = VOCAB_CATEGORIES[category] || {};
@@ -178,7 +175,7 @@ export function showVocabMcqBrowser() {
 
         <section class="mcq-browser-section">
           <h3 class="mcq-browser-heading">Step 2 · Choose Support</h3>
-          ${renderMcqDifficultyToggle({ selected: selectedDifficulty, prefix: 'vmcq' })}
+          ${renderMcqDifficultyToggle({ level: selectedLevel, selected: selectedDifficulty, prefix: 'vmcq' })}
         </section>
 
         <section class="mcq-browser-section">
@@ -415,25 +412,26 @@ function _startScope({
   const freshBank = level
     ? { [level]: buildVocabMcqLevel(level) }
     : Object.fromEntries(VOCAB_MCQ_LEVELS.map((l) => [l, VOCAB_MCQ_ITEMS[l]]));
-  _items = _adaptiveShuffle(
-    filterMcqItemsForDifficulty(getItemsForScope({ level, category }, freshBank), {
-      level,
-      difficulty: _difficulty,
-    }),
-  );
-
+  const pool = getItemsForScope({ level, category }, freshBank);
   // Paper Mode sets its own length; everything else gets a finishable round
   // rather than the whole bank. See MCQ_ROUND_SIZE in constants.js.
   const limit = store.get('paperItemLimit');
   store.set('paperItemLimit', null);
   const roundSize = limit || MCQ_ROUND_SIZE;
+  _items = gradePool(pool, { level, difficulty: _difficulty, size: roundSize });
   const gradeIndex = VOCAB_MCQ_LEVELS.indexOf(level);
   _items = freshPractice(
     'vocabMcq',
     _items,
     VOCAB_MCQ_ITEMS[VOCAB_MCQ_LEVELS[gradeIndex - 1]],
     gradeIndex < 0 ? [] : VOCAB_MCQ_ITEMS[VOCAB_MCQ_LEVELS[gradeIndex + 1]],
-  ).slice(0, roundSize);
+  );
+  _items = calibratedRound(_items, {
+    level,
+    difficulty: _difficulty,
+    size: roundSize,
+    mastery: (cat) => questMastery.getSkillScore('vocabMcq', cat),
+  });
 
   // A tutor opens with yesterday's corrections: questions missed in earlier
   // sessions that are due again lead the round (same scope only).
@@ -518,7 +516,7 @@ function _renderQuestion() {
         <span class="sfq-progress" aria-label="Question ${_idx + 1} of ${_items.length}">${_idx + 1}/${_items.length}</span>
       </div>
       <div class="sq-progress-bar"><div class="sq-progress-fill" style="width:${progressPct}%"></div></div>
-      <p class="mcq-category-tag">${item.isReview ? '🔄 Review · ' : ''}${escapeHtml(_categoryLabel(item.category))}${_difficulty === 'challenge' ? ' · PSLE Challenge' : ''}</p>
+      <p class="mcq-category-tag">${item.isReview ? '🔄 Review · ' : ''}${escapeHtml(_categoryLabel(item.category))}${_difficulty === 'challenge' ? ' · ' + challengeLabel(_scope.level) : ''}</p>
       ${questionCard(item, _difficulty, true)}
       <div class="pt-choices ${displayChoices.some((c) => c.length > 14) ? 'coach-long' : ''}" role="group" aria-label="Answer choices">
         ${displayChoices.map((c, i) => `<button class="pt-choice-btn ${c.length > 9 ? 'wide-choice' : ''}" data-letter="${String.fromCharCode(65 + i)}" data-choice="${escapeAttr(c)}" aria-label="Choose ${escapeAttr(c)}">${escapeHtml(c)}</button>`).join('')}
@@ -705,7 +703,11 @@ function _renderDone() {
       'If this round felt hard, switch to Learn mode — you will get a clue before you choose.',
     );
   } else if (accuracy >= 90 && _difficulty !== 'challenge' && !hasMissed) {
-    nextSteps.push('Try PSLE Challenge for a harder question without help before you choose.');
+    nextSteps.push(
+      'Try ' +
+        challengeLabel(_scope.level) +
+        ' for a harder question without help before you choose.',
+    );
   }
   const nextStepHtml = nextSteps.length
     ? `<p class="mcq-next-step">🧑‍🏫 <strong>Teacher's tip:</strong> ${nextSteps.join(' ')}</p>`
