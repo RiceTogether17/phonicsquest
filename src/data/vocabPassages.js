@@ -1382,9 +1382,9 @@ const baseVocabPassages = {
         answers: ['on', 'in', 'beside'],
         wordBank: ['on', 'in', 'beside', 'through', 'between', 'along'],
         clues: [
-          actionClue(0, 'Which words tell you where the bag rests?', 'flat top', 'The bag is touching the top. Use on for a surface.'),
-          actionClue(1, 'What tells you that you must open something?', 'closed drawer', 'The ruler is inside the drawer. Use in.'),
-          actionClue(2, 'Which words show how the partners sit?', 'side by side', 'Beside means next to someone.'),
+          actionClue(0, 'Which words tell you where the bag rests?', 'flat top', 'The bag is touching the top. Use on for a surface.', 'table'),
+          actionClue(1, 'What tells you that you must open something?', 'closed drawer', 'The ruler is inside the drawer. Use in.', 'drawer'),
+          actionClue(2, 'Which words show how the partners sit?', 'side by side', 'Beside means next to someone.', 'partner'),
         ],
         xp: 20,
       },
@@ -1429,8 +1429,8 @@ const EXTRA_VOCAB_CONTENT = {
       answers: ['piece of cake', 'over the moon'], wordBank: ['piece of cake', 'over the moon', 'rainy day', 'out of luck'], xp: 20,
       definitions: { 'piece of cake': 'A piece of cake means something very easy.', 'over the moon': 'Over the moon means very happy.' },
       clues: [
-        actionClue(0, 'What tells you the puzzle was simple?', 'easy', 'A piece of cake means something very easy.'),
-        actionClue(1, 'How did the rider feel?', 'happy', 'Over the moon means very happy.'),
+        actionClue(0, 'What tells you the puzzle was simple?', 'easy', 'A piece of cake means something very easy.', 'puzzle'),
+        actionClue(1, 'Which word shows how I felt?', 'happy', 'Over the moon means very happy.', 'easy'),
       ],
     }],
     p2: [{
@@ -1439,8 +1439,8 @@ const EXTRA_VOCAB_CONTENT = {
       answers: ['keep an eye on', 'lend a hand'], wordBank: ['keep an eye on', 'lend a hand', 'turn away from', 'give up'], xp: 25,
       definitions: { 'keep an eye on': 'Keep an eye on means watch carefully.', 'lend a hand': 'Lend a hand means help someone.' },
       clues: [
-        actionClue(0, 'Why should you watch the pet?', 'stays safe', 'Keep an eye on means watch carefully.'),
-        actionClue(1, 'Which words ask you to do something together?', 'help me', 'Lend a hand means help someone.'),
+        actionClue(0, 'Why should you watch the pet?', 'stays safe', 'Keep an eye on means watch carefully.', 'rabbit'),
+        actionClue(1, 'Which words ask you to do something together?', 'help me', 'Lend a hand means help someone.', 'catch'),
       ],
     }],
     p3: [
@@ -1470,8 +1470,8 @@ const EXTRA_VOCAB_CONTENT = {
       answers: ['perfect', 'up'], wordBank: ['perfect', 'up', 'slow', 'away'], xp: 20,
       definitions: { 'perfect': 'Practice makes perfect means you improve when you practise.', 'up': 'Give up means stop trying.' },
       clues: [
-        actionClue(0, 'Why does the child sing every day?', 'get better', 'Practice makes perfect means you improve when you practise.'),
-        actionClue(1, 'What shows that the child does not stop?', 'keep trying', 'Give up means stop trying.'),
+        actionClue(0, 'Why does the child sing every day?', 'get better', 'Practice makes perfect means you improve when you practise.', 'every day'),
+        actionClue(1, 'What shows that the child does not stop?', 'keep trying', 'Give up means stop trying.', 'trying'),
       ],
     }],
     p2: [{
@@ -1480,8 +1480,8 @@ const EXTRA_VOCAB_CONTENT = {
       answers: ['worm', 'ahead'], wordBank: ['worm', 'ahead', 'nest', 'aloud'], xp: 25,
       definitions: { 'worm': 'The early bird catches the worm means acting early can help you succeed.', 'ahead': 'Thinking ahead means preparing for what comes next.' },
       clues: [
-        actionClue(0, 'Which action helped the family get seats?', 'started early', 'The early bird catches the worm means acting early can help you succeed.'),
-        actionClue(1, 'What shows they prepared before leaving?', 'plan', 'Thinking ahead means preparing for what comes next.'),
+        actionClue(0, 'Which action helped the family get seats?', 'started early', 'The early bird catches the worm means acting early can help you succeed.', 'last seats'),
+        actionClue(1, 'What shows they prepared before leaving?', 'plan', 'Thinking ahead means preparing for what comes next.', 'started early'),
       ],
     }],
     p3: [
@@ -1511,8 +1511,8 @@ const EXTRA_VOCAB_CONTENT = {
       answers: ['roots', 'leaves'], wordBank: ['roots', 'leaves', 'flowers', 'pots'], xp: 20,
       definitions: { 'roots': 'Roots take in water from the soil.', 'leaves': 'Leaves use sunlight to make food for a plant.' },
       clues: [
-        actionClue(0, 'Where are the parts that take in water?', 'under the soil', 'Roots take in water from the soil.'),
-        actionClue(1, 'What do the green parts do?', 'catch sunlight', 'Leaves use sunlight to make food for a plant.'),
+        actionClue(0, 'Where are the parts that take in water?', 'under the soil', 'Roots take in water from the soil.', 'soil'),
+        actionClue(1, 'What do the green parts do?', 'catch sunlight', 'Leaves use sunlight to make food for a plant.', 'green'),
       ],
     }],
     p2: [{
@@ -1521,8 +1521,8 @@ const EXTRA_VOCAB_CONTENT = {
       answers: ['evaporate', 'shadow'], wordBank: ['evaporate', 'shadow', 'freeze', 'rainbow'], xp: 25,
       definitions: { 'evaporate': 'Evaporate means change from liquid to gas.', 'shadow': 'A shadow is a dark shape made when something blocks light.' },
       clues: [
-        actionClue(0, 'Where did the water go?', 'into the air', 'Evaporate means change from liquid to gas.'),
-        actionClue(1, 'What did the tree do to the light?', 'blocked the light', 'A shadow is a dark shape made when something blocks light.'),
+        actionClue(0, 'Where did the water go?', 'into the air', 'Evaporate means change from liquid to gas.', 'warmed'),
+        actionClue(1, 'What did the tree do to the light?', 'blocked the light', 'A shadow is a dark shape made when something blocks light.', 'tree'),
       ],
     }],
     p3: [
@@ -1549,8 +1549,8 @@ const EXTRA_VOCAB_CONTENT = {
       answers: ['library', 'post office'], wordBank: ['library', 'post office', 'playground', 'pool'], xp: 20,
       definitions: { 'library': 'A library lends books.', 'post office': 'A post office helps people send letters.' },
       clues: [
-        actionClue(0, 'What do we do at the first place?', 'borrow books', 'A library lends books.'),
-        actionClue(1, 'What do we do at the second place?', 'post letters', 'A post office helps people send letters.'),
+        actionClue(0, 'What do we do at the first place?', 'borrow books', 'A library lends books.', 'books'),
+        actionClue(1, 'What do we do at the second place?', 'post letters', 'A post office helps people send letters.', 'letters'),
       ],
     }],
     p2: [{
@@ -1559,8 +1559,8 @@ const EXTRA_VOCAB_CONTENT = {
       answers: ['neighbours', 'responsibility'], wordBank: ['neighbours', 'responsibility', 'visitors', 'reward'], xp: 25,
       definitions: { 'neighbours': 'Neighbours live near us.', 'responsibility': 'A responsibility is something we have a duty to do.' },
       clues: [
-        actionClue(0, 'Where do these people live?', 'next door', 'Neighbours live near us.'),
-        actionClue(1, 'Which words show a job that everyone shares?', 'take turns cleaning', 'A responsibility is something we have a duty to do.'),
+        actionClue(0, 'Where do these people live?', 'next door', 'Neighbours live near us.', 'living'),
+        actionClue(1, 'Which words show a job that everyone shares?', 'take turns cleaning', 'A responsibility is something we have a duty to do.', 'shared space'),
       ],
     }],
     p3: [

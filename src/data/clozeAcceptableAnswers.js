@@ -217,9 +217,6 @@ export const VOCAB_CLOZE_ACCEPTABLE_ANSWERS = {
   'con-p5-03': [['However'], [], []],
   'con-p6-01': [[], ['In addition'], []],
   'con-p6-02': [[], ['Nevertheless'], ['However']],
-
-  // ── Grammar in vocabulary passages ─────────────────────────────────────
-  'gp-p1-01': [['under'], [], []],
 };
 
 /**
