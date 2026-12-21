@@ -1848,6 +1848,7 @@ function buildLevel(level) {
           answer: extra.answer,
           explain,
           optionExplanations: extra.optionExplanations,
+          ...(extra.clueWords ? { clueWords: extra.clueWords } : {}),
           contextType: inferQuestionContextType(extra.q),
         });
       });

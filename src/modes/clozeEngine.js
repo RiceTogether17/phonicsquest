@@ -52,12 +52,12 @@ export function buildUserAnswers(blankFills, bankWords) {
   return blankFills.map((id) => bankWords.find((w) => w.id === id)?.word || '');
 }
 
-export function fillNextBlank(bankWords, blankFills, id) {
+export function fillNextBlank(bankWords, blankFills, id, target = blankFills.indexOf(null)) {
   const item = bankWords.find((w) => w.id === id);
   if (!item || item.used) return false;
 
-  const blankIdx = blankFills.findIndex((fill) => fill === null);
-  if (blankIdx === -1) return false;
+  const blankIdx = target;
+  if (!Number.isInteger(target) || blankFills[target] !== null) return false;
 
   item.used = true;
   blankFills[blankIdx] = id;
@@ -102,7 +102,7 @@ export function renderClozePassage({
       const item = bankWords.find((w) => w.id === id);
       if (item) item.used = false;
       blankFills[idx] = null;
-      onRemoveWord?.();
+      onRemoveWord?.(idx);
     });
   });
 

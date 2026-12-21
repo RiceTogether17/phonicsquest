@@ -175,7 +175,14 @@ export function renderScanAttention({ host, attention, onContinue, onSkip, allow
  *   chosen button before the callback runs so the child gets feedback.
  * - `onSkip()` fires when the optional Skip Scan button is clicked.
  */
-export function renderScanTask({ host, task, onAnswer, onSkip, allowSkip = true }) {
+export function renderScanTask({
+  host,
+  task,
+  passageText = '',
+  onAnswer,
+  onSkip,
+  allowSkip = true,
+}) {
   if (!host || !task) return;
   host.querySelector('#scan-task-overlay')?.remove();
 
@@ -186,6 +193,10 @@ export function renderScanTask({ host, task, onAnswer, onSkip, allowSkip = true 
   overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-label', 'Scan task');
 
+  let index = 0;
+  const context = escapeHtml(passageText).replace(/___/g, () =>
+    index++ === task.blankIndex ? '<mark>[' + index + ']</mark>' : '___',
+  );
   const optionButtons = task.options
     .map(
       (opt, idx) => `
@@ -204,6 +215,7 @@ export function renderScanTask({ host, task, onAnswer, onSkip, allowSkip = true 
     <div class="scan-task-card">
       <p class="scan-task-step">Step 2 · Spot the clue type</p>
       <p class="scan-task-prompt">${escapeHtml(task.prompt)}</p>
+      ${context ? '<p class="coach-context">' + context + '</p>' : ''}
       <div class="scan-task-options">${optionButtons}</div>
       <p class="scan-task-feedback" id="scan-task-feedback" aria-live="polite"></p>
       ${allowSkip ? '<button class="btn btn--ghost btn--sm scan-task-skip" id="scan-task-skip">Skip Scan</button>' : ''}

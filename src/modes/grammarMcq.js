@@ -1,3 +1,4 @@
+import { coachQuestion, questionCard, modelLesson, strategy } from './englishCoach.js';
 import { questMastery } from '../modules/questMastery.js';
 import { attachReadAloudButton } from '../components/readAloudButton.js';
 import { getDefaultPracticeLevel, isRecommendedLevel } from '../modules/practiceDefaults.js';
@@ -134,10 +135,12 @@ export function showGrammarMcqBrowser() {
   let selectedLevel = _scope.level || getDefaultPracticeLevel();
   let selectedDifficulty = _scope.difficulty || _difficulty || 'normal';
 
-  const render = () => {
+  const render = (focusSelector) => {
+    const expanded = _container.querySelector('.mcq-chooser')?.open;
     _container.innerHTML = `
       <div class="sfq-browser mcq-browser">
-        <p class="sfq-instruction">Pick your level and how much support you want, then practise one grammar skill at a time — or mix them all together.</p>
+        <p class="coach-intro">Find the clue. Check the grammar.</p>
+        ${modelLesson('grammar')}
 
         ${renderMcqQuickStart({
           prefix: 'gmcq',
@@ -200,6 +203,10 @@ export function showGrammarMcqBrowser() {
         <div class="sfq-actions"><button class="btn btn--ghost" id="gmcq-home">← Home</button></div>
       </div>`;
 
+    if (expanded) {
+      _container.querySelector('.mcq-chooser').open = true;
+      if (focusSelector) _container.querySelector(focusSelector)?.focus({ preventScroll: true });
+    }
     _container.querySelector('#gmcq-quick-start')?.addEventListener('click', () => {
       _startScope({ level: selectedLevel, category: null, difficulty: selectedDifficulty });
     });
@@ -207,14 +214,14 @@ export function showGrammarMcqBrowser() {
     _container.querySelectorAll('[data-pick-level]').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedLevel = btn.dataset.pickLevel;
-        render();
+        render('[data-pick-level="' + selectedLevel + '"]');
       });
     });
 
     _container.querySelectorAll('[data-gmcq-difficulty]').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedDifficulty = btn.dataset.gmcqDifficulty;
-        render();
+        render('[data-gmcq-difficulty="' + selectedDifficulty + '"]');
       });
     });
 
@@ -329,24 +336,6 @@ function _streakBadge() {
   return `<span class="mcq-streak" aria-label="${_streak} in a row">${icon} ${_streak}</span>`;
 }
 
-function _renderClueWords(item) {
-  if (!item.clueWords || item.clueWords.length === 0) return '';
-  return `
-    <div class="mcq-clue-words">
-      <strong>🔍 Clue words:</strong>
-      ${item.clueWords.map((w) => `<span class="mcq-clue-chip">${escapeHtml(w)}</span>`).join(' ')}
-    </div>
-  `;
-}
-
-/** Explicit task instruction, the way a teacher frames a question before pupils
- *  attempt it. Fill-in-the-blank stems and direct questions need different framing. */
-function _taskInstruction(item) {
-  return /___/.test(item.q || '')
-    ? 'Read the whole sentence first, then choose the word that fits the blank.'
-    : 'Read the question carefully, then choose the best answer.';
-}
-
 function _renderQuestion() {
   if (!_container) return;
   const item = _items[_idx];
@@ -362,7 +351,11 @@ function _renderQuestion() {
   const roundLabel = _isRecovery ? `Recovery · ${_scope.label}` : _scope.label;
 
   // Shuffle choices at render time so position doesn't become a memory cue on replays.
-  const displayChoices = [...item.choices].sort(() => Math.random() - 0.5);
+  const displayChoices = [...item.choices];
+  for (let i = displayChoices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [displayChoices[i], displayChoices[j]] = [displayChoices[j], displayChoices[i]];
+  }
 
   _container.innerHTML = `
     <div class="mcq-game" role="region" aria-label="Grammar question ${_idx + 1} of ${_items.length}">
@@ -373,17 +366,14 @@ function _renderQuestion() {
       </div>
       <div class="sq-progress-bar"><div class="sq-progress-fill" style="width:${progressPct}%"></div></div>
       <p class="mcq-category-tag">${item.isReview ? '🔄 Review · ' : ''}${escapeHtml(_categoryLabel(item.category))}${_difficulty === 'challenge' ? ' · PSLE Challenge' : ''}</p>
-      ${_difficulty === 'guided' && item.explain ? `<div class="mcq-learn-tip"><strong>📖 Before you answer:</strong> ${item.explain}</div>` : ''}
-      <p class="mcq-task-instruction">${_taskInstruction(item)}</p>
-      <p class="sfq-instruction">${escapeHtml(item.q)}</p>
-      ${_difficulty === 'guided' ? _renderClueWords(item) : ''}
-      <div class="pt-choices" role="group" aria-label="Answer choices">
-        ${displayChoices.map((c) => `<button class="pt-choice-btn" data-choice="${escapeAttr(c)}" aria-label="Choose ${escapeAttr(c)}">${escapeHtml(c)}</button>`).join('')}
+      ${questionCard(item, _difficulty, false)}
+      <div class="pt-choices ${displayChoices.some((c) => c.length > 14) ? 'coach-long' : ''}" role="group" aria-label="Answer choices">
+        ${displayChoices.map((c, i) => `<button class="pt-choice-btn ${c.length > 9 ? 'wide-choice' : ''}" data-letter="${String.fromCharCode(65 + i)}" data-choice="${escapeAttr(c)}" aria-label="Choose ${escapeAttr(c)}">${escapeHtml(c)}</button>`).join('')}
       </div>
       <div class="mcq-tools" id="gmcq-tools"></div>
-      <button class="mcq-hint-btn" id="gmcq-rule-hint" aria-expanded="false">💡 Stuck? Show the rule</button>
+      <button class="mcq-hint-btn" id="gmcq-rule-hint" aria-expanded="false">💡 Show a clue and example</button>
       <div class="mcq-hint-panel" id="gmcq-hint-panel" hidden></div>
-      <p class="pt-grammar-hint" id="gmcq-hint" role="status" aria-live="polite"></p>
+      <div class="pt-grammar-hint" id="gmcq-hint" role="status" aria-live="polite"></div>
       <div class="vmcq-next-wrap" id="gmcq-next-wrap" style="display:none">
         <button class="btn btn--primary vmcq-next-btn" id="gmcq-next" aria-label="Next question"></button>
       </div>
@@ -408,6 +398,7 @@ function _renderQuestion() {
   }
 
   attachMcqAnswerLadder({
+    onResolved: coachQuestion(_container, item, _difficulty),
     root: _container,
     item,
     feedbackEl: _container.querySelector('#gmcq-hint'),
@@ -472,7 +463,7 @@ function _renderQuestion() {
       const wasHidden = ruleHintPanel.hidden;
       ruleHintPanel.hidden = !wasHidden;
       ruleHintBtn.setAttribute('aria-expanded', String(wasHidden));
-      ruleHintBtn.textContent = wasHidden ? '💡 Hide the rule' : '💡 Stuck? Show the rule';
+      ruleHintBtn.textContent = wasHidden ? 'Hide help' : '💡 Show a clue and example';
       if (wasHidden) {
         const tip = getGrammarTip(item.category);
         ruleHintPanel.innerHTML = `
@@ -535,13 +526,13 @@ function _renderRuleCard(category, onStart, level = null) {
   const title = step ? step.label : meta.label;
   const rule = step?.focus || tip.rule;
   const example = step?.keyForms?.length
-    ? `Forms to watch this year: ${step.keyForms.join(', ')}`
+    ? `${tip.example} · ${step.keyForms.join(', ')}`
     : tip.example;
   _container.innerHTML = `
     <div class="mcq-rule-card" role="region" aria-label="Grammar rule for ${escapeAttr(meta.label)}">
       <div class="mcq-rule-icon">${meta.icon}</div>
       <h2 class="mcq-rule-title">${escapeHtml(title)}</h2>
-      <p class="mcq-rule-intro">A quick lesson before you practise — read it once, then try the questions.</p>
+      <p class="mcq-rule-intro">${escapeHtml(strategy(category, false))}</p>
       <div class="mcq-rule-body">
         <div class="mcq-rule-section">
           <p class="mcq-rule-label">📖 Rule</p>
@@ -557,7 +548,7 @@ function _renderRuleCard(category, onStart, level = null) {
         </div>
       </div>
       <div class="sfq-actions">
-        <button class="btn btn--primary" id="mcq-rule-start">Got it — start quiz →</button>
+        <button class="btn btn--primary" id="mcq-rule-start">Try it myself →</button>
         <button class="btn btn--ghost" id="mcq-rule-skip">I know this rule — skip →</button>
       </div>
     </div>`;

@@ -2,17 +2,17 @@ export const MCQ_DIFFICULTIES = Object.freeze({
   guided: {
     key: 'guided',
     label: 'Learn',
-    hint: 'See the rule and clue words before you answer — pick this when a skill is new to you.',
+    hint: 'Get a thinking prompt before you choose.',
   },
   normal: {
     key: 'normal',
     label: 'Practise',
-    hint: 'Answer on your own first, then learn from the feedback after each question.',
+    hint: 'Try first. Open a clue if you need one.',
   },
   challenge: {
     key: 'challenge',
     label: 'PSLE Challenge',
-    hint: 'Exam-style questions with no clue words — trust the rules you have learnt.',
+    hint: 'Try harder questions without a hint button.',
   },
 });
 
