@@ -86,8 +86,6 @@ export const GRAMMAR_CLOZE_ACCEPTABLE_ANSWERS = {
   'g-p5-mod-05': [['could'], ['should'], ['could']],
   'g-p5-mod-06': [['could'], ['should', 'might'], ['could']],
   ...atLevels(LEVELS, 'modals-1', [['should'], ['must not'], ['could', 'can']]), // "but can ask for help"
-  ...atLevels(LEVELS, 'modals-2', [['could', 'may'], ['must'], ['should']]),
-  ...atLevels(LEVELS, 'modals-3', [['must'], ['should not'], ['could']]),
 
   // ── Reported speech ────────────────────────────────────────────────────
   // "must" usually stays "must" when it is reported.

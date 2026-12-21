@@ -653,7 +653,7 @@ const basePassages = {
     possessives: [
       {
         id: 'g-p2-pos-01', title: 'Show and Tell',
-        text: 'Ali brought ___ robot to school. "Is this ___?" asked the teacher. "No, it is ___," Ali replied.',
+        text: 'Ali built a robot. He brought ___ robot to school. "Ali, is this ___?" asked the teacher. "Yes, it is ___," Ali replied.',
         answers: ['his', 'yours', 'mine'],
         wordBank: ['his', 'yours', 'mine', 'her', 'hers', 'your'],
         xp: 25,
@@ -1272,16 +1272,16 @@ const basePassages = {
     comparatives: [
       {
         id: 'g-p4-comp-01', title: 'Two Schools',
-        text: 'The hall in our school is ___ than the one in St Andrew\'s. Their canteen food is ___ than ours. Our library is ___ than theirs.',
+        text: 'Our hall seats twice as many people. It is ___ than the hall next door. Their soup tastes better. It is ___ than ours. Our library has less noise. It is ___ than theirs.',
         answers: ['larger', 'more delicious', 'quieter'],
-        wordBank: ['larger', 'more delicious', 'quieter', 'more large', 'deliciouser', 'more quiet'],
+        wordBank: ['larger', 'more delicious', 'quieter', 'largest', 'most delicious', 'quietest'],
         xp: 35,
       },
       {
         id: 'g-p4-comp-02', title: 'Sports Comparison',
-        text: 'Swimming is ___ than running for building strength. Badminton is ___ than tennis to learn. Football is ___ than volleyball in Singapore.',
+        text: 'I gave swimming a higher score than running, so I think it is ___. I learnt badminton in less time than tennis. Badminton was ___ to learn. More pupils chose football than volleyball, so football was ___ in our class.',
         answers: ['better', 'easier', 'more popular'],
-        wordBank: ['better', 'easier', 'more popular', 'gooder', 'more easy', 'popularer'],
+        wordBank: ['better', 'easier', 'more popular', 'worse', 'harder', 'less popular'],
         xp: 35,
       },
       {
@@ -1882,8 +1882,8 @@ const GRAMMARMASTER_EXPANSION = {
       { blankIndex: 1, prompt: 'Tap the subject before blank 2.', acceptableSpans: ['Kai'], partialSpans: ['labels'], clueType: 'subject-clue', explanation: 'Kai is singular, so "has been" is correct.' },
       { blankIndex: 2, prompt: 'Tap the time phrase that says exactly when this happened.', acceptableSpans: ['a few minutes ago'], partialSpans: ['ago'], clueType: 'time-marker', explanation: '"A few minutes ago" names a finished past time, so the simple past "started" fits.' },
     ], notes: ['Use had + past participle for past perfect.', 'Use has/have been + -ing for perfect continuous.', 'Time markers help choose tense.'] },
-    { title: 'Training Week', text: 'The team ___ been practising daily, and by Friday they ___ improved a lot while the coach ___ reviewing each drill.', answers: ['has', 'had', 'was'], wordBank: ['has', 'had', 'was', 'have', 'were', 'has been'], notes: ['Singular collective noun can take has in this context.', 'By + time marker often triggers had + past participle.', 'Was reviewing shows an action in progress in the past.'] },
-    { title: 'Reading Log', text: 'Since January, I ___ been recording my books, and I ___ completed ten entries when we ___ discussing the novel.', answers: ['have', 'had', 'were'], wordBank: ['have', 'had', 'were', 'has', 'have had', 'was'], notes: ['I takes have been in present perfect continuous.', 'Had completed marks an earlier completed action.', 'Were discussing is past continuous with we.'] },
+    { title: 'Training Week', text: 'Our goalkeeper ___ been practising daily since May and still trains every day. By last Friday, she ___ improved her timing. At noon yesterday, her coach ___ reviewing a recording of the match.', answers: ['has', 'had', 'was'], wordBank: ['has', 'had', 'was', 'have', 'were', 'has been'], notes: ['One goalkeeper takes has. Since May links the start of practice to the present.', 'By + time marker often triggers had + past participle.', 'Was reviewing shows an action in progress in the past.'] },
+    { title: 'Reading Log', text: 'Since January, I ___ been keeping a reading log. By last Monday, I ___ completed ten entries. At noon that day, we ___ discussing the novel.', answers: ['have', 'had', 'were'], wordBank: ['have', 'had', 'were', 'has', 'have had', 'was'], notes: ['Use have been with I for an activity that continues today.', 'Had completed marks an earlier completed action.', 'Were discussing is past continuous with we.'] },
   ],
   modals: [
     { title: 'Safety Rules', text: 'Students ___ wear goggles in the lab, and they ___ run indoors but ___ ask for help politely.', answers: ['must', 'cannot', 'should'], wordBank: ['must', 'cannot', 'should', 'can', 'must not', 'could'], clues: [
@@ -1891,8 +1891,8 @@ const GRAMMARMASTER_EXPANSION = {
       { blankIndex: 1, prompt: 'Tap the place where running is not allowed.', acceptableSpans: ['indoors'], partialSpans: [], clueType: 'modal-clue', explanation: 'Running indoors is not allowed, so we need a "no" word: "cannot" or "must not".' },
       { blankIndex: 2, prompt: 'Tap the word that tells you how to ask.', acceptableSpans: ['politely'], partialSpans: ['but'], clueType: 'modal-clue', explanation: '"But" turns from what is not allowed to what is: asking politely for help is allowed and wise, so "should" or "can" fits.' },
     ], notes: ['Must expresses obligation.', 'Cannot expresses prohibition.', 'Should expresses advice.'] },
-    { title: 'Teamwork Reminder', text: 'You ___ share your files, but you ___ check details first and you ___ submit by Friday.', answers: ['can', 'should', 'must'], wordBank: ['can', 'should', 'must', 'could', 'may', 'would'], notes: ['Can shows ability or permission.', 'Should gives recommended action.', 'Must sets a requirement.'] },
-    { title: 'Assembly Prep', text: 'We ___ line up quietly, we ___ push anyone, and monitors ___ guide younger pupils.', answers: ['should', 'must not', 'can'], wordBank: ['should', 'must not', 'can', 'could', 'should not', 'must'], notes: ['Should for expected behaviour.', 'Must not for strict prohibition.', 'Can for permission/ability.'] },
+    { title: 'Teamwork Reminder', text: 'You have permission to share, so you ___ send your files to a partner. Checking is optional but wise, so you ___ check the details. Friday is a strict deadline. You ___ submit by then.', answers: ['can', 'should', 'must'], wordBank: ['can', 'should', 'must', 'cannot', 'should not', 'must not'], notes: ['Can shows ability or permission.', 'Should gives recommended action.', 'Must sets a requirement.'] },
+    { title: 'Assembly Prep', text: 'Our teacher offers advice. We ___ line up quietly. Pushing is strictly forbidden. We ___ push anyone. Monitors have permission to help. They ___ guide younger pupils.', answers: ['should', 'must not', 'can'], wordBank: ['should', 'must not', 'can', 'should not have', 'must have', 'has to'], notes: ['Should for expected behaviour.', 'Must not for strict prohibition.', 'Can for permission/ability.'] },
   ],
   conditionals: [
     { title: 'Rainy Plan', text: 'If it ___ after recess, we ___ in class, and if the floor dries we ___ outside later.', answers: ['rains', 'will stay', 'can go'], wordBank: ['rains', 'will stay', 'can go', 'rain', 'stayed', 'go'], clues: [
@@ -1900,8 +1900,8 @@ const GRAMMARMASTER_EXPANSION = {
       { blankIndex: 1, prompt: 'This blank is the result. Tap the word that starts its condition.', acceptableSpans: ['If'], partialSpans: ['recess'], clueType: 'condition-clue', explanation: '"If it rains after recess" is a real possibility, so its result uses "will": we will stay in class.' },
       { blankIndex: 2, prompt: 'Tap the verb in the second condition.', acceptableSpans: ['dries'], partialSpans: ['if'], clueType: 'condition-clue', explanation: '"If the floor dries" is a real possibility, so its result uses a helper such as "can": we can go outside.' },
     ], notes: ['If-clause usually takes present tense in real conditions.', 'Result clause often uses will/can + base verb.', 'Condition and result must match logically.'] },
-    { title: 'Exam Choices', text: 'If you ___ your notes, you ___ calmer, but if you panic you ___ marks.', answers: ['review', 'will feel', 'may lose'], wordBank: ['review', 'will feel', 'may lose', 'reviewed', 'feel', 'lose'], notes: ['Present simple in if-clause.', 'Will + base verb for likely result.', 'May + base verb for possible result.'] },
-    { title: 'Eco Actions', text: 'If each class ___ reusable bottles, the school ___ less waste and we ___ more resources.', answers: ['uses', 'will produce', 'can save'], wordBank: ['uses', 'will produce', 'can save', 'use', 'produces', 'saved'], notes: ['Singular subject each class takes uses.', 'Future result uses will + verb.', 'Can save shows possible positive outcome.'] },
+    { title: 'Exam Choices', text: 'If you ___ your notes tonight, you ___ calmer tomorrow. If you panic during the test, you ___ marks for careless slips.', answers: ['review', 'will feel', 'may lose'], wordBank: ['review', 'will feel', 'may lose', 'reviews', 'felt', 'lost'], notes: ['Present simple in if-clause.', 'Will + base verb for likely result.', 'May + base verb for possible result.'] },
+    { title: 'Eco Actions', text: 'If each class ___ reusable bottles next term, the school ___ less waste. By reusing bottles, we ___ resources such as oil.', answers: ['uses', 'will produce', 'can save'], wordBank: ['uses', 'will produce', 'can save', 'use', 'produced', 'saves'], notes: ['Singular subject each class takes uses.', 'Future result uses will + verb.', 'Can save shows possible positive outcome.'] },
   ],
   passiveVoice: [
     { title: 'Lab Report', text: 'The samples ___ tested in the morning, the results ___ recorded by Mei, and a summary ___ prepared for the class.', answers: ['were', 'were', 'was'], wordBank: ['were', 'were', 'was', 'are', 'is', 'have'], clues: [

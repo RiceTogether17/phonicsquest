@@ -1,3 +1,4 @@
+import { attachPracticeReport, practicePlan, skillReport } from './englishPractice.js';
 import { coachQuestion, questionCard, modelLesson, strategy } from './englishCoach.js';
 import { questMastery } from '../modules/questMastery.js';
 import { attachReadAloudButton } from '../components/readAloudButton.js';
@@ -136,12 +137,14 @@ export function showGrammarMcqBrowser() {
   let selectedDifficulty = _scope.difficulty || _difficulty || 'normal';
 
   const render = (focusSelector) => {
+    const due = getDueReviews('grammarMcq', { level: selectedLevel });
     const expanded = _container.querySelector('.mcq-chooser')?.open;
     _container.innerHTML = `
       <div class="sfq-browser mcq-browser">
         <p class="coach-intro">Find the clue. Check the grammar.</p>
         ${modelLesson('grammar')}
 
+        ${due.length ? `<button class="btn btn--ghost practice-due">Review today · ${due.length} · ${selectedLevel}</button>` : ''}
         ${renderMcqQuickStart({
           prefix: 'gmcq',
           level: selectedLevel,
@@ -203,6 +206,22 @@ export function showGrammarMcqBrowser() {
         <div class="sfq-actions"><button class="btn btn--ghost" id="gmcq-home">← Home</button></div>
       </div>`;
 
+    _container.querySelector('.practice-due')?.addEventListener('click', () => {
+      _items = due;
+      _scope = {
+        level: selectedLevel,
+        category: null,
+        label: selectedLevel + ' · Review',
+        difficulty: 'normal',
+      };
+      _difficulty = 'normal';
+      _idx = _correct = _streak = _maxStreak = 0;
+      _ruleCardsShown = MAX_RULE_CARDS_PER_SESSION;
+      _missed = [];
+      _sessionSkillStats = {};
+      _isRecovery = false;
+      _renderQuestion();
+    });
     if (expanded) {
       _container.querySelector('.mcq-chooser').open = true;
       if (focusSelector) _container.querySelector(focusSelector)?.focus({ preventScroll: true });
@@ -414,7 +433,7 @@ function _renderQuestion() {
     // The mark is the first attempt. A child who self-corrects on the second
     // look has still shown they did not know it cold, and the mastery score
     // must keep saying so.
-    onFirstAttempt: (ok) => {
+    onFirstAttempt: (ok, chosen) => {
       if (ok) {
         _correct += 1;
         _streak += 1;
@@ -431,6 +450,10 @@ function _renderQuestion() {
         (_sessionSkillStats[item.category] = { correct: 0, total: 0 });
       stat.total += 1;
       if (ok) stat.correct += 1;
+      else {
+        (stat.misses ??= []).push(item.answer);
+        stat.example ??= { q: item.q, chosen, answer: item.answer };
+      }
 
       questMastery.updateSkill('grammarMcq', item.category, ok);
       // Misses enter the spaced-review lane; recovered items leave it.
@@ -483,38 +506,6 @@ function _renderQuestion() {
 // Per-skill breakdown for this session, sorted weakest-first so the child
 // can see at a glance which concepts to revisit. Only shown when more than
 // one category was practised (a single-skill session needs no breakdown).
-function _renderSkillBreakdown() {
-  const entries = Object.entries(_sessionSkillStats).filter(([, s]) => s.total > 0);
-  if (entries.length === 0) return '';
-
-  const rows = entries
-    .map(([cat, s]) => ({
-      cat,
-      pct: Math.round((s.correct / s.total) * 100),
-      correct: s.correct,
-      total: s.total,
-    }))
-    .sort((a, b) => a.pct - b.pct)
-    .map(({ cat, pct, correct, total }) => {
-      const barColour =
-        pct >= 70
-          ? 'var(--color-success)'
-          : pct >= 40
-            ? 'var(--color-primary)'
-            : 'var(--color-error)';
-      return `
-        <tr class="sq-skill-table-row ${pct < 50 ? 'sq-skill-table-row--weak' : ''}">
-          <th scope="row" class="sq-skill-name">${escapeHtml(_categoryLabel(cat))}</th>
-          <td class="sq-skill-score">${correct}/${total}</td>
-          <td><div class="sq-skill-track" aria-hidden="true"><div class="sq-skill-bar" style="width:${pct}%;background:${barColour}"></div></div></td>
-          <td class="sq-skill-pct">${pct}%${pct < 50 ? ' · weak' : ''}</td>
-        </tr>`;
-    })
-    .join('');
-
-  return `<h4 class="sq-skills-heading">Skill breakdown</h4><table class="sq-skills-table"><thead><tr><th>Skill</th><th>Score</th><th>Progress</th><th>Accuracy</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-
 function _renderRuleCard(category, onStart, level = null) {
   _ruleCardsShown += 1;
   _markTaught(category, level);
@@ -580,18 +571,28 @@ function _renderDone() {
   }
   if (accuracy < 70 && _difficulty !== 'guided') {
     nextSteps.push(
-      'If this round felt hard, switch to Learn mode — you will see each rule before you answer.',
+      'If this round felt hard, switch to Learn mode — you will get a clue before you choose.',
     );
   } else if (accuracy >= 90 && _difficulty !== 'challenge' && !hasMissed) {
-    nextSteps.push(
-      'You have mastered this round — try PSLE Challenge mode for exam-style questions without clue words.',
-    );
+    nextSteps.push('Try PSLE Challenge for a harder question without help before you choose.');
   }
   const nextStepHtml = nextSteps.length
     ? `<p class="mcq-next-step">🧑‍🏫 <strong>Teacher's tip:</strong> ${nextSteps.join(' ')}</p>`
     : '';
 
-  const skillRows = _renderSkillBreakdown();
+  const skillRows = skillReport(_sessionSkillStats, _categoryLabel, false);
+  const focus =
+    _scope.topic || !_scope.level
+      ? null
+      : practicePlan(
+          _sessionSkillStats,
+          _items,
+          GRAMMAR_MCQ_ITEMS[_scope.level] || [],
+          store.get('mcqSeenSeeds')?.grammarMcq,
+        );
+  const focusButton = focus
+    ? `<button class="btn btn--primary practice-focus">Practise ${escapeHtml(_categoryLabel(focus.category))} · ${focus.items.length} more</button>`
+    : '';
 
   let focusTip = '';
   if (accuracy < 70) {
@@ -621,12 +622,34 @@ function _renderDone() {
       <p class="sfq-instruction">${accuracy >= 90 ? 'Outstanding!' : accuracy >= 70 ? 'Great work — keep practising!' : accuracy > 0 ? 'Good effort — mistakes are how we learn!' : 'Keep trying — you can do it!'}</p>
       ${skillRows}${focusTip}${nextStepHtml}
       <div class="sfq-actions">
+        ${focusButton}
         ${hasMissed ? `<button class="btn btn--primary" id="gmcq-recovery">🔄 Recovery Round (${_missed.length})</button>` : ''}
         <button class="btn ${hasMissed ? 'btn--ghost' : 'btn--primary'}" id="gmcq-replay">Replay</button>
         <button class="btn btn--ghost" id="gmcq-menu">Back to Skill Menu</button>
       </div>
     </div>`;
 
+  attachPracticeReport(
+    _container,
+    'Grammar MCQ',
+    _scope.label + (_isRecovery ? ' · Recovery' : ''),
+  );
+  if (focus)
+    _container.querySelector('.practice-focus').addEventListener('click', () => {
+      _items = focus.items;
+      _scope = {
+        level: _scope.level,
+        category: focus.category,
+        label: _scopeLabel({ level: _scope.level, category: focus.category }),
+        difficulty: 'guided',
+      };
+      _difficulty = 'guided';
+      _idx = _correct = _streak = _maxStreak = _ruleCardsShown = 0;
+      _missed = [];
+      _sessionSkillStats = {};
+      _isRecovery = false;
+      _renderRuleCard(focus.category, () => _renderQuestion(), _scope.level);
+    });
   if (hasMissed)
     _container.querySelector('#gmcq-recovery')?.addEventListener('click', () => _startRecovery());
   _container.querySelector('#gmcq-replay')?.addEventListener('click', () => _startScope(_scope));

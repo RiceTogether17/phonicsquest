@@ -65,7 +65,7 @@ export function getSummaryScoreLine({
   passageCorrect = 0,
   passageTotal = 0,
 }) {
-  if (mode === 'exam') return `${blankCorrect}/${blankTotal}`;
+  if (mode === 'exam' || blankTotal > 0) return `${blankCorrect}/${blankTotal}`;
   return `${blankCorrect || passageCorrect}/${blankTotal || passageTotal}`;
 }
 

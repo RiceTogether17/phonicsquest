@@ -1,4 +1,11 @@
-import { blankTarget, draftText, passageGuide, markTarget, retryBlanks } from './passageCoach.js';
+import {
+  tappedSpan,
+  blankTarget,
+  draftText,
+  passageGuide,
+  markTarget,
+  retryBlanks,
+} from './passageCoach.js';
 import { modelLesson } from './englishCoach.js';
 /**
  * PhonicsQuest – Cloze Castle Quest 🏰
@@ -95,6 +102,8 @@ let _bankWords = []; // [{id, word, used}]
 let _blankFills = []; // null | bankWordId per blank
 let _sessionCorrect = 0;
 let _sessionTotal = 0;
+let _firstSubmission = true;
+let _initialCorrect = 0;
 let _passageWrongCount = 0; // wrong attempts on current passage (for teach-back)
 let _keyHandler = null;
 
@@ -106,6 +115,7 @@ let _keyHandler = null;
 // weakAttempts: number of 'weak' selections in the current blank's clue hunt
 
 let _activeBlankIndex = -1;
+let _matchedSpans = {};
 let _clueResults = {};
 let _hintLevel = 0;
 let _bankLocked = false;
@@ -413,9 +423,11 @@ function _initPassage(passage) {
   _blankFills = round.blankFills;
 
   // Reset clue state
+  _matchedSpans = {};
   _clueResults = {};
   _hintLevel = 0;
   _weakAttempts = 0;
+  _firstSubmission = true;
   _passageWrongCount = 0; // reset per-passage wrong counter for teach-back
 
   // Determine starting mode
@@ -482,7 +494,7 @@ function _renderPassage(passage) {
 
       ${inClueMode ? _buildClueHuntPanel(passage) : ''}
 
-      ${passageGuide({ passage, category: _currentCat, fills: _blankFills, target: _target, locked: inClueMode, exam: _sessionMode === 'exam', vault: false, affix: false, results: _clueResults })}
+      ${passageGuide({ passage, category: _currentCat, fills: _blankFills, target: _target, locked: inClueMode, exam: _sessionMode === 'exam', vault: false, affix: false, spans: _matchedSpans, results: _clueResults })}
       <div class="cloze-passage" id="cloze-passage" aria-live="polite"></div>
 
       <div class="cloze-bank-wrapper ${inClueMode ? 'cloze-bank-wrapper--locked' : ''}" id="cloze-bank-wrapper">
@@ -756,6 +768,7 @@ function _handleClueWordTap(tappedWord, passage) {
 
   if (result === 'strong' || result === 'partial') {
     // Good enough — unlock the word bank
+    _matchedSpans[_activeBlankIndex] = tappedSpan(clueData, tappedWord);
     _clueResults[_activeBlankIndex] = result;
     audio.playSfx(result === 'strong' ? 'correct' : 'pop');
     _unlockBankAfterClue(passage, result);
@@ -853,16 +866,11 @@ function _getActiveClueData(passage) {
   return passage.clues.find((c) => c.blankIndex === _activeBlankIndex) || null;
 }
 
-function _getClueDataForBlank(passage, blankIndex) {
-  if (!passage.clues) return null;
-  return passage.clues.find((c) => c.blankIndex === blankIndex) || null;
-}
-
 function _buildReviewRows(passage, userAnswers) {
   const inferredSkill =
     _currentCat !== '__all__' ? normaliseSkillTag(_currentCat) : 'sentenceLogic';
   return passage.answers.map((correctAnswer, idx) => {
-    const clue = _getClueDataForBlank(passage, idx);
+    const clue = huntableClue(passage, idx);
     const studentAnswer = userAnswers[idx] || '';
     const meta = getBlankSkillMeta(passage, idx);
     const skillTag = normaliseSkillTag(meta.primarySkill || inferredSkill);
@@ -887,7 +895,7 @@ function _buildReviewRows(passage, userAnswers) {
       skillTag,
       skillLabel: getSkillLabel(skillTag),
       clueTypeLabel: getClueTypeLabel(meta.clueType || clue?.clueType),
-      clue: clue?.acceptableSpans?.[0] || '—',
+      clue: _matchedSpans[idx] || clue?.acceptableSpans?.[0] || '—',
       explanation:
         passage.grammarNotes?.[idx] ||
         meta.correctReason ||
@@ -917,89 +925,95 @@ function _checkPassage(passage) {
   const blankCorrect = userAnswers.filter((ans, i) => isBlankAnswerCorrect(passage, i, ans)).length;
   const modeCfg = getModeConfig(_sessionMode);
   const skillKey = _currentCat === '__all__' ? 'mixed' : _currentCat;
-  const normalisedSkills = passage.answers.map((_, idx) =>
-    normaliseSkillTag(
-      passage.blankSkills?.[idx] || (_currentCat !== '__all__' ? _currentCat : 'sentenceLogic'),
-    ),
-  );
-  const wrongSkillSet = new Set(
-    normalisedSkills.filter((skill, idx) => !isBlankAnswerCorrect(passage, idx, userAnswers[idx])),
-  );
-
-  questMastery.recordAttempt({
-    quest: 'clozeCastle',
-    skill: skillKey,
-    correct: allCorrect,
-    // Audit finding 26: this was a literal 2000. A cloze passage is not one
-    // response — a child fills several blanks over a minute or more, with a
-    // read-first scan before it — so there is no per-attempt duration to
-    // report. The parent dashboard averages this field into "Avg response",
-    // so a made-up constant there is an observation about the child that
-    // never happened. `null` is the honest value; the report skips it.
-    responseMs: null,
-    level: _currentLevel,
-  });
-  questMastery.updateSkill('clozeCastle', skillKey, allCorrect);
-  progress.recordGrammarCategoryAttempt(_currentLevel, skillKey, allCorrect);
-
-  _sessionTotal++;
-  _sessionBlankTotal += passage.answers.length;
-  _sessionBlankCorrect += blankCorrect;
-  const weakMap = recordWeakSkills({
-    storageKey: 'ccqWeakSkills',
-    level: _currentLevel,
-    skills: normalisedSkills,
-    wrongSkillSet,
-    current: store.get('ccqWeakSkills') || {},
-  });
-  store.set('ccqWeakSkills', weakMap);
-
-  let masteryMap = store.get('masteryMap') || {};
   const reviewRows = _buildReviewRows(passage, userAnswers);
-  // Only the first submission of a passage feeds the pattern log; a retry of
-  // the same blanks is the child working on the slip, not repeating it.
-  if (_passageWrongCount === 0) {
-    recordMisconceptionsFromReview(reviewRows, { mode: 'clozeCastle' });
-  }
-  reviewRows.forEach((row, idx) => {
-    const meta = getBlankSkillMeta(passage, idx);
-    const wasWrong = row.status !== 'Correct';
-    const skillTag = meta.primarySkill;
-    if (!_sessionSkillStats[skillTag]) {
-      _sessionSkillStats[skillTag] = {
-        correct: 0,
-        total: 0,
-        label: row.skillLabel || getSkillLabel(skillTag),
-        lastWrongExamples: [],
-      };
-    }
-    const stat = _sessionSkillStats[skillTag];
-    stat.total += 1;
-    if (!wasWrong) stat.correct += 1;
-    else if (row.correctAnswer && stat.lastWrongExamples.length < 3) {
-      stat.lastWrongExamples.push(row.correctAnswer);
-    }
-    masteryMap = recordMasteryAttempt({
-      mode: 'clozeCastle',
-      level: _currentLevel,
-      category: skillKey,
-      skill: skillTag,
-      clueType: meta.clueType,
-      wasWrong,
-      example: wasWrong
-        ? {
-            passageId: passage.id,
-            blankIndex: idx,
-            chosen: row.studentAnswer,
-            correct: row.correctAnswer,
-            clueType: meta.clueType,
-          }
-        : null,
-      current: masteryMap,
-    });
-  });
-  store.set('masteryMap', masteryMap);
+  // One measurement per passage. Retries and teach-back practise the same blanks.
+  if (_firstSubmission) {
+    _firstSubmission = false;
+    _initialCorrect = blankCorrect;
+    const normalisedSkills = passage.answers.map((_, idx) =>
+      normaliseSkillTag(
+        passage.blankSkills?.[idx] || (_currentCat !== '__all__' ? _currentCat : 'sentenceLogic'),
+      ),
+    );
+    const wrongSkillSet = new Set(
+      normalisedSkills.filter(
+        (skill, idx) => !isBlankAnswerCorrect(passage, idx, userAnswers[idx]),
+      ),
+    );
 
+    questMastery.recordAttempt({
+      quest: 'clozeCastle',
+      skill: skillKey,
+      correct: allCorrect,
+      // Audit finding 26: this was a literal 2000. A cloze passage is not one
+      // response — a child fills several blanks over a minute or more, with a
+      // read-first scan before it — so there is no per-attempt duration to
+      // report. The parent dashboard averages this field into "Avg response",
+      // so a made-up constant there is an observation about the child that
+      // never happened. `null` is the honest value; the report skips it.
+      responseMs: null,
+      level: _currentLevel,
+    });
+    questMastery.updateSkill('clozeCastle', skillKey, allCorrect);
+    progress.recordGrammarCategoryAttempt(_currentLevel, skillKey, allCorrect);
+
+    _sessionTotal++;
+    _sessionBlankTotal += passage.answers.length;
+    _sessionBlankCorrect += blankCorrect;
+    const weakMap = recordWeakSkills({
+      storageKey: 'ccqWeakSkills',
+      level: _currentLevel,
+      skills: normalisedSkills,
+      wrongSkillSet,
+      current: store.get('ccqWeakSkills') || {},
+    });
+    store.set('ccqWeakSkills', weakMap);
+
+    let masteryMap = store.get('masteryMap') || {};
+
+    // Only the first submission of a passage feeds the pattern log; a retry of
+    // the same blanks is the child working on the slip, not repeating it.
+
+    recordMisconceptionsFromReview(reviewRows, { mode: 'clozeCastle' });
+    reviewRows.forEach((row, idx) => {
+      const meta = getBlankSkillMeta(passage, idx);
+      const wasWrong = row.status !== 'Correct';
+      const skillTag = meta.primarySkill;
+      if (!_sessionSkillStats[skillTag]) {
+        _sessionSkillStats[skillTag] = {
+          correct: 0,
+          total: 0,
+          label: row.skillLabel || getSkillLabel(skillTag),
+          lastWrongExamples: [],
+        };
+      }
+      const stat = _sessionSkillStats[skillTag];
+      stat.total += 1;
+      if (!wasWrong) stat.correct += 1;
+      else if (row.correctAnswer && stat.lastWrongExamples.length < 3) {
+        stat.lastWrongExamples.push(row.correctAnswer);
+      }
+      masteryMap = recordMasteryAttempt({
+        mode: 'clozeCastle',
+        level: _currentLevel,
+        category: skillKey,
+        skill: skillTag,
+        clueType: meta.clueType,
+        wasWrong,
+        example: wasWrong
+          ? {
+              passageId: passage.id,
+              blankIndex: idx,
+              chosen: row.studentAnswer,
+              correct: row.correctAnswer,
+              clueType: meta.clueType,
+            }
+          : null,
+        current: masteryMap,
+      });
+    });
+    store.set('masteryMap', masteryMap);
+  }
   if (modeCfg.showFinalReviewOnly) {
     _sessionReviewRows.push(
       ...reviewRows
@@ -1037,7 +1051,7 @@ function _checkPassage(passage) {
     audio.playSfx('correct');
     mascot.celebrate(false);
 
-    const accPercent = Math.round((blankCorrect / Math.max(1, passage.answers.length)) * 100);
+    const accPercent = Math.round((_initialCorrect / Math.max(1, passage.answers.length)) * 100);
     if (_currentCat !== '__all__' && passage.id) {
       const tracked = recordClozeCompletion({
         level: _currentLevel,
@@ -1105,20 +1119,12 @@ function _checkPassage(passage) {
 
     if (_passageWrongCount >= 2) {
       // Second wrong attempt on this passage → teach-back before retry
-      _showFeedback("❌ Let's review your answers first.", false);
-      setTimeout(() => {
-        document
-          .querySelectorAll('.cloze-blank--wrong')
-          .forEach((b) => b.classList.remove('cloze-blank--wrong'));
-        const fb = document.getElementById('cloze-feedback');
-        if (fb) fb.hidden = true;
-        showAnswerReviewPanel({
-          host: _container.querySelector('.cloze-game'),
-          title: 'Review Mistakes',
-          rows: _buildReviewRows(passage, userAnswers),
-          onContinue: () => _showTeachBackOverlay(passage, userAnswers),
-        });
-      }, 800);
+      showAnswerReviewPanel({
+        host: _container.querySelector('.cloze-game'),
+        title: 'Review Mistakes',
+        rows: _buildReviewRows(passage, userAnswers),
+        onContinue: () => _showTeachBackOverlay(passage, userAnswers),
+      });
     } else {
       retryBlanks(
         _container,
@@ -1233,7 +1239,7 @@ function _showTeachBackOverlay(passage, userAnswers = []) {
       correctAnswer,
       studentAnswer: userAnswers[i] || '(left blank)',
     }))
-    .filter((w) => w.studentAnswer !== w.correctAnswer);
+    .filter((w) => !isBlankAnswerCorrect(passage, w.n - 1, w.studentAnswer));
   if (wrongBlanks.length > 0) {
     attachAskGiriButton(overlay.querySelector('.ctb-panel'), () =>
       explainTeachBack({
@@ -1250,9 +1256,8 @@ function _showTeachBackOverlay(passage, userAnswers = []) {
     overlay.remove();
     // Clear all fills so the child starts the passage fresh
     clearClozeRound(_bankWords, _blankFills);
-    _blankFills = _blankFills.map(() => null);
-    _renderBankWords(passage);
-    _renderPassageText(passage);
+    _passageWrongCount = 0;
+    _selectBlank(passage, 0);
   });
 
   setTimeout(() => overlay.querySelector('#ctb-try-again')?.focus(), 100);
@@ -1272,7 +1277,7 @@ function _showClueExplanation(passage, onContinue) {
       const result = _clueResults[idx] || 'weak';
       const feedback = clueResultFeedback(result);
       const score = clueResultToScore(result);
-      const selected = clue?.acceptableSpans?.[0] || 'Skipped / no clue';
+      const selected = _matchedSpans[idx] || clue?.acceptableSpans?.[0] || 'Skipped / no clue';
       const note =
         passage.grammarNotes?.[idx] ||
         clue?.explanation ||
@@ -1281,7 +1286,7 @@ function _showClueExplanation(passage, onContinue) {
       return `
       <div class="clue-explanation-item">
         <p><strong>Blank ${idx + 1}:</strong> ${escapeHtml(answer)}</p>
-        ${clue ? `<p>Clue chosen: <span class="clue-result-badge ${feedback.cssClass}">${escapeHtml(selected)}</span> · Score ${Math.round(score * 100)}%</p>` : ''}
+        ${clue ? `<p>Clue to notice: <span class="clue-result-badge ${feedback.cssClass}">${escapeHtml(selected)}</span> · Score ${Math.round(score * 100)}%</p>` : ''}
         <p class="clue-explanation-text">${escapeHtml(note)}</p>
       </div>`;
     })
@@ -1401,7 +1406,7 @@ function _showComplete() {
       <h3 class="cloze-complete-title">Castle Cleared! 🏰</h3>
       <p class="cloze-complete-sub">${CLOZE_LEVEL_LABELS[_currentLevel]} · ${catInfo}</p>
       <div class="cloze-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-      <p class="cloze-complete-score">Blanks: ${_sessionBlankCorrect} / ${_sessionBlankTotal} correct · ${acc}%</p>
+      <p class="cloze-complete-score">First try · ${_sessionBlankCorrect} / ${_sessionBlankTotal} correct · ${acc}%</p>
       <p class="cloze-complete-score">Mode: ${modeCfg.label} · Hints used: ${_sessionHintsUsed} · Time: ${elapsedSec}s</p>
       ${weakSkillsLine}
       ${clueAccLine}
@@ -1445,7 +1450,7 @@ function _showComplete() {
       nextStep: recommendation,
     });
     try {
-      await navigator.clipboard?.writeText(text);
+      await navigator.clipboard.writeText(text);
       _showFeedback('Summary copied!', true);
     } catch {
       _showFeedback('Unable to copy summary on this device.', false);
@@ -1471,7 +1476,7 @@ function _showComplete() {
       recommendation,
     });
     try {
-      await navigator.clipboard?.writeText(text);
+      await navigator.clipboard.writeText(text);
       _showFeedback('Parent report copied!', true);
     } catch {
       _showFeedback('Unable to copy parent report on this device.', false);

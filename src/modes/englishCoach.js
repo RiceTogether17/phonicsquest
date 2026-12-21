@@ -1,3 +1,5 @@
+import { landmark } from './lessonArt.js';
+import { giriInline } from '../components/mascot.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import '../styles/englishCoach.css';
 
@@ -80,28 +82,28 @@ export function strategy(category, vocabulary = false) {
 const demos = {
   grammar: [
     'Find the grammar clue',
-    'Yesterday, Mei ___ to school.',
+    'Use walk or walked. Yesterday, Mei ___ to school.',
     'Yesterday',
     'walked',
     'The walk is over. We need the past tense.',
   ],
   vocab: [
     'Work out the meaning',
-    'Ravi was ___, so he drank two cups of water.',
+    'Choose thirsty or full. Ravi was ___, so he drank two cups of water.',
     'drank two cups of water',
     'thirsty',
     'Drinking water tells us how Ravi felt.',
   ],
   castle: [
     'Read across sentences',
-    'We saw a kitten. ___ kitten followed us.',
+    'Choose A or The. We saw a kitten. ___ kitten followed us.',
     'a kitten',
     'The',
     'We have already met this kitten. Both sentences refer to the same one.',
   ],
   vault: [
     'Follow the story',
-    'The floor was ___. Jia slipped and fell.',
+    'Choose slippery or sticky. The floor was ___. Jia slipped and fell.',
     'slipped and fell',
     'slippery',
     'The next sentence tells us why it was hard to stand.',
@@ -109,8 +111,42 @@ const demos = {
 };
 export function modelLesson(kind) {
   const [title, stem, clue, answer, why] = demos[kind];
-  return `<details class="coach-demo"><summary>Show me how · ${title}</summary>
- <p>${stem.replace(clue, '<mark>' + clue + '</mark>')}</p><p><b>${answer}</b> — ${why}</p></details>`;
+  const pose = {
+    grammar: 'whiteboard',
+    vocab: 'holdCard',
+    castle: 'pointRight',
+    vault: 'thinking',
+  }[kind];
+  const challenge = {
+    grammar: [
+      'Use the past tense of jump. Ravi ___ over a puddle yesterday.',
+      'jumped',
+      'Yesterday puts the action in the past. Add -ed to jump.',
+    ],
+    vocab: [
+      'Ben was so ___ that he ate two bowls of noodles.',
+      'hungry',
+      'Eating two bowls points to hunger.',
+    ],
+    castle: ['I found a key. ___ key was rusty.', 'The', 'We know which key this means.'],
+    vault: [
+      'The towel was ___. Water dripped from it.',
+      'wet',
+      'Look ahead to the water dripping.',
+    ],
+  }[kind];
+  const distractor = {
+    grammar: ['jumps', 'Look at yesterday. Is it happening now?'],
+    vocab: ['sleepy', 'Think about why Ben needed food.'],
+    castle: ['A', 'Is this another key or the key you just found?'],
+    vault: ['dry', 'Would water drip from a dry towel?'],
+  }[kind];
+  const options = [[challenge[1], 'Well done! ' + challenge[2]], distractor];
+  if (kind === 'grammar' || kind === 'vault') options.reverse();
+  return `<details class="coach-demo demo-${kind}"><summary><span class="demo-header">${giriInline(pose, 54)}<span>Show me how<br><small>${title}</small></span>${landmark(kind)}</span></summary>
+ <p>${stem.replace(clue, '<mark>' + clue + '</mark>')}</p><p><b>${answer}</b> — ${why}</p>
+ <fieldset class="demo-try"><legend>Riku’s challenge</legend><p>${challenge[0]}</p>
+ ${options.map(([word, feedback], i) => `<input class="demo-pick" type="radio" name="demo-${kind}" id="demo-${kind}-${i}" aria-describedby="demo-tip-${kind}-${i}"><label for="demo-${kind}-${i}">${word}</label><span id="demo-tip-${kind}-${i}" role="status">${feedback}</span>`).join('')}</fieldset></details>`;
 }
 
 const time =
@@ -122,6 +158,18 @@ const link =
 export function evidence(item) {
   const q = item.q || '';
   const words = Array.isArray(item.clueWords) ? [...item.clueWords] : [];
+  if (item.agreementCue) words.unshift(item.agreementCue);
+  if (
+    !words.length &&
+    /^(contextInference|emotionAdjectives|mannerAdverbs|definitionMatch|actionVerbs|placeNouns)$/.test(
+      item.category,
+    )
+  ) {
+    const detail = q.match(
+      /(?:because|so that|when|after|by|without|to) ([^.!?,;]{4,55})[.!?,;]?$/i,
+    );
+    if (detail && !detail[0].includes('___')) words.push(detail[1].trim());
+  }
   if (/^articles$|^demonstratives$/.test(item.category)) {
     const next = q.match(/___\s+([a-z'-]+)/i);
     if (next) words.push(next[1]);
@@ -203,6 +251,14 @@ export function coachQuestion(root, item, difficulty) {
     panel.hidden = true;
     tip.hidden = true;
     stem.innerHTML = questionHtml(item, true, true);
+    if (item.agreementCue && item.q.includes(item.agreementCue)) {
+      tip.hidden = false;
+      tip.textContent = item.agreementCue + ' → ' + item.answer;
+      tip.classList.add('agreement-link');
+    }
+    const bar = root.querySelector('.sq-progress-fill');
+    const progress = root.querySelector('.sfq-progress')?.textContent.split('/').map(Number);
+    if (bar && progress?.[1]) bar.style.width = (100 * progress[0]) / progress[1] + '%';
     const note = root.querySelector('.mcq-task-instruction');
     note.textContent = correct
       ? attempts === 1

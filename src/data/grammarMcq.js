@@ -951,37 +951,37 @@ const GRAMMAR_BUILDERS = {
         'arrive': '"Arrive" is for plural subjects, but the true subject here is "the captain" (singular).',
         'are arriving': '"Are" goes with a plural subject, but the true subject "the captain" is singular.',
         'arriving': '"Arriving" alone cannot be the main verb — it needs a helper like "is".',
-      }],
+      }, 'The captain'],
       ['My cousins ___ badminton after school.', 'play', ['plays', 'has played', 'is playing'], {
         'play': '"Play" is correct because "cousins" is plural, so the base form without -s is used.',
         'plays': '"Plays" is for a singular subject (he/she/it), but "cousins" is plural.',
         'has played': '"Has" goes with a singular subject (he/she/it), but "cousins" is plural.',
         'is playing': '"Is playing" uses a singular auxiliary "is", but "cousins" is plural.',
-      }],
+      }, 'My cousins'],
       ['There ___ two packets of rice on the shelf.', 'are', ['is', 'was', 'has'], {
         'are': '"Are" is correct because the real subject is "two packets" (plural), which comes after "there".',
         'is': '"Is" is for singular subjects, but "two packets" is plural.',
         'was': '"Was" is singular past tense, but "two packets" is plural and the sentence is present.',
         'has': '"Has" is for present perfect or possession, not for the verb "to be" here.',
-      }],
+      }, 'two packets'],
       ['Neither the coach nor the players ___ careless today.', 'are', ['is', 'was', 'be'], {
         'are': '"Are" is correct because with "neither...nor", the verb agrees with the subject closest to it — "the players" (plural).',
         'is': '"Is" agrees with a singular subject, but "the players" (the nearer subject) is plural.',
         'was': '"Was" is singular past tense, but the sentence is in the present.',
         'be': '"Be" is a base form and cannot be used as a main verb without a helper.',
-      }],
+      }, 'the players'],
       ['Each student ___ a name tag for the camp.', 'has', ['have', 'are having', 'having'], {
         'has': '"Has" is correct because "each" always takes a singular verb.',
         'have': '"Have" is for plural subjects; "each student" is always treated as singular.',
         'are having': '"Are" goes with plural subjects, but "each student" is always singular.',
         'having': '"Having" alone cannot be the main verb — it needs a helper like "is".',
-      }],
-      ['One of the pupils ___ a birthday today.', 'has', ['have', 'had', 'having'], {
+      }, 'Each student'],
+      ['One of the pupils ___ a birthday today.', 'has', ['have', 'are having', 'having'], {
         'has': '"Has" is correct because the true subject is "one" (singular), not "the pupils".',
         'have': '"Have" is for plural subjects, but "one" is singular.',
-        'had': '"Had" is past tense, but the sentence is in the present.',
+        'are having': '"Are" requires a plural subject here. Find the single person or thing the verb goes with.',
         'having': '"Having" alone cannot be the main verb — it needs a helper like "is".',
-      }],
+      }, 'One'],
       // Audit 2026-09-19, finding 11: the stem was "Both the teacher and the
       // principal ___ the new timetable." with both "support" and "supported"
       // offered and no time context to choose between them. "supported" was
@@ -991,19 +991,19 @@ const GRAMMAR_BUILDERS = {
         'supports': '"Supports" is for singular subjects, but "both the teacher and the principal" is plural.',
         'has supported': '"Has" goes with a singular subject, but "both the teacher and the principal" is plural.',
         'is supporting': '"Is supporting" uses a singular auxiliary "is", but the subject is plural.',
-      }],
+      }, 'Both the teacher and the principal'],
       ['A box of crayons ___ been left in the art room.', 'has', ['have', 'are', 'having'], {
         'has': '"Has" is correct because the true subject is "a box" (singular), not "crayons".',
         'have': '"Have" is for plural subjects, but the true subject "a box" is singular.',
         'are': '"Are" is plural, and "are been" is not a verb form English uses.',
         'having': '"Having" alone cannot be the main verb — it needs a helper like "is".',
-      }],
+      }, 'A box'],
       ['Either the twins or their older sister ___ staying to help.', 'is', ['are', 'were', 'be'], {
         'is': '"Is" is correct because with "either...or", the verb agrees with the nearer subject — "their older sister" (singular).',
         'are': '"Are" is for plural subjects, but "their older sister" (the nearer subject) is singular.',
         'were': '"Were" is plural past tense, but the sentence is in the present.',
         'be': '"Be" is a base form and cannot be used as a main verb without a helper.',
-      }],
+      }, 'their older sister'],
       // Audit 2026-09-19, finding 11: "is" and "was" were both offered with no
       // tense clue in the stem, so "was" was a defensible answer marked wrong.
       // "we leave on Friday" now settles it.
@@ -1012,89 +1012,89 @@ const GRAMMAR_BUILDERS = {
         'are': '"Are" is for plural subjects, but "news" is always singular even though it ends in -s.',
         'were': '"Were" is the plural past form, but "news" is always singular.',
         'be': '"Be" is a base form and cannot be used as a main verb without a helper.',
-      }],
-      ['Not a single pupil ___ absent on Picture Day.', 'was', ['were', 'is', 'are'], {
+      }, 'The news'],
+      ['Not a single pupil ___ absent on Picture Day last week.', 'was', ['were', 'is', 'are'], {
         'was': '"Was" is correct because "not a single pupil" is singular and Picture Day is a past event.',
         'were': '"Were" is for plural subjects, but "not a single pupil" refers to one person at a time.',
         'is': '"Is" is present singular, but Picture Day is described as a past event.',
         'are': '"Are" is present plural, but the sentence refers to a past event with a singular subject.',
-      }],
+      }, 'Not a single pupil'],
       ['Mathematics ___ her favourite subject at school.', 'is', ['are', 'were', 'be'], {
         'is': '"Is" is correct because subjects ending in -ics (Mathematics, Physics) are treated as singular.',
         'are': '"Are" is for plural subjects, but Mathematics is treated as a singular subject.',
         'were': '"Were" is the plural past form, but Mathematics is treated as a singular subject.',
         'be': '"Be" is a base form and cannot be used as a main verb without a helper.',
-      }],
+      }, 'Mathematics'],
       ['The pair of scissors ___ on the craft table.', 'is', ['are', 'were', 'be'], {
         'is': '"Is" is correct because the true subject is "the pair" (singular), not "scissors".',
         'are': '"Are" is for plural subjects, but "the pair" is singular.',
         'were': '"Were" is plural past tense, but the sentence describes a present situation.',
         'be': '"Be" is a base form and cannot be used as a main verb without a helper.',
-      }],
+      }, 'The pair'],
       ['Everyone on the bus ___ to arrive by seven.', 'needs', ['need', 'have needed', 'needing'], {
         'needs': '"Needs" is correct because "everyone" is always treated as singular.',
         'need': '"Need" is for plural subjects or I/you, but "everyone" is always singular.',
         'have needed': '"Have" goes with plural subjects, but "everyone" is always singular.',
         'needing': '"Needing" alone cannot be the main verb — it needs a helper like "is".',
-      }],
-      ['The committee ___ its decision after a long discussion.', 'made', ['make', 'makes', 'making'], {
+      }, 'Everyone'],
+      ['Yesterday, the committee ___ its decision after a long discussion.', 'made', ['make', 'makes', 'making'], {
         'made': '"Made" is correct because the sentence describes a completed past action.',
-        'make': '"Make" is base form present, but the context ("after a long discussion") points to a past event.',
+        'make': '"Make" is base form present, but "yesterday" points to a past event.',
         'makes': '"Makes" is present singular, but the action has already been completed in the past.',
         'making': '"Making" alone cannot be the main verb — it needs a helper like "is" or "was".',
-      }],
+      }, 'the committee'],
       ['The number of students who passed the test ___ very encouraging.', 'is', ['are', 'were', 'have been'], {
         'is': '"Is" is correct because "the number" is the subject, which is singular.',
         'are': '"Are" fits "a number of students" (meaning many), but "the number" is a singular subject.',
         'were': '"Were" is plural past, but "the number" is singular and the sentence is present.',
         'have been': '"Have been" is for plural subjects, but "the number" is singular.',
-      }],
-      ['Right now, a group of boys ___ playing football in the school field.', 'is', ['are', 'were', 'have'], {
-        'is': '"Is" is correct because "a group" is a singular collective noun, and "right now" needs the present.',
-        'are': '"Are" is for plural subjects, but "a group" is treated as one unit.',
+      }, 'The number'],
+      ['Right now, one of the boys ___ playing football on the school field.', 'is', ['are', 'were', 'have'], {
+        'is': '"Is" is correct because "one" is singular, and "right now" needs the present.',
+        'are': '"Are" is for plural subjects, but "one" refers to a single boy.',
         'were': '"Were" is plural past, but "right now" tells us the action is happening at present.',
         'have': '"Have" is for plural subjects in perfect tense, which does not fit this sentence.',
-      }],
+      }, 'one'],
       ['Physics ___ my favourite subject this year.', 'is', ['are', 'were', 'have been'], {
         'is': '"Is" is correct because subjects ending in -ics (Physics, Mathematics) are treated as singular.',
         'are': '"Are" is for plural subjects, but Physics is treated as singular.',
         'were': '"Were" is plural past, but the sentence is in the present.',
         'have been': '"Have been" is for plural subjects in perfect tense, but Physics is singular.',
-      }],
-      ['The audience ___ clapping loudly after the school concert ended.', 'was', ['be', 'is', 'are'], {
-        'was': '"Was" is correct because "the audience" is a singular collective noun in a past context.',
+      }, 'Physics'],
+      ['The audience ___ clapping loudly when the concert ended yesterday.', 'was', ['be', 'is', 'are'], {
+        'was': '"Was" is correct because the writer treats the audience as one group in the past.',
         'be': '"Be" is the base form; it cannot follow the subject directly as the main verb.',
         'is': '"Is" is present tense, but the concert has already ended.',
         'are': '"Are" is present plural, but the sentence describes a past event.',
-      }],
+      }, 'The audience'],
       ['None of the birthday cake ___ been eaten yet.', 'has', ['have', 'are', 'were'], {
         'has': '"Has" is correct because "cake" here is an uncountable amount, so "none of the cake" is singular.',
         'have': '"Have" is for plural subjects, but "none of the cake" is a single, uncountable amount.',
         'are': '"Are" is plural, and "are been" is not a verb form English uses.',
         'were': '"Were" is plural past, and "were been" is not a verb form English uses.',
-      }],
-      ['Ali is the top scorer in his class. Each of his test papers ___ a mark above ninety.', 'has', ['have', 'had', 'having'], {
+      }, 'None of the birthday cake'],
+      ['Ali is the top scorer in his class. Each of his test papers ___ a mark above ninety.', 'has', ['have', 'are having', 'having'], {
         'has': '"Has" is correct because "each" takes a singular verb, regardless of the noun that follows.',
         'have': '"Have" is for plural subjects; "each" is always singular.',
-        'had': '"Had" is past tense, but the sentence is in the present.',
+        'are having': '"Are" requires a plural subject here. Find the single person or thing the verb goes with.',
         'having': '"Having" alone cannot be the main verb — it needs a helper like "is".',
-      }],
-      ['The school has many CCAs. Neither the chess club nor the art club ___ enough members this year.', 'has', ['have', 'had', 'having'], {
-        'has': '"Has" is correct because with "neither...nor", the verb agrees with the nearer subject — "the art club" (singular).',
-        'have': '"Have" is for plural subjects, but "the art club" (the nearer subject) is singular.',
-        'had': '"Had" is past tense, but the sentence is in the present.',
+      }, 'Each'],
+      ['The school has many CCAs. Neither the chess teacher nor the art teacher ___ enough helpers right now.', 'has', ['have', 'are having', 'having'], {
+        'has': '"Has" is correct because with "neither...nor", the verb agrees with the nearer subject — "the art teacher" (singular).',
+        'have': '"Have" is for plural subjects, but "the art teacher" (the nearer subject) is singular.',
+        'are having': '"Are" requires a plural subject here. Find the single person or thing the verb goes with.',
         'having': '"Having" alone cannot be the main verb — it needs a helper like "is".',
-      }],
-      ['Mei loves science experiments. The whole class ___ excited about the volcano model she built.', 'is', ['are', 'were', 'be'], {
-        'is': '"Is" is correct because "the whole class" is a singular collective noun.',
+      }, 'the art teacher'],
+      ['Mei loves science experiments. Every classmate ___ excited about her volcano model right now.', 'is', ['are', 'were', 'be'], {
+        'is': '"Is" is correct because "every classmate" takes a singular verb.',
         'are': '"Are" would need "all the pupils" (plural) to be correct.',
         'were': '"Were" is past tense, but the sentence is in the present.',
         'be': '"Be" is a base form and cannot be used as a main verb without a helper.',
-      }],
+      }, 'Every classmate'],
     ];
-    const [q, answer, ds, optionExplanations] = rotate(rows, i);
-    return { subskill: 'agreement', q, choices: buildChoices(answer, ds), answer, explain: 'Match the verb with the true subject — collective nouns and "each/one/either" take a singular verb.',
-      optionExplanations };
+    const [q, answer, ds, optionExplanations, agreementCue] = rotate(rows, i);
+    return { subskill: 'agreement', q, choices: buildChoices(answer, ds), answer, explain: 'Find the subject and check the time. A group can act as one unit or as individual members.',
+      optionExplanations, agreementCue };
   },
   simplePast(level, i) {
     const p1Rows = [
@@ -5012,6 +5012,7 @@ function buildLevel(level) {
     // generic ones built from the category rule so every wrong answer teaches.
     item.optionExplanations = spec.optionExplanations
       || makeFallbackOptionExplanations(item.answer, item.choices, GRAMMAR_TIPS[category]);
+    if (spec.agreementCue) item.agreementCue = spec.agreementCue;
     if (spec.clueWords) {
       item.clueWords = spec.clueWords;
     } else if (CLUE_CATEGORIES.has(category)) {
