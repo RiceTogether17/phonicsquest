@@ -1,3 +1,5 @@
+import { blankTarget, draftText, passageGuide, markTarget, retryBlanks } from './passageCoach.js';
+import { strategy, modelLesson } from './englishCoach.js';
 /**
  * PhonicsQuest – Word Vault Quest 🔑
  *
@@ -39,7 +41,7 @@ import {
   clueResultFeedback,
   clueResultToScore,
   hasClueHunt,
-  nextClueHuntBlank,
+  huntableClue,
 } from './clueEngine.js';
 import { celebrateCorrect } from '../components/confettiHelper.js';
 import { mascot } from '../components/mascot.js';
@@ -98,6 +100,8 @@ let _clueResults = {};
 let _hintLevel = 0;
 let _bankLocked = false;
 let _weakAttempts = 0;
+let _target = 0;
+let _clueCount = 0;
 let _sessionClueScore = 0;
 
 const LEVEL_LABELS = { p1: 'P1', p2: 'P2', p3: 'P3', p4: 'P4', p5: 'P5', p6: 'P6' };
@@ -214,8 +218,15 @@ export function buildAffixParts(answer, hint = '') {
     /(un-|re-|dis-|mis-|in-|im-|-ing|-ed|-ly|-er|-est|-ful|-less|-tion|-sion|-ment|-ness|-able|-ible)/i,
   ) || [])[0];
 
-  const normalizedHintAffix = hintAffix ? hintAffix.replace(/^-/, '').replace(/-$/, '') : '';
-  if (hintAffix) {
+  const normalizedHintAffix = hintAffix
+    ? hintAffix.toLowerCase().replace(/^-/, '').replace(/-$/, '')
+    : '';
+  if (
+    hintAffix &&
+    (hintAffix.startsWith('-')
+      ? lower.endsWith(normalizedHintAffix.toLowerCase())
+      : lower.startsWith(normalizedHintAffix.toLowerCase()))
+  ) {
     if (hintAffix.startsWith('-')) {
       const affix = normalizedHintAffix;
       return {
@@ -239,7 +250,9 @@ export function buildAffixParts(answer, hint = '') {
 }
 
 function _isAffixMode(passage) {
-  return _currentCat === 'morphologicalAffix' || passage?.mode === 'affix';
+  return (
+    _sessionMode !== 'exam' && (_currentCat === 'morphologicalAffix' || passage?.mode === 'affix')
+  );
 }
 
 function _isGrammarGuidanceCategory() {
@@ -247,7 +260,7 @@ function _isGrammarGuidanceCategory() {
 }
 
 function _getActiveBlankIndex() {
-  const idx = _blankFills.findIndex((f) => f === null);
+  const idx = _target;
   return idx === -1 ? _blankFills.length - 1 : idx;
 }
 
@@ -339,7 +352,7 @@ function _renderCategoryBrowser() {
     Currently practising: <strong>${levelLabel} Vocabulary Cloze</strong>
   </div>`;
   html +=
-    '<p class="cloze-cat-subtitle">Pick a word skill to practise. Each passage is a short story — read it through first, then fill every blank with the best word.</p>';
+    '<p class="coach-intro">Read beyond the gap. Find the meaning.</p>' + modelLesson('vault');
   if (dueCount > 0) {
     html += `<div class="wv-srs-due-badge" aria-live="polite">📅 ${dueCount} word${dueCount === 1 ? '' : 's'} due for review</div>`;
   }
@@ -449,7 +462,7 @@ function _renderLevelBrowser(catKey) {
         <span class="cloze-mode-label">Mode:</span>
         <button class="btn btn--ghost btn--sm ${_sessionMode === 'practice' ? 'is-active' : ''}" id="wv-mode-practice" aria-pressed="${_sessionMode === 'practice'}">Practice Mode</button>
         <button class="btn btn--ghost btn--sm ${_sessionMode === 'exam' ? 'is-active' : ''}" id="wv-mode-exam" aria-pressed="${_sessionMode === 'exam'}">Exam Mode</button>
-        <span class="cloze-mode-hint">${_sessionMode === 'practice' ? 'Learn as you go: hints, a warm-up read, and feedback after every passage.' : 'Just like the real paper: no hints, timed, and all feedback saved for the end.'}</span>
+        <span class="cloze-mode-hint">${_sessionMode === 'practice' ? 'Find clues and get feedback as you go.' : 'Work independently. Check your answers at the end.'}</span>
       </div>
       <div class="wv-level-grid">`;
 
@@ -510,6 +523,7 @@ function _startPassage(catKey, level) {
 
   _sessionCorrect = 0;
   _sessionTotal = 0;
+  _clueCount = 0;
   _sessionClueScore = 0;
   _sessionHintsUsed = 0;
   _sessionScanCorrect = 0;
@@ -588,7 +602,8 @@ function _initPassage(passage) {
   _weakAttempts = 0;
 
   // Start with the first blank's clue hunt, if a person wrote a clue for it.
-  _activeBlankIndex = nextClueHuntBlank(passage, _blankFills, _clueResults);
+  _target = 0;
+  _activeBlankIndex = _sessionMode !== 'exam' && huntableClue(passage, 0) ? 0 : -1;
   _bankLocked = _activeBlankIndex !== -1;
 
   _readFirstAcknowledged = false;
@@ -607,6 +622,12 @@ function _renderVaultScan(passage) {
     quest: 'vault',
     passageTitle: passage.title || 'Word Vault',
     passageText: passage.text || '',
+    primaryPrompt: 'Read the whole passage. Pause at each gap.',
+    secondaryPrompt:
+      _sessionMode === 'exam'
+        ? 'Check that the whole passage makes sense.'
+        : 'What happened? Which details help you picture the scene?',
+    continueLabel: 'I have read the passage',
     onContinue: () => {
       _readFirstAcknowledged = true;
       _renderVaultScanTaskStep(passage);
@@ -641,6 +662,7 @@ function _renderVaultScanTaskStep(passage) {
     </div>`;
   const host = document.getElementById('wv-scan-host');
   renderScanTask({
+    passageText: passage.text,
     host,
     task,
     onAnswer: ({ correct }) => {
@@ -658,13 +680,35 @@ function _renderVaultScanTaskStep(passage) {
 
 // ── Passage render ─────────────────────────────────────────────────────────
 
+function _selectBlank(passage, preferred) {
+  _target = blankTarget(_blankFills, preferred);
+  _activeBlankIndex =
+    _sessionMode !== 'exam' &&
+    _target >= 0 &&
+    !Object.hasOwn(_clueResults, _target) &&
+    huntableClue(passage, _target)
+      ? _target
+      : -1;
+  _bankLocked = _activeBlankIndex !== -1;
+  _hintLevel = 0;
+  _weakAttempts = 0;
+  _renderPassage(passage);
+  const next = _bankLocked
+    ? _container.querySelector('.clue-hunt-prompt')
+    : _target < 0
+      ? _container.querySelector('#wv-check')
+      : _container.querySelector('[data-blank="' + _target + '"]');
+  next?.focus({ preventScroll: true });
+  next?.scrollIntoView?.({ block: 'nearest' });
+}
+
 function _renderPassage(passage) {
   if (!_container) return;
 
   const meta = VOCAB_CATEGORIES[_currentCat];
   const lv = _currentLevel;
   const inClueMode = hasClueHunt(passage) && _bankLocked;
-  const showLegend = _currentCat === 'grammaticalRole';
+  const showLegend = _sessionMode !== 'exam' && _currentCat === 'grammaticalRole';
   const modeCfg = getModeConfig(_sessionMode);
 
   _container.innerHTML = `
@@ -676,16 +720,13 @@ function _renderPassage(passage) {
         <span class="wv-game-level">${modeCfg.label}</span>
       </div>
 
-      <h3 class="wv-passage-title">${passage.title}</h3>
-      <div class="wv-progress"><span style="width:${((_sessionCorrect / Math.max(1, _sessionTotal || 1)) * 100).toFixed(0)}%"></span></div>
+      <h3 class="wv-passage-title">${escapeHtml(passage.title)}</h3>
+
 
       ${inClueMode ? _buildClueHuntPanel(passage) : ''}
 
-      <p class="wv-instruction" id="wv-instruction">
-        ${inClueMode ? `🔍 ${passage.clueMission || 'Tap the context clue in the passage first!'}` : '🔑 Read the whole passage first, then tap a word to fill each blank.'}
-      </p>
-
-      ${showLegend ? '<div class="wv-pos-legend">POS: <span class="pos-noun">Noun</span><span class="pos-verb">Verb</span><span class="pos-adjective">Adjective</span><span class="pos-adverb">Adverb (-ly)</span></div>' : ''}
+      ${passageGuide({ passage, category: _currentCat, fills: _blankFills, target: _target, locked: inClueMode, exam: _sessionMode === 'exam', vault: true, affix: _isAffixMode(passage), results: _clueResults })}
+      ${showLegend ? '<div class="wv-pos-legend">POS: <span class="pos-noun">Noun</span><span class="pos-verb">Verb</span><span class="pos-adjective">Adjective</span><span class="pos-adverb">Adverb</span></div>' : ''}
 
       <div class="wv-passage-text" id="wv-passage-text" aria-live="polite"></div>
 
@@ -698,9 +739,9 @@ function _renderPassage(passage) {
 
       <div class="wv-actions">
         <button class="btn btn--ghost btn--sm" id="wv-clear">↺ Clear all</button>
-        <button class="btn btn--ghost btn--sm" id="wv-listen" aria-label="Listen to passage">🔊 Listen</button>
-        ${modeCfg.allowInfoPanel ? '<button class="btn btn--ghost btn--sm" id="wv-info" aria-label="Show definitions panel">ℹ️ Info</button>' : ''}
-        ${modeCfg.allowHints ? '<button class="btn btn--ghost btn--sm" id="wv-hint">💡 Hint</button>' : ''}
+        <button class="btn btn--ghost btn--sm" id="wv-listen" aria-label="Listen to your passage with blanks">🔊 Read aloud</button>
+        ${modeCfg.allowInfoPanel ? '<button class="btn btn--ghost btn--sm" id="wv-info" aria-label="Show definitions panel">Word meanings</button>' : ''}
+        ${modeCfg.allowHints && _target >= 0 ? '<button class="btn btn--ghost btn--sm" id="wv-hint">💡 Hint</button>' : ''}
         ${modeCfg.allowInfoPanel ? '<button class="btn btn--ghost btn--sm" id="wv-rule-hint" aria-expanded="false">📖 Stuck? Show the rule</button>' : ''}
         <button class="btn btn--primary" id="wv-check" ${inClueMode ? 'disabled' : ''}>Check ✓</button>
         <button class="btn btn--ghost btn--sm" id="wv-quit">Menu</button>
@@ -711,6 +752,7 @@ function _renderPassage(passage) {
     </div>`;
 
   _renderText(passage);
+  if (!inClueMode) markTarget(_container, _target, (i) => _selectBlank(passage, i));
   _renderBank(passage);
   _renderInfoPanel(passage);
 
@@ -727,32 +769,34 @@ function _renderPassage(passage) {
         w.used = false;
       });
     }
-    _renderText(passage);
-    _renderBank(passage);
+    _selectBlank(passage, 0);
   });
   document.getElementById('wv-listen')?.addEventListener('click', () => {
-    let readable = passage.text;
-    for (const ans of passage.answers) readable = readable.replace('___', ans);
-    audio.speakWord(readable);
+    const draft = buildUserAnswers(_blankFills, _bankWords);
+    const readable = draftText(
+      passage.text,
+      _isAffixMode(passage) ? draft.map((w, i) => (w ? _affixParts[i].answer : '')) : draft,
+    );
+    audio.speakText(readable);
   });
   document.getElementById('wv-info')?.addEventListener('click', () => {
     _infoPanelOpen = !_infoPanelOpen;
     _renderInfoPanel(passage);
   });
   document.getElementById('wv-hint')?.addEventListener('click', () => {
+    if (_target < 0) return;
     const idx = _getActiveBlankIndex();
+    const hint = passage.hints?.[idx] || CONNECTOR_TYPE_LABELS[passage.clueType];
     const msg =
-      (passage.hints || [])[idx] ||
-      (passage.clueType
-        ? CONNECTOR_TYPE_LABELS[passage.clueType] || passage.clueType
-        : 'Look for nearby context clues.');
+      hint && !hint.toLowerCase().includes(passage.answers[idx].toLowerCase())
+        ? hint
+        : strategy(_currentCat, true);
     _sessionHintsUsed = incrementHintUsage(_sessionHintsUsed);
-    _showFeedback(`💡 ${msg}`, false);
-    if (_isAffixMode(passage) && _affixParts[idx]) {
-      audio.speakWord(_affixParts[idx].meaning || `Affix ${_affixParts[idx].affix}`);
-    } else if (_currentCat === 'collocationCloze' && passage.collocationHint) {
-      audio.speakWord(passage.collocationHint);
-    }
+    const note = document.getElementById('wv-feedback');
+    note.hidden = false;
+    note.className = 'coach-retry-note';
+    note.textContent = '💡 Blank ' + (idx + 1) + ' · ' + msg;
+    note.scrollIntoView?.({ block: 'nearest' });
   });
   document.getElementById('wv-rule-hint')?.addEventListener('click', () => {
     const btn = document.getElementById('wv-rule-hint');
@@ -778,11 +822,15 @@ function _renderPassage(passage) {
 
   if (_keyHandler) document.removeEventListener('keydown', _keyHandler);
   _keyHandler = (e) => {
-    if (e.key === 'Enter' && !_bankLocked) {
+    if (
+      e.key === 'Enter' &&
+      !_bankLocked &&
+      !e.target?.closest?.('button,input,select,textarea,summary,[role="button"]')
+    ) {
       e.preventDefault();
       document.getElementById('wv-check')?.click();
     }
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !_container?.querySelector('#cloze-answer-review')) {
       cleanupWordVault();
       _onGoHome?.();
     }
@@ -826,7 +874,7 @@ function _buildClueHuntPanel(passage) {
         <span class="clue-hunt-title">Find the Context Clue</span>
         <span class="clue-hunt-sub">Blank ${_activeBlankIndex + 1} · Clue Score ${_renderClueScoreMeter()}</span>
       </div>
-      <p class="clue-hunt-prompt">${escapeHtml(clueData.prompt)}</p>
+      <p tabindex="-1" class="clue-hunt-prompt">${escapeHtml(clueData.prompt)}</p>
       <div class="clue-hunt-feedback" id="clue-hunt-feedback" aria-live="polite"></div>
       <div class="clue-hint-row">
         ${modeCfg.allowHints ? '<button class="btn btn--ghost btn--sm clue-hint-btn" id="clue-hint-btn" aria-label="Get a hint">💡 Hint</button>' : ''}
@@ -845,7 +893,10 @@ function _attachClueHuntListeners(passage) {
     if (!clueData) return;
     _hintLevel = Math.min(_hintLevel + 1, 4);
     _sessionHintsUsed = incrementHintUsage(_sessionHintsUsed);
-    const { message } = getClueHint(_hintLevel, clueData);
+    const { message } = getClueHint(_hintLevel, { ...clueData, explanation: '' });
+    const hintButton = document.getElementById('clue-hint-btn');
+    hintButton.textContent =
+      _hintLevel === 3 ? 'Show the clue' : 'Next hint · ' + (_hintLevel + 1) + '/4';
     const hintMsg = document.getElementById('clue-hint-msg');
     if (hintMsg) {
       hintMsg.textContent = message;
@@ -904,13 +955,13 @@ function _handleClueWordTap(tappedWord, passage) {
   if (result === 'strong' || result === 'partial') {
     _clueResults[_activeBlankIndex] = result;
     audio.playSfx(result === 'strong' ? 'correct' : 'pop');
-    setTimeout(() => _unlockBankAfterClue(passage, result), 800);
+    _unlockBankAfterClue(passage, result);
   } else {
     _weakAttempts++;
     audio.playSfx('wrong');
     if (_weakAttempts >= 2) {
       _clueResults[_activeBlankIndex] = 'weak';
-      setTimeout(() => _unlockBankAfterClue(passage, 'weak'), 1000);
+      _unlockBankAfterClue(passage, 'weak');
     }
   }
 }
@@ -918,20 +969,9 @@ function _handleClueWordTap(tappedWord, passage) {
 function _unlockBankAfterClue(passage, result) {
   if (!_bankLocked) return;
 
-  _bankLocked = false;
-  _activeBlankIndex = -1;
-  _sessionClueScore += clueResultToScore(result || 'weak');
-
-  const instr = document.getElementById('wv-instruction');
-  if (instr) instr.textContent = '🔑 Clue found! Now tap the word that fits the blank.';
-
-  const wrapper = document.getElementById('wv-bank-wrapper');
-  if (wrapper) wrapper.className = 'wv-bank-wrapper';
-
-  const checkBtn = document.getElementById('wv-check');
-  if (checkBtn) checkBtn.disabled = false;
-
-  _renderBank(passage);
+  _clueCount++;
+  _sessionClueScore += clueResultToScore(result);
+  _selectBlank(passage, _target);
 }
 
 // ── Passage text + bank rendering ─────────────────────────────────────────
@@ -958,21 +998,22 @@ function _renderText(passage) {
     const parts = passage.text.split('___');
     let html = '';
     parts.forEach((part, i) => {
-      html += `<span>${part}</span>`;
+      html += `<span>${escapeHtml(part)}</span>`;
       if (i < parts.length - 1) {
         const fillId = _blankFills[i];
         const fill = fillId !== null ? _bankWords.find((w) => w.id === fillId) : null;
         const affix = _affixParts[i];
         if (fill) {
           const label = affix?.answer || '';
-          html += `<button class="wv-blank wv-blank--filled" data-blank="${i}" aria-label="Remove ${label}">${label}</button>`;
+          html += `<button class="wv-blank wv-blank--filled" data-blank="${i}" aria-label="Remove ${escapeAttr(label)}">${escapeHtml(label)}</button>`;
         } else {
-          const rootLabel = affix
-            ? affix.type === 'prefix'
-              ? `${affix.root}`
-              : `${affix.root}`
-            : '';
-          html += `<button class="wv-blank wv-blank--affix" data-blank="${i}" aria-label="Blank ${i + 1}">${rootLabel}<span class="wv-affix-slot">${affix?.type === 'prefix' ? 'prefix' : 'suffix'}</span></button>`;
+          const rootLabel = escapeHtml(affix.root);
+          const slot =
+            '<span class="wv-affix-slot">' +
+            (affix.type === 'prefix' ? 'prefix' : 'suffix') +
+            '</span>';
+          const label = affix.type === 'prefix' ? slot + rootLabel : rootLabel + slot;
+          html += `<button class="wv-blank wv-blank--affix" data-blank="${i}" aria-label="Blank ${i + 1}, ${affix.type} for ${escapeAttr(affix.root)}">${label}</button>`;
         }
       }
     });
@@ -984,8 +1025,7 @@ function _renderText(passage) {
         const item = _bankWords.find((w) => w.id === id);
         if (item) item.used = false;
         _blankFills[idx] = null;
-        _renderText(passage);
-        _renderBank(passage);
+        _selectBlank(passage, idx);
       });
     });
     return;
@@ -1000,9 +1040,8 @@ function _renderText(passage) {
     filledClass: 'wv-blank--filled',
     emptyBlankAria: (i) => `Blank ${i + 1}`,
     removeBlankAria: (word) => `Remove ${word}`,
-    onRemoveWord: () => {
-      _renderText(passage);
-      _renderBank(passage);
+    onRemoveWord: (idx) => {
+      _selectBlank(passage, idx);
     },
   });
 }
@@ -1030,15 +1069,18 @@ function _renderBank(passage) {
   bank.innerHTML = _bankWords
     .map((w) => {
       const isUsed = w.used;
-      const tone = _getChipToneClass(passage, w.word);
+      const tone = _sessionMode === 'exam' ? '' : _getChipToneClass(passage, w.word);
       const cue =
+        _sessionMode !== 'exam' &&
         _currentCat === 'collocationCloze' &&
         passage.collocationHintsByWord?.[answerForBlank] &&
         !isUsed
           ? ` title="${escapeAttr(passage.collocationHintsByWord[w.word] || '')}"`
           : '';
       const label =
-        _currentCat === 'collocationCloze' && passage.collocationHintsByWord?.[w.word]
+        _sessionMode !== 'exam' &&
+        _currentCat === 'collocationCloze' &&
+        passage.collocationHintsByWord?.[w.word]
           ? `${w.word} … ${(passage.collocationHintsByWord[w.word].split('+')[1] || '').trim()}`
           : w.word;
       return `<button class="wv-word-chip ${tone} ${isUsed ? 'wv-word-chip--used' : ''}" data-id="${w.id}" ${isUsed ? 'disabled aria-disabled="true"' : ''}${cue} aria-label="${escapeAttr(label)}">${escapeHtml(label)}</button>`;
@@ -1051,13 +1093,18 @@ function _renderBank(passage) {
       const chosen = _bankWords.find((w) => w.id === id);
       if (!chosen || chosen.used) return;
 
-      const blankIdx = _blankFills.findIndex((fill) => fill === null);
+      const blankIdx = _target;
       if (blankIdx === -1) return;
 
       if (_isAffixMode(passage)) {
         const expectedAffix = _affixParts[blankIdx]?.affix;
         const chosenAffix = chosen.word.replace(/^-/, '').replace(/-$/, '');
-        if (expectedAffix !== chosenAffix) {
+        if (
+          (expectedAffix || 'base') !== chosenAffix ||
+          (expectedAffix &&
+            chosen.word !==
+              (_affixParts[blankIdx].type === 'prefix' ? chosenAffix + '-' : '-' + chosenAffix))
+        ) {
           _affixWrongAttempts[blankIdx] = (_affixWrongAttempts[blankIdx] || 0) + 1;
           _showFeedback(
             `Not quite. ${chosenAffix || 'That option'} does not fit this root.`,
@@ -1076,45 +1123,12 @@ function _renderBank(passage) {
         _blankFills[blankIdx] = id;
         _recordAffixAttempt(chosenAffix, true);
       } else {
-        if (!fillNextBlank(_bankWords, _blankFills, id)) return;
+        if (!fillNextBlank(_bankWords, _blankFills, id, _target)) return;
       }
 
       audio.playSfx('pop');
 
-      const expected = passage.answers?.[blankIdx];
-      if (_currentCat === 'synonymContrast' && chosen.word !== expected) {
-        const pair = (passage.contrastPairs || []).find((p) => p.word === chosen.word);
-        if (pair)
-          _showFeedback(pair.explanation || `${pair.word} is linked with ${pair.pair}.`, false);
-      }
-      if (_currentCat === 'connectorClue' && chosen.word !== expected) {
-        const t = passage.clueType || _getClueDataForBlank(passage, blankIdx)?.clueType;
-        _showFeedback(
-          `Connector type mismatch. ${CONNECTOR_TYPE_LABELS[t] || 'Check connector meaning.'}`,
-          false,
-        );
-      }
-      if (_currentCat === 'collocationCloze' && chosen.word !== expected) {
-        const good = passage.collocationHintsByWord?.[expected] || passage.collocationHint || '';
-        const bad = passage.collocationHintsByWord?.[chosen.word] || '';
-        _showFeedback(
-          `Collocation tip: ${good || `Use ${expected}`}${bad ? ` (not ${bad})` : ''}`,
-          false,
-        );
-      }
-
-      const nextHunt = nextClueHuntBlank(passage, _blankFills, _clueResults);
-
-      if (nextHunt !== -1) {
-        _activeBlankIndex = nextHunt;
-        _bankLocked = true;
-        _hintLevel = 0;
-        _weakAttempts = 0;
-        _renderPassage(passage);
-      } else {
-        _renderText(passage);
-        _renderBank(passage);
-      }
+      _selectBlank(passage);
     });
   });
 }
@@ -1221,7 +1235,8 @@ function _checkPassage(passage) {
   const userAnswers = _isAffixMode(passage)
     ? _blankFills.map((id, i) => {
         const item = _bankWords.find((w) => w.id === id);
-        const affix = (item?.word || '').replace(/^-/, '').replace(/-$/, '');
+        const affix =
+          item?.word === 'base' ? '' : (item?.word || '').replace(/^-/, '').replace(/-$/, '');
         const part = _affixParts[i];
         return part
           ? part.type === 'prefix'
@@ -1442,17 +1457,13 @@ function _checkPassage(passage) {
         });
       }, 800);
     } else {
-      _showFeedback(
-        '❌ Not quite — the red blanks need another look. Reread those sentences before you try again.',
-        false,
+      retryBlanks(
+        _container,
+        userAnswers,
+        (i, word) => isBlankAnswerCorrect(passage, i, word),
+        _currentCat,
+        true,
       );
-      setTimeout(() => {
-        document
-          .querySelectorAll('.wv-blank--wrong')
-          .forEach((b) => b.classList.remove('wv-blank--wrong'));
-        const fb = document.getElementById('wv-feedback');
-        if (fb) fb.hidden = true;
-      }, 1800);
     }
   }
 }
@@ -1816,7 +1827,7 @@ function _showComplete(summary = {}) {
             `- ${row.passageTitle} ${row.blank}: ${row.studentAnswer || '(blank)'} → ${row.correctAnswer}`,
         );
 
-  const clueTotal = Object.keys(_clueResults).length;
+  const clueTotal = _clueCount;
   const clueAcc = clueTotal > 0 ? Math.round((_sessionClueScore / clueTotal) * 100) : null;
   const clueAccLine =
     clueAcc !== null ? `<p class="wv-complete-clue">🔍 Clue accuracy: ${clueAcc}%</p>` : '';
@@ -1884,7 +1895,7 @@ function _showComplete(summary = {}) {
       accuracy: acc,
       timeTaken: `${elapsedSec}s`,
       hintsUsed: _sessionHintsUsed,
-      clueScore: clueAcc ?? 0,
+      clueScore: clueAcc,
       wrongLines,
       nextStep: recommendation,
     });

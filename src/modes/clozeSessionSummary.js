@@ -44,7 +44,7 @@ export function buildCopySummaryText({
     `Accuracy: ${accuracy}%`,
     `Time: ${timeTaken}`,
     `Hints used: ${hintsUsed}`,
-    `Clue score: ${clueScore}%`,
+    ...(clueScore == null ? [] : [`Clue score: ${clueScore}%`]),
     'Wrong answers:',
     ...(wrongLines.length ? wrongLines : ['- None']),
     `Next Step: ${nextStep}`,

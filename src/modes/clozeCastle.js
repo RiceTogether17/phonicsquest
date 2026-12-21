@@ -1,3 +1,5 @@
+import { blankTarget, draftText, passageGuide, markTarget, retryBlanks } from './passageCoach.js';
+import { modelLesson } from './englishCoach.js';
 /**
  * PhonicsQuest – Cloze Castle Quest 🏰
  *
@@ -45,7 +47,6 @@ import {
   clueResultToScore,
   hasClueHunt,
   huntableClue,
-  nextClueHuntBlank,
 } from './clueEngine.js';
 import { celebrateCorrect } from '../components/confettiHelper.js';
 import { mascot } from '../components/mascot.js';
@@ -109,6 +110,8 @@ let _clueResults = {};
 let _hintLevel = 0;
 let _bankLocked = false;
 let _weakAttempts = 0;
+let _target = 0;
+let _clueCount = 0;
 let _sessionClueScore = 0; // accumulated clue points this session
 let _sessionMode = 'practice';
 let _sessionHintsUsed = 0;
@@ -155,7 +158,8 @@ function _renderBrowser() {
   let html = '<div class="cloze-browser">';
   html += '<h3 class="cloze-cat-title">🏰 Cloze Castle</h3>';
   html +=
-    '<p class="cloze-cat-subtitle">Each passage is a short story with missing words. Read it through first, then fill every blank. Pick your level to begin.</p>';
+    '<p class="coach-intro">Connect the sentences. Find the grammar clue.</p>' +
+    modelLesson('castle');
   html += '<div class="cloze-browser-grid">';
 
   for (const lv of levels) {
@@ -249,7 +253,7 @@ function _renderCategoryPicker(level) {
     <span class="cloze-mode-label">Mode:</span>
     <button class="btn btn--ghost btn--sm ${modeCfg.mode === 'practice' ? 'is-active' : ''}" id="cloze-mode-practice" aria-pressed="${modeCfg.mode === 'practice'}">Practice Mode</button>
     <button class="btn btn--ghost btn--sm ${modeCfg.mode === 'exam' ? 'is-active' : ''}" id="cloze-mode-exam" aria-pressed="${modeCfg.mode === 'exam'}">Exam Mode</button>
-    <span class="cloze-mode-hint">${modeCfg.mode === 'practice' ? 'Learn as you go: hints, a warm-up read, and feedback after every passage.' : 'Just like the real paper: no hints, timed, and all feedback saved for the end.'}</span>
+    <span class="cloze-mode-hint">${modeCfg.mode === 'practice' ? 'Find clues and get feedback as you go.' : 'Work independently. Check your answers at the end.'}</span>
   </div>`;
 
   const totalAll = cats.reduce((s, c) => s + seedBreakdown(passages[level][c]).seeds, 0);
@@ -354,6 +358,7 @@ function _startCategory(level, catKey) {
   _passageIdx = 0;
   _sessionCorrect = 0;
   _sessionTotal = 0;
+  _clueCount = 0;
   _sessionClueScore = 0;
   _sessionHintsUsed = 0;
   _examStartedAt = Date.now();
@@ -379,6 +384,7 @@ function _startAllCategories(level) {
   _passageIdx = 0;
   _sessionCorrect = 0;
   _sessionTotal = 0;
+  _clueCount = 0;
   _sessionClueScore = 0;
   _sessionHintsUsed = 0;
   _examStartedAt = Date.now();
@@ -414,7 +420,8 @@ function _initPassage(passage) {
 
   // Determine starting mode
   // Start with the first blank's clue hunt, if a person wrote a clue for it.
-  _activeBlankIndex = nextClueHuntBlank(passage, _blankFills, _clueResults);
+  _target = 0;
+  _activeBlankIndex = _sessionMode !== 'exam' && huntableClue(passage, 0) ? 0 : -1;
   _bankLocked = _activeBlankIndex !== -1;
 
   _readFirstAcknowledged = false;
@@ -423,6 +430,28 @@ function _initPassage(passage) {
 }
 
 // ── Passage render ─────────────────────────────────────────────────────────
+
+function _selectBlank(passage, preferred) {
+  _target = blankTarget(_blankFills, preferred);
+  _activeBlankIndex =
+    _sessionMode !== 'exam' &&
+    _target >= 0 &&
+    !Object.hasOwn(_clueResults, _target) &&
+    huntableClue(passage, _target)
+      ? _target
+      : -1;
+  _bankLocked = _activeBlankIndex !== -1;
+  _hintLevel = 0;
+  _weakAttempts = 0;
+  _renderPassage(passage);
+  const next = _bankLocked
+    ? _container.querySelector('.clue-hunt-prompt')
+    : _target < 0
+      ? _container.querySelector('#cloze-check')
+      : _container.querySelector('[data-blank="' + _target + '"]');
+  next?.focus({ preventScroll: true });
+  next?.scrollIntoView?.({ block: 'nearest' });
+}
 
 function _renderPassage(passage) {
   if (!_container) return;
@@ -438,37 +467,22 @@ function _renderPassage(passage) {
   const inClueMode = hasClues && _bankLocked;
   const modeCfg = getModeConfig(_sessionMode);
 
-  const phaseBadge = hasClues
-    ? inClueMode
-      ? '<span class="cloze-badge cloze-badge--phase cloze-badge--phase-clue">🔍 Step 1 · Clue Hunt</span>'
-      : '<span class="cloze-badge cloze-badge--phase cloze-badge--phase-fill">🏰 Step 2 · Fill the Blanks</span>'
-    : '';
-
-  const instructionText = hasClues
-    ? inClueMode
-      ? '🔍 Step 1 of 2 — Tap the clue word in the passage that hints at the answer.'
-      : '🏰 Step 2 of 2 — Now tap a word from the bank to fill the next blank.'
-    : '🏰 Read the whole passage first, then tap a word from the bank to fill each blank.';
-
   _container.innerHTML = `
     <div class="cloze-game">
       <div class="cloze-game-header">
         <span class="cloze-badge">${icon} ${CLOZE_LEVEL_LABELS[_currentLevel]}</span>
         <span class="cloze-badge cloze-badge--cat">${catInfo}</span>
         <span class="cloze-badge">${modeCfg.label}</span>
-        ${phaseBadge}
+
         <span class="cloze-progress">${progress}</span>
         <span class="cloze-xp-badge">+${passage.xp} XP</span>
       </div>
 
-      <h3 class="cloze-title">${passage.title}</h3>
+      <h3 class="cloze-title">${escapeHtml(passage.title)}</h3>
 
       ${inClueMode ? _buildClueHuntPanel(passage) : ''}
 
-      <p class="cloze-instruction" id="cloze-instruction">
-        ${instructionText}
-      </p>
-
+      ${passageGuide({ passage, category: _currentCat, fills: _blankFills, target: _target, locked: inClueMode, exam: _sessionMode === 'exam', vault: false, affix: false, results: _clueResults })}
       <div class="cloze-passage" id="cloze-passage" aria-live="polite"></div>
 
       <div class="cloze-bank-wrapper ${inClueMode ? 'cloze-bank-wrapper--locked' : ''}" id="cloze-bank-wrapper">
@@ -478,7 +492,7 @@ function _renderPassage(passage) {
 
       <div class="cloze-actions">
         <button class="btn btn--ghost btn--sm" id="cloze-clear">↺ Clear all</button>
-        <button class="btn btn--ghost btn--sm" id="cloze-listen" aria-label="Listen to passage">🔊 Listen</button>
+        <button class="btn btn--ghost btn--sm" id="cloze-listen" aria-label="Listen to your passage with blanks">🔊 Read aloud</button>
         ${_sessionMode !== 'exam' ? '<button class="btn btn--ghost btn--sm" id="cloze-rule-hint" aria-expanded="false">💡 Stuck? Show the rule</button>' : ''}
         <button class="btn btn--primary" id="cloze-check" ${inClueMode ? 'disabled' : ''}>Check ✓</button>
         <button class="btn btn--ghost btn--sm" id="cloze-quit">Menu</button>
@@ -489,6 +503,7 @@ function _renderPassage(passage) {
     </div>`;
 
   _renderPassageText(passage);
+  if (!inClueMode) markTarget(_container, _target, (i) => _selectBlank(passage, i));
   _renderBankWords(passage);
 
   // ── Clue hunt listeners ──────────────────────────────────────────────────
@@ -499,16 +514,13 @@ function _renderPassage(passage) {
   // ── Classic listeners ────────────────────────────────────────────────────
   document.getElementById('cloze-clear')?.addEventListener('click', () => {
     clearClozeRound(_bankWords, _blankFills);
-    _renderPassageText(passage);
-    _renderBankWords(passage);
+    _selectBlank(passage, 0);
   });
 
   document.getElementById('cloze-listen')?.addEventListener('click', () => {
-    let readable = passage.text;
-    for (const ans of passage.answers) {
-      readable = readable.replace('___', ans);
-    }
-    audio.speakWord(readable);
+    const draft = buildUserAnswers(_blankFills, _bankWords);
+    const readable = draftText(passage.text, draft);
+    audio.speakText(readable);
   });
 
   document.getElementById('cloze-check')?.addEventListener('click', () => _checkPassage(passage));
@@ -546,11 +558,15 @@ function _renderPassage(passage) {
   // Keyboard shortcuts
   if (_keyHandler) document.removeEventListener('keydown', _keyHandler);
   _keyHandler = (e) => {
-    if (e.key === 'Enter' && !_bankLocked) {
+    if (
+      e.key === 'Enter' &&
+      !_bankLocked &&
+      !e.target?.closest?.('button,input,select,textarea,summary,[role="button"]')
+    ) {
       e.preventDefault();
       document.getElementById('cloze-check')?.click();
     }
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !_container?.querySelector('#cloze-answer-review')) {
       cleanupClozeCastle();
       _onGoHome?.();
     }
@@ -569,6 +585,12 @@ function _renderCastleScan(passage) {
     quest: 'cloze',
     passageTitle: passage.title || 'Cloze Castle',
     passageText: passage.text || '',
+    primaryPrompt: 'Read the whole passage. Pause at each gap.',
+    secondaryPrompt:
+      _sessionMode === 'exam'
+        ? 'Check that the whole passage makes sense.'
+        : 'Who is the passage about? When does it happen?',
+    continueLabel: 'I have read the passage',
     onContinue: () => {
       _readFirstAcknowledged = true;
       _renderScanTaskStep(passage);
@@ -637,7 +659,7 @@ function _buildClueHuntPanel(passage) {
         <span class="clue-hunt-title">Find the Clue</span>
         <span class="clue-hunt-sub">Blank ${_activeBlankIndex + 1} · Clue Score ${_renderClueScoreMeter()}</span>
       </div>
-      <p class="clue-hunt-prompt">${escapeHtml(clueData.prompt)}</p>
+      <p tabindex="-1" class="clue-hunt-prompt">${escapeHtml(clueData.prompt)}</p>
       <div class="clue-hunt-feedback" id="clue-hunt-feedback" aria-live="polite"></div>
       <div class="clue-hint-row">
         ${modeCfg.allowHints ? '<button class="btn btn--ghost btn--sm clue-hint-btn" id="clue-hint-btn" aria-label="Get a hint">💡 Hint</button>' : ''}
@@ -658,7 +680,10 @@ function _attachClueHuntListeners(passage) {
     if (!clueData) return;
     _hintLevel = Math.min(_hintLevel + 1, 4);
     _sessionHintsUsed = incrementHintUsage(_sessionHintsUsed);
-    const { message } = getClueHint(_hintLevel, clueData);
+    const { message } = getClueHint(_hintLevel, { ...clueData, explanation: '' });
+    const hintButton = document.getElementById('clue-hint-btn');
+    hintButton.textContent =
+      _hintLevel === 3 ? 'Show the clue' : 'Next hint · ' + (_hintLevel + 1) + '/4';
     const hintMsg = document.getElementById('clue-hint-msg');
     if (hintMsg) {
       hintMsg.textContent = message;
@@ -701,7 +726,7 @@ function _handleClueWordTap(tappedWord, passage) {
     const whyLine =
       result === 'weak'
         ? clueData.prompt || 'Look near the blank.'
-        : clueData.explanation || 'Use the clue to choose the best-fitting word.';
+        : 'Use this clue to choose a word.';
     fbEl.textContent = `${clueLabel} · ${skillLabel}. ${feedback.message} ${whyLine}`;
     fbEl.className = `clue-hunt-feedback ${feedback.cssClass}`;
   }
@@ -733,14 +758,14 @@ function _handleClueWordTap(tappedWord, passage) {
     // Good enough — unlock the word bank
     _clueResults[_activeBlankIndex] = result;
     audio.playSfx(result === 'strong' ? 'correct' : 'pop');
-    setTimeout(() => _unlockBankAfterClue(passage, result), 800);
+    _unlockBankAfterClue(passage, result);
   } else {
     // Weak — allow one more attempt, then unlock anyway
     _weakAttempts++;
     audio.playSfx('wrong');
     if (_weakAttempts >= 2) {
       _clueResults[_activeBlankIndex] = 'weak';
-      setTimeout(() => _unlockBankAfterClue(passage, 'weak'), 1000);
+      _unlockBankAfterClue(passage, 'weak');
     }
   }
 }
@@ -748,27 +773,9 @@ function _handleClueWordTap(tappedWord, passage) {
 function _unlockBankAfterClue(passage, result) {
   if (!_bankLocked) return; // already unlocked
 
-  _bankLocked = false;
-  _activeBlankIndex = -1;
-
-  // Accumulate clue score
+  _clueCount++;
   _sessionClueScore += clueResultToScore(result);
-
-  // Update instruction
-  const instr = document.getElementById('cloze-instruction');
-  if (instr)
-    instr.textContent = '🏰 Clue found! Now tap the word from the bank that fits the blank.';
-
-  // Swap bank wrapper state
-  const wrapper = document.getElementById('cloze-bank-wrapper');
-  if (wrapper) wrapper.className = 'cloze-bank-wrapper';
-
-  // Enable the Check button
-  const checkBtn = document.getElementById('cloze-check');
-  if (checkBtn) checkBtn.disabled = false;
-
-  // Re-render bank so chips become interactive
-  _renderBankWords(passage);
+  _selectBlank(passage, _target);
 }
 
 // ── Passage Rendering ──────────────────────────────────────────────────────
@@ -800,13 +807,8 @@ function _renderPassageText(passage) {
       filledClass: 'cloze-blank--filled',
       emptyBlankAria: (i) => `Empty blank ${i + 1}`,
       removeBlankAria: (word) => `Remove ${word} from blank`,
-      onRemoveWord: () => {
-        _renderPassageText(passage);
-        _renderBankWords(passage);
-      },
-      onTapEmpty: (blank) => {
-        blank.classList.add('cloze-blank--selected');
-        setTimeout(() => blank.classList.remove('cloze-blank--selected'), 800);
+      onRemoveWord: (idx) => {
+        _selectBlank(passage, idx);
       },
     });
   }
@@ -836,26 +838,10 @@ function _renderBankWords(passage) {
     chipClass: 'cloze-word-chip',
     usedClass: 'cloze-word-chip--used',
     onChooseWord: (id) => {
-      if (!fillNextBlank(_bankWords, _blankFills, id)) return;
+      if (!fillNextBlank(_bankWords, _blankFills, id, _target)) return;
       audio.playSfx('pop');
 
-      // After filling a blank, activate clue-hunt for the next unfilled clue target.
-      const nextHunt = nextClueHuntBlank(passage, _blankFills, _clueResults);
-
-      if (nextHunt !== -1) {
-        _activeBlankIndex = nextHunt;
-        _bankLocked = true;
-        _hintLevel = 0;
-        _weakAttempts = 0;
-        console.info('[ClozeCastle] Activating next clue target', {
-          blankIndex: _activeBlankIndex,
-          passageId: passage.id,
-        });
-        _renderPassage(passage);
-      } else {
-        _renderPassageText(passage);
-        _renderBankWords(passage);
-      }
+      _selectBlank(passage);
     },
   });
 }
@@ -1134,17 +1120,13 @@ function _checkPassage(passage) {
         });
       }, 800);
     } else {
-      _showFeedback(
-        '❌ Not quite — the red blanks need another look. Reread those sentences before you try again.',
+      retryBlanks(
+        _container,
+        userAnswers,
+        (i, word) => isBlankAnswerCorrect(passage, i, word),
+        _currentCat,
         false,
       );
-      setTimeout(() => {
-        document
-          .querySelectorAll('.cloze-blank--wrong')
-          .forEach((b) => b.classList.remove('cloze-blank--wrong'));
-        const fb = document.getElementById('cloze-feedback');
-        if (fb) fb.hidden = true;
-      }, 1800);
     }
   }
 }
@@ -1377,7 +1359,7 @@ function _showComplete() {
         );
 
   // Clue accuracy line (only shown if clue mode was used)
-  const clueTotal = Object.keys(_clueResults).length;
+  const clueTotal = _clueCount;
   const clueAcc = clueTotal > 0 ? Math.round((_sessionClueScore / clueTotal) * 100) : null;
   const clueAccLine =
     clueAcc !== null ? `<p class="cloze-complete-clue">🔍 Clue accuracy: ${clueAcc}%</p>` : '';
@@ -1458,7 +1440,7 @@ function _showComplete() {
       accuracy: acc,
       timeTaken: `${elapsedSec}s`,
       hintsUsed: _sessionHintsUsed,
-      clueScore: clueAcc ?? 0,
+      clueScore: clueAcc,
       wrongLines,
       nextStep: recommendation,
     });

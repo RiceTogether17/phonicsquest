@@ -1,67 +1,45 @@
 import { escapeHtml } from '../utils/escapeHtml.js';
 
-function _td(value) {
-  return `<td>${escapeHtml(value || '')}</td>`;
-}
-
-function _whyCell(row) {
-  const lines = [];
-  if (row.whyWrong)
-    lines.push(
-      `<p class="review-why review-why--wrong"><strong>Why wrong:</strong> ${escapeHtml(row.whyWrong)}</p>`,
-    );
-  if (row.whyRight)
-    lines.push(
-      `<p class="review-why review-why--right"><strong>Why right:</strong> ${escapeHtml(row.whyRight)}</p>`,
-    );
-  if (row.missedClue)
-    lines.push(
-      `<p class="review-why review-why--clue"><strong>Missed clue:</strong> ${escapeHtml(row.missedClue)}</p>`,
-    );
-  if (lines.length) return `<td>${lines.join('')}</td>`;
-  return _td(row.explanation || '');
+function review(row) {
+  const correct = row.status === 'Correct';
+  const clue = row.missedClue || row.clue;
+  const why = [row.whyWrong, row.whyRight].filter(Boolean);
+  const tip = row.examTip || row.nextStepPrompt;
+  return `<details class="review-entry" ${correct ? '' : 'open'}>
+ <summary>${correct ? '✓' : '↺'} Blank ${escapeHtml(row.blank)} · ${escapeHtml(row.studentAnswer)}${correct ? '' : ' → ' + escapeHtml(row.correctAnswer)}</summary>
+ <p><strong>${escapeHtml(row.skillLabel)}</strong> · ${escapeHtml(row.passageTitle)}</p>
+ ${clue && clue !== '—' ? `<p>Clue · <b>${escapeHtml(clue)}</b> ${escapeHtml(row.clueTypeLabel || '')}</p>` : ''}
+ ${(why.length ? why : [row.explanation])
+   .filter(Boolean)
+   .map((text) => `<p>${escapeHtml(text)}</p>`)
+   .join('')}
+ ${tip ? `<p><b>Next time</b> · ${escapeHtml(tip)}</p>` : ''}
+ </details>`;
 }
 
 export function showAnswerReviewPanel({ host, title = 'Answer Review', rows = [], onContinue }) {
   if (!host) return;
   host.querySelector('#cloze-answer-review')?.remove();
-  const overlay = document.createElement('div');
+  const overlay = document.createElement('dialog');
   overlay.id = 'cloze-answer-review';
   overlay.className = 'clue-explanation-overlay';
-
-  const body = rows
-    .map(
-      (row) => `
-    <tr>
-      ${_td(row.passageTitle)}
-      ${_td(row.blank || '')}
-      ${_td(row.studentAnswer || '')}
-      ${_td(row.correctAnswer || '')}
-      ${_td(row.skillLabel || '')}
-      ${_td(row.clueTypeLabel || '')}
-      ${_td(row.clue || '')}
-      ${_whyCell(row)}
-      ${_td(row.examTip || row.nextStepPrompt || row.status || '')}
-    </tr>
-  `,
-    )
-    .join('');
-
-  overlay.innerHTML = `
-    <div class="clue-explanation-card">
-      <p class="clue-explanation-title">${escapeHtml(title)}</p>
-      <div class="clue-explanation-body">
-        <table class="wv-review-table">
-          <thead><tr><th>Passage</th><th>Blank</th><th>Your answer</th><th>Correct</th><th>Skill</th><th>Clue type</th><th>Clue</th><th>Why</th><th>Exam tip</th></tr></thead>
-          <tbody>${body}</tbody>
-        </table>
-      </div>
-      <button class="btn btn--primary" id="cloze-answer-review-next">Continue →</button>
-    </div>`;
-
+  overlay.setAttribute('aria-labelledby', 'review-title');
+  const correct = rows.filter((r) => r.status === 'Correct').length;
+  overlay.innerHTML = `<div class="clue-explanation-card">
+ <h3 class="clue-explanation-title" id="review-title">${escapeHtml(title)} · ${correct}/${rows.length}</h3>
+ <div class="clue-explanation-body">${rows.map(review).join('')}</div>
+ <button class="btn btn--primary" id="cloze-answer-review-next">Continue →</button>
+ </div>`;
   host.appendChild(overlay);
-  overlay.querySelector('#cloze-answer-review-next')?.addEventListener('click', () => {
+  const finish = () => {
     overlay.remove();
     onContinue?.();
+  };
+  overlay.querySelector('#cloze-answer-review-next').addEventListener('click', finish);
+  overlay.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    finish();
   });
+  overlay.showModal?.();
+  overlay.querySelector('summary')?.focus();
 }

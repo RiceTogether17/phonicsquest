@@ -186,7 +186,9 @@ export function attachMcqAnswerLadder({
 
     if (feedbackEl) {
       let html = renderTeacherFeedbackHtml(feedback);
-      const extra = extraHtml?.(chosen, correct);
+      // Vocabulary extras can name the answer. Save them for the reveal.
+      const extra =
+        feedback.allowRetry && mode === 'vocabMcq' ? null : extraHtml?.(chosen, correct);
       if (extra) html += extra;
       feedbackEl.innerHTML = html;
       // Modes hide the feedback slot in three different ways; unhide them all.
@@ -203,7 +205,9 @@ export function attachMcqAnswerLadder({
       btn.disabled = true;
       btn.setAttribute('aria-disabled', 'true');
       btn.classList.add('pt-choice--wrong');
+      if (showClueWords) root.querySelector('.coach-tip')?.removeAttribute('hidden');
       buttons.find((b) => !b.disabled)?.focus();
+      root.querySelector('.pt-choices')?.scrollIntoView?.({ block: 'nearest' });
       return;
     }
 

@@ -1,0 +1,435 @@
+/* Loaded only by the four Primary English practice activities. */
+:is(#screen-grammar-mcq, #screen-vocab-mcq, #screen-cloze-castle, #screen-word-vault) {
+  --ink: #5940bb;
+  --wash: color-mix(in srgb, var(--ink) 9%, var(--surface));
+  --edge: color-mix(in srgb, var(--ink) 28%, var(--surface));
+  --label: color-mix(in srgb, var(--ink) 40%, var(--text));
+}
+:is(#screen-vocab-mcq, #screen-word-vault) {
+  --ink: #007568;
+}
+#screen-cloze-castle {
+  --ink: #3859bb;
+}
+#screen-word-vault {
+  --ink: #096b88;
+}
+:is(.mcq-game, .cloze-game, .wv-game, .mcq-browser, .wv-browser, .cloze-browser, .mcq-rule-card) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+:is(.mcq-game, .cloze-game, .wv-game) {
+  gap: 12px;
+  padding: clamp(10px, 2vw, 18px);
+}
+:is(.mcq-game, .cloze-game, .wv-game) > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+:is(.mcq-game, .cloze-game, .wv-game) button:focus-visible,
+.coach-demo summary:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+.coach-intro {
+  font-size: 1.14rem;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--label);
+  font-weight: 850;
+  margin: 6px 0 12px;
+}
+.coach-demo,
+.passage-guide,
+.coach-card {
+  background: var(--wash);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  padding: 12px 16px;
+  line-height: 1.5;
+  text-align: left;
+}
+.coach-demo {
+  margin: 0 auto 16px;
+  max-width: 620px;
+  padding: 0 14px;
+}
+.coach-demo p {
+  margin: 0 0 12px;
+}
+.coach-demo summary,
+.passage-guide summary {
+  cursor: pointer;
+  color: var(--label);
+  font-weight: 800;
+  min-height: 44px;
+  line-height: 1.4;
+  padding: 11px 0;
+}
+:is(.coach-demo, .passage-guide, .coach-card) mark {
+  background: #ffe6a1;
+  color: #492d04;
+  border-radius: 4px;
+  padding: 0 0.1em;
+  box-decoration-break: clone;
+}
+.mcq-game .sfq-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  align-items: center;
+}
+.mcq-game .sfq-badge {
+  white-space: normal;
+  min-width: 0;
+  flex: 1;
+}
+.mcq-game .mcq-category-tag {
+  color: var(--label);
+  margin: 0;
+  font-weight: 800;
+  text-align: left;
+}
+.mcq-game .sq-progress-fill {
+  background: var(--ink);
+}
+.mcq-game .coach-card {
+  background: var(--surface);
+  border-top: 5px solid var(--ink);
+  box-shadow: 0 4px 12px #2420560c;
+}
+.mcq-game .mcq-task-instruction {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.95rem;
+  color: var(--label);
+  font-weight: 700;
+  text-align: left;
+  line-height: 1.4;
+  margin: 0 0 8px;
+}
+.mcq-game .sfq-instruction {
+  color: var(--text);
+  font-size: clamp(1.12rem, 3.4vw, 1.36rem);
+  line-height: 1.57;
+  font-weight: 750;
+  white-space: pre-line;
+  text-align: left;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.coach-gap {
+  color: var(--label);
+  background: var(--wash);
+  display: inline-block;
+  min-width: 2.4em;
+  text-align: center;
+  border-radius: 7px;
+  line-height: 1.25;
+}
+.coach-answer {
+  background: #cdf5dc;
+  color: #114637;
+  border-radius: 6px;
+  padding: 0 0.2em;
+}
+.coach-tip {
+  border-top: 1px solid var(--edge);
+  margin: 10px 0 0;
+  padding: 9px 0 0;
+  font-size: 1rem;
+}
+.mcq-game .pt-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.mcq-game .pt-choices.coach-long {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mcq-game .pt-choice-btn {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.3;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: left;
+  font-size: 1.08rem;
+  color: var(--text);
+  padding: 10px;
+  border-color: var(--edge);
+  box-shadow: 0 3px 0 var(--edge);
+}
+.mcq-game .pt-choice-btn::before {
+  content: attr(data-letter);
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--label);
+  font-weight: 900;
+  font-size: 0.88rem;
+}
+.mcq-game .pt-choice--correct::before {
+  content: '✓';
+  color: white;
+  background: #146744;
+}
+.mcq-game .pt-choice--wrong::before {
+  content: '×';
+  color: white;
+  background: #a73338;
+}
+.mcq-game .pt-choice--correct:disabled,
+.mcq-game .pt-choice--wrong:disabled {
+  opacity: 1;
+}
+.mcq-game .mcq-hint-btn,
+.mcq-game .mcq-tools button {
+  min-height: 44px;
+  color: var(--label);
+}
+.mcq-game .mcq-tools {
+  margin: 0;
+}
+.mcq-game .mcq-hint-btn[hidden],
+.mcq-game .pt-grammar-hint:empty,
+.mcq-tools:empty {
+  display: none;
+}
+.mcq-game .pt-grammar-hint {
+  text-align: left;
+  line-height: 1.55;
+}
+.mcq-game .vmcq-next-btn {
+  width: 100%;
+  min-height: 50px;
+}
+.mcq-rule-card .mcq-rule-text,
+.mcq-rule-card .mcq-rule-example,
+.mcq-rule-card .mcq-rule-tip {
+  line-height: 1.55;
+}
+:is(.wv-game, .cloze-game) :is(.cloze-game-header, .wv-game-header) {
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+:is(.wv-game, .cloze-game) :is(.cloze-badge, .wv-game-level, .wv-game-badge) {
+  white-space: normal;
+  background: var(--wash);
+  color: var(--label) !important;
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+:is(.wv-game, .cloze-game) :is(.cloze-title, .wv-passage-title) {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.25;
+}
+.guide-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--label);
+  font-weight: 750;
+}
+.passage-guide progress {
+  display: block;
+  height: 8px;
+  width: 100%;
+  accent-color: var(--ink);
+  margin: 6px 0;
+}
+.passage-guide p {
+  font-size: 1rem;
+  margin: 4px 0 0;
+}
+.passage-guide details:not([open]) {
+  margin-bottom: -9px;
+}
+:is(.cloze-game, .wv-game) :is(.cloze-passage, .wv-passage-text) {
+  font-size: 1.13rem;
+  line-height: 2.35;
+  text-align: left;
+  padding: 14px;
+  overflow-wrap: anywhere;
+  max-height: none;
+}
+:is(.cloze-game, .wv-game) [data-blank] {
+  font-size: 1rem;
+  min-width: 44px;
+  min-height: 40px;
+  line-height: 1.35;
+  padding: 5px 10px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(.cloze-game, .wv-game) [data-blank][aria-pressed='true'] {
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--edge);
+}
+:is(.cloze-game, .wv-game) [data-blank][aria-pressed='false'] {
+  background: var(--wash);
+  color: var(--label);
+  border: 2px dashed var(--edge);
+}
+:is(.cloze-game, .wv-game) :is(.wv-bank, .cloze-bank) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+:is(.cloze-game, .wv-game) :is(.wv-word-chip, .cloze-word-chip) {
+  min-height: 46px;
+  padding: 8px 13px;
+  max-width: 100%;
+  white-space: normal;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+:is(.wv-actions, .cloze-actions, .clue-hint-row) {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+:is(.wv-actions, .cloze-actions, .clue-hint-row) .btn {
+  min-height: 44px;
+  white-space: normal;
+  font-size: 0.95rem;
+}
+:is(.wv-actions, .cloze-actions) .btn--primary {
+  order: -1;
+  flex: 1 0 100%;
+}
+:is(.wv-game, .cloze-game) .clue-hunt-panel {
+  background: var(--wash);
+  padding: 12px;
+  color: var(--text);
+  border-color: var(--edge);
+}
+:is(.wv-game, .cloze-game)
+  :is(.clue-hunt-prompt, .clue-hunt-title, .clue-hunt-sub, .clue-hint-msg) {
+  color: var(--label);
+  line-height: 1.4;
+}
+:is(.wv-game, .cloze-game) .clue-hunt-header {
+  flex-wrap: wrap;
+}
+:is(.wv-game, .cloze-game) .clue-word-token {
+  min-height: 36px;
+  padding: 3px 4px;
+  line-height: 1.4;
+}
+.coach-retry-note {
+  padding: 12px;
+  background: var(--wash);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  text-align: left;
+  line-height: 1.5;
+}
+.coach-retry::before {
+  content: '↺ ';
+  font-weight: 900;
+}
+#cloze-answer-review {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #141338aa;
+}
+#cloze-answer-review .clue-explanation-card {
+  max-height: 90dvh;
+  width: min(95%, 570px);
+  padding: 16px;
+}
+#cloze-answer-review .clue-explanation-body {
+  max-height: 60dvh;
+  text-align: left;
+}
+.review-entry {
+  background: var(--wash);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.review-entry p {
+  margin: 4px 0;
+}
+.review-entry summary {
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--label);
+  padding: 8px 0;
+}
+@media (max-width: 480px) {
+  .mcq-game .pt-choices:has([data-choice].wide-choice) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.wv-game, .cloze-game, .mcq-game) {
+    gap: 9px;
+    padding: 7px;
+  }
+  :is(.cloze-game, .wv-game) :is(.cloze-passage, .wv-passage-text) {
+    padding: 10px;
+  }
+  .mcq-game .pt-choice-btn {
+    padding: 9px 7px;
+    gap: 6px;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 360px) {
+  .mcq-game .pt-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#cloze-answer-review {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  color: var(--text);
+  margin: 0;
+}
+#cloze-answer-review::backdrop {
+  background: transparent;
+}
+
+.coach-context {
+  max-height: 26vh;
+  overflow: auto;
+  text-align: left;
+  line-height: 1.65;
+  padding: 0.5rem;
+}
+.mcq-game .coach-tip[hidden] {
+  display: none;
+}
+.mcq-game .pt-choices {
+  scroll-margin-block: 80px;
+}
