@@ -128,6 +128,18 @@ it('reserves seven grade-focused questions in normal fresh mixed rounds', () => 
     }
   }
 });
+it('gives guided rounds the easier unseen grade-focused questions at P3 to P6', () => {
+  for (const bank of [grammar, vocabulary]) {
+    for (const level of ['P3', 'P4', 'P5', 'P6']) {
+      const learn = deal(bank[level], level, 'guided');
+      const core = deal(bank[level], level, 'normal');
+      const fresh = learn.filter((item) => item.gradeFocus && !item.isReview);
+      expect(fresh.length, level).toBeGreaterThanOrEqual(4);
+      expect(fresh.length, level).toBeLessThan(core.filter((item) => item.gradeFocus).length);
+      expect(total(learn, mcqDemand), level).toBeLessThan(total(core, mcqDemand));
+    }
+  }
+});
 it('does not recycle already seen grade-focus items in place of fresh questions', () => {
   const items = vocabulary.P6.map((item) => ({ ...item, isReview: !!item.gradeFocus }));
   expect(deal(items, 'P6', 'normal').every((item) => !item.isReview)).toBe(true);
