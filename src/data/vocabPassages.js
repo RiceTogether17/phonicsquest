@@ -11,6 +11,7 @@
 // Category definitions are shared with Vocabulary MCQ — single source of truth.
 export { VOCAB_CATEGORIES } from './vocabCategories.js';
 import { vocabPassagesExtra } from './vocabPassagesExtra/index.js';
+import { gradeVocabularyPassages } from './gradeSpecificPassages.js';
 import { VOCAB_CLOZE_ACCEPTABLE_ANSWERS, attachAcceptableAnswers } from './clozeAcceptableAnswers.js';
 
 function mergeVocabPassageBanks(baseMap = {}, extraMap = {}) {
@@ -1418,7 +1419,7 @@ const baseVocabPassages = {
   },
 };
 
-export const vocabPassages = mergeVocabPassageBanks(baseVocabPassages, vocabPassagesExtra);
+export const vocabPassages = mergeVocabPassageBanks(mergeVocabPassageBanks(baseVocabPassages, vocabPassagesExtra), gradeVocabularyPassages);
 
 
 const EXTRA_VOCAB_CONTENT = {

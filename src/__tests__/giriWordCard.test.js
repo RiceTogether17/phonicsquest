@@ -246,3 +246,19 @@ describe('robustness', () => {
     expect(host.querySelector('.giri-word-card__picture .phonics-art-tile img')).toBeTruthy();
   });
 });
+
+it('has faithful atlas pictures for mat, jam, wig and mop even without an emoji', async () => {
+  const { hasWordArtwork } = await import('../components/wordArtwork.js');
+  const { renderWordImage } = await import('../components/phonemeDisplay.js');
+  const { WORDS, wordPicture } = await import('../data/words.js');
+  for (const text of ['mat', 'jam', 'wig', 'mop']) {
+    const word = WORDS.find((item) => item.word === text);
+    expect(wordPicture(word)).toBe('');
+    expect(hasWordArtwork(word)).toBe(true);
+    renderWordImage(word, host, true);
+    expect(host.querySelector('.phonics-art-tile img')).toBeTruthy();
+    renderWordImage(word, host, false);
+    expect(host.querySelector('.phonics-art-tile img')).toBeNull();
+    expect(host.querySelector('.giri-word-card__picture--hidden')).toBeTruthy();
+  }
+});

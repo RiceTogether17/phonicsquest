@@ -85,6 +85,10 @@ const KEYS = [
 const ROWS = Math.ceil(KEYS.length / COLUMNS);
 const cells = new Map(KEYS.map((key, i) => [key, i]));
 
+export function hasWordArtwork(word) {
+  return Boolean(word && (cells.has(word.word) || wordPicture(word)));
+}
+
 /**
  * Put the illustration in a decorative node; the caller owns the semantic
  * label and may turn it off entirely if the activity is listening-only.

@@ -10,11 +10,12 @@ import { EARLY_ROWS } from './early.js';
 import { MIDDLE_ROWS } from './middle.js';
 import { UPPER_ROWS } from './upper.js';
 import { UNIT_ROWS } from './units.js';
+import { GRADE_SPECIFIC_GRAMMAR } from './gradeSpecific.js';
 
 const LEVEL_ORDER = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
 
 /** All raw rows by category: [levels, q, answer, distractors, explanations][]. */
-export const GRAMMAR_EXTRA_ROWS = mergeRowSets([EARLY_ROWS, MIDDLE_ROWS, UPPER_ROWS, UNIT_ROWS]);
+export const GRAMMAR_EXTRA_ROWS = mergeRowSets([EARLY_ROWS, MIDDLE_ROWS, UPPER_ROWS, UNIT_ROWS, GRADE_SPECIFIC_GRAMMAR]);
 
 function mergeRowSets(sets) {
   const out = {};
@@ -43,11 +44,12 @@ export function levelsInRange(range) {
 export function extraGrammarSpecs(category, level) {
   return (GRAMMAR_EXTRA_ROWS[category] || [])
     .filter(([range]) => levelsInRange(range).includes(level))
-    .map(([, q, answer, distractors, explanations]) => {
+    .map(([range, q, answer, distractors, explanations]) => {
       const choices = [answer, ...distractors];
       return {
         q,
         answer,
+        gradeFocus: range === level,
         distractors: [...distractors],
         optionExplanations: Object.fromEntries(choices.map((c, i) => [c, explanations[i]])),
       };
