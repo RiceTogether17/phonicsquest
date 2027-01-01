@@ -79,6 +79,13 @@ export function mcqDemand(item) {
 export function gradePool(pool, { level, difficulty, size = 10 }) {
   let preferred = filterMcqItemsForDifficulty(pool, { level, difficulty });
   const year = grade(level);
+  if (difficulty === 'guided') {
+    // Grade-specific questions carry their own year's vocabulary, so most
+    // are rated 3. Admit them to the guided pool and let calibratedRound
+    // keep only the easier ones for this band.
+    const kept = new Set(preferred);
+    preferred = preferred.concat(pool.filter((item) => item.gradeFocus && !kept.has(item)));
+  }
   if (difficulty === 'challenge' && year >= 4) {
     const hard = new Set(preferred);
     const threshold = 15 + (year - 4) * 4;
@@ -128,16 +135,20 @@ export function calibratedRound(
         ? challengeTargets[year - 1]
         : Math.max(0, Math.min(1, targets[year - 1] + shift));
     rows.sort((a, b) => a.load - b.load);
+    // Guided compares a grade-specific question with the other questions
+    // written for this year, so it gets the easier half of the new material.
+    const authoredRows = rows.filter((row) => row.item.gradeFocus);
     for (const [i, row] of rows.entries()) {
       const distance = Math.abs(i / Math.max(1, rows.length - 1) - target);
       row.rank = distance + random() * 0.16;
       // Reserve grade-focused questions only if they fit the current band's
       // demand, especially when selecting the harder Challenge round.
+      const place =
+        difficulty === 'guided' && row.item.gradeFocus
+          ? authoredRows.indexOf(row) / Math.max(1, authoredRows.length - 1)
+          : i / Math.max(1, rows.length - 1);
       row.focusFit =
-        difficulty === 'normal' ||
-        (difficulty === 'challenge'
-          ? i / Math.max(1, rows.length - 1) >= 0.6
-          : i / Math.max(1, rows.length - 1) <= 0.45);
+        difficulty === 'normal' || (difficulty === 'challenge' ? place >= 0.6 : place <= 0.45);
       if (
         year <= 2 &&
         difficulty !== 'challenge' &&
@@ -176,8 +187,9 @@ export function calibratedRound(
   const focus = (row) =>
     row.focusFit && !row.item.isReview && (row.item.gradeFocus || row.item.gradeNovel);
   const authored = (row) => focus(row) && row.item.gradeFocus;
+  // Guided keeps a smaller share so its round stays easier than Practise.
   const focusGoal = Math.min(
-    Math.ceil(size * 0.7),
+    Math.ceil(size * (difficulty === 'guided' ? 0.5 : 0.7)),
     lanes.reduce((n, lane) => n + lane.rows.filter(focus).length, 0),
   );
   let focusCount = 0;
