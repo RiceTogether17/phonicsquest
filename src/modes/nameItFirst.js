@@ -15,6 +15,7 @@
 
 import { renderWordArtwork } from '../components/wordArtwork.js';
 import { giriInline } from '../components/mascot.js';
+import { activityArtHtml } from '../components/activityArt.js';
 import { audio } from '../modules/audio.js';
 import { WORDS, shuffleArray, derivePhonemes } from '../data/words.js';
 import { progress } from '../modules/progress.js';
@@ -133,7 +134,7 @@ export function runNameItFirst({ words, onDone }) {
   overlay.setAttribute('aria-labelledby', 'name-it-title');
   overlay.innerHTML = /* html */ `
     <div class="modal-panel name-it-panel">
-      <h2 class="name-it-title" id="name-it-title">Name it first</h2>
+      <h2 class="name-it-title giri-inline-heading" id="name-it-title">${activityArtHtml('name-it-first', 48)} Name it first</h2>
       <p class="name-it-step" aria-live="polite"></p>
       <div class="giri-naming-card">
         ${giriInline('holdCard', 56)}

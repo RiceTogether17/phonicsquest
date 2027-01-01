@@ -18,6 +18,7 @@ import {
   getJourneyStageProgress,
   getCurrentJourneyStep,
 } from '../data/journeyStages.js';
+import { activityArtHtml, JOURNEY_ART } from './activityArt.js';
 
 /**
  * @param {{avatar?: string}} [opts]
@@ -35,11 +36,11 @@ export function buildJourneyMapHtml({ avatar = '🦁' } = {}) {
       : isCurrent
         ? 'jm-step--current'
         : 'jm-step--upcoming';
-    const badge = isDone ? '✓' : isCurrent ? avatar : stage.icon;
+    const badge = isDone ? '✓' : isCurrent ? avatar : String(stage.step);
     return `
       <div class="jm-step ${stateClass}" role="listitem"
            aria-label="Step ${stage.step}: ${stage.title} — ${isDone ? 'complete' : isCurrent ? `current, ${pct}%` : 'coming up'}">
-        <div class="jm-step-dot" aria-hidden="true">${badge}</div>
+        <div class="jm-step-dot" aria-hidden="true">${activityArtHtml(JOURNEY_ART[stage.key], 46)}<span class="jm-step-marker">${badge}</span></div>
         <span class="jm-step-label">${stage.childLabel}</span>
         ${isCurrent && pct > 0 ? `<span class="jm-step-pct">${pct}%</span>` : ''}
       </div>

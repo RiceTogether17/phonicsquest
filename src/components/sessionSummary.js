@@ -10,6 +10,7 @@
  *     Renders the summary into the #screen-session-summary element.
  */
 
+import { activityArtHtml } from './activityArt.js';
 import { store } from '../modules/store.js';
 import { gamification } from '../modules/gamification.js';
 import { getActiveProfile } from '../modules/profiles.js';
@@ -168,7 +169,7 @@ export function showSessionSummary({
 
   container.innerHTML = `
     <div class="ss-wrapper" role="main" aria-label="Session complete">
-      <div class="ss-avatar" aria-hidden="true">${avatar}</div>
+      <div class="ss-avatar ss-avatar--illustrated" aria-hidden="true">${activityArtHtml('session-summary', 100)}<span>${avatar}</span></div>
       <h1 class="ss-heading">${heading}</h1>
       <p class="ss-subheading">Reading session complete — ${wordsCount} word${wordsCount !== 1 ? 's' : ''} practised today!</p>
 

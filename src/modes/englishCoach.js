@@ -1,5 +1,4 @@
 import { landmark } from './lessonArt.js';
-import { giriInline } from '../components/mascot.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import '../styles/englishCoach.css';
 
@@ -111,12 +110,6 @@ const demos = {
 };
 export function modelLesson(kind) {
   const [title, stem, clue, answer, why] = demos[kind];
-  const pose = {
-    grammar: 'whiteboard',
-    vocab: 'holdCard',
-    castle: 'pointRight',
-    vault: 'thinking',
-  }[kind];
   const challenge = {
     grammar: [
       'Use the past tense of jump. Ravi ___ over a puddle yesterday.',
@@ -143,7 +136,7 @@ export function modelLesson(kind) {
   }[kind];
   const options = [[challenge[1], 'Well done! ' + challenge[2]], distractor];
   if (kind === 'grammar' || kind === 'vault') options.reverse();
-  return `<details class="coach-demo demo-${kind}"><summary><span class="demo-header">${giriInline(pose, 54)}<span>Show me how<br><small>${title}</small></span>${landmark(kind)}</span></summary>
+  return `<details class="coach-demo demo-${kind}"><summary><span class="demo-header">${landmark(kind)}<span>Show me how<br><small>${title}</small></span></span></summary>
  <p>${stem.replace(clue, '<mark>' + clue + '</mark>')}</p><p><b>${answer}</b> — ${why}</p>
  <fieldset class="demo-try"><legend>Riku’s challenge</legend><p>${challenge[0]}</p>
  ${options.map(([word, feedback], i) => `<input class="demo-pick" type="radio" name="demo-${kind}" id="demo-${kind}-${i}" aria-describedby="demo-tip-${kind}-${i}"><label for="demo-${kind}-${i}">${word}</label><span id="demo-tip-${kind}-${i}" role="status">${feedback}</span>`).join('')}</fieldset></details>`;

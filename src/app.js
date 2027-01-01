@@ -46,6 +46,14 @@ import { renderJourneyMap } from './components/journeyMap.js';
 import { speech, calculateCalibrationThreshold } from './modules/speech.js';
 import { mascot, giriInline } from './components/mascot.js';
 import {
+  activityArtHtml,
+  MODE_ART,
+  decorateActivityNavigation,
+  decorateActivityScreen,
+  setGameArtwork,
+  setPrimaryArtwork,
+} from './components/activityArt.js';
+import {
   findStageForGroup,
   hasSeenLesson,
   maybeShowStageLesson,
@@ -248,6 +256,7 @@ class App {
   /** Boot the application */
   init() {
     this._cacheElements();
+    decorateActivityNavigation();
     this._bindEvents();
 
     settingsController.apply(store);
@@ -994,6 +1003,7 @@ class App {
     // Set up the mode
     const mode = MODES[this._mode];
     if (!mode) return;
+    setGameArtwork(this._mode, mode.name);
 
     const setupMode = () => {
       mode.setup(this._currentWord, {
@@ -1347,6 +1357,7 @@ class App {
   }
 
   _showScreen(screenId) {
+    decorateActivityScreen(screenId);
     document.querySelectorAll('.screen').forEach((screen) => {
       if (screen.id === screenId) {
         screen.classList.remove('exit');
@@ -1732,6 +1743,7 @@ class App {
       if (titleEl) titleEl.textContent = selfTitled[kind][0];
       if (iconEl) iconEl.textContent = selfTitled[kind][1];
     }
+    setPrimaryArtwork(kind);
     const container = document.getElementById('primary-placeholder-content');
     const goHome = () => {
       comprehensionClozeMod.get()?.cleanupComprehensionClozeQuest();
@@ -1894,7 +1906,7 @@ class App {
           <span class="start-card-label">TODAY'S LESSON WITH GIRI</span>
           <span class="start-card-urgency">${lesson.complete ? '🎉 Complete' : `${lesson.done}/${lesson.total} steps done`}</span>
         </div>
-        ${lesson.band === 'early' ? `<div class="lesson-guide" aria-hidden="true">${giriInline('whiteboard', 64)}</div>` : ''}
+        <div class="lesson-guide" aria-hidden="true">${activityArtHtml(lesson.complete ? 'lesson-done' : 'lesson-today', 132)}</div>
         <h2 class="start-card-title">${next ? `${esc(next.icon)} ${esc(next.title)}` : '🎉 Lesson complete — great work!'}</h2>
         <p class="start-card-reason">${next ? esc(next.detail) : `You finished every step today and earned a +${LESSON_BONUS_XP} XP bonus.`}</p>
         ${
@@ -2082,7 +2094,7 @@ class App {
       coreSection?.classList.add('home-section--collapsed');
       questsSection?.classList.remove('home-section--milestone');
       questsSection?.classList.add('home-section--primary-priority');
-      if (questsHeading) questsHeading.textContent = '🏫 Primary English Quest';
+      if (questsHeading) questsHeading.textContent = 'Primary English Quest';
       if (questsSub) questsSub.textContent = 'School-paper components · choose a module · P1–P6';
       sentenceForgeBtn?.classList.remove('stories-banner--spotlight');
 
@@ -3013,7 +3025,7 @@ class App {
     }
 
     const modeMeta = MODES[mode] || null;
-    const modeIcon = modeMeta?.icon || '🎯';
+    const modeIcon = activityArtHtml(MODE_ART[mode], 40) || modeMeta?.icon || '🎯';
     const modeName = modeMeta?.name || 'Phonics Quest';
     const desc = modeMeta?.desc || '';
     const modeIntro = desc ? (/[.?!]$/.test(desc) ? desc : `${desc}.`) : '';
@@ -3072,7 +3084,7 @@ class App {
     modal.innerHTML = `
       <div class="modal-panel bp-panel">
         <div class="modal-header">
-          <h2 class="modal-title">${modeIcon} ${modeName} — Choose Your Stage</h2>
+          <h2 class="modal-title giri-inline-heading">${modeIcon} ${modeName} — Choose Your Stage</h2>
           <button class="modal-close" id="bp-close-btn" aria-label="Close picker">✕</button>
         </div>
         ${modeIntro ? `<p class="bp-intro">${modeIntro} Pick a stage to practise.</p>` : ''}

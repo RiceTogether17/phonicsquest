@@ -22,6 +22,7 @@
  *   - Frames itself as "let me get to know you" — not as a test
  */
 
+import { activityArtHtml } from '../components/activityArt.js';
 import { GRAMMAR_MCQ_ITEMS } from '../data/grammarMcq.js';
 import { VOCAB_MCQ_ITEMS } from '../data/vocabMcq.js';
 import { questMastery } from './questMastery.js';
@@ -216,7 +217,7 @@ export function showPrimaryQuickCheck({ container, profile, onComplete }) {
     container.innerHTML = `
       <div class="pqc-card">
         <p class="pqc-eyebrow">👋 Welcome, ${escText(name)}!</p>
-        <h2 class="pqc-title">A quick check — about 5 minutes</h2>
+        <h2 class="pqc-title giri-inline-heading">${activityArtHtml('placement', 56)} A quick check — about 5 minutes</h2>
         <p class="pqc-body">
           Try ${items.length} questions so Giri knows what to recommend.
           Wrong answers won't lose anything — this is just to get started.
@@ -312,7 +313,7 @@ export function showPrimaryQuickCheck({ container, profile, onComplete }) {
     container.innerHTML = `
       <div class="pqc-card pqc-card--summary">
         <p class="pqc-eyebrow">🎉 All done — thanks for the quick check!</p>
-        <h2 class="pqc-title">Giri has a plan for you now.</h2>
+        <h2 class="pqc-title giri-inline-heading">${activityArtHtml('lesson-done', 56)} Giri has a plan for you now.</h2>
         <p class="pqc-body">
           You answered ${results.correct} of ${results.total} (${pct}%) — but the score doesn't matter.
           What matters is Giri now knows which skills to bring up first.

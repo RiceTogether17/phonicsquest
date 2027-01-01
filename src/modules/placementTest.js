@@ -21,6 +21,7 @@
  * bug called out in the architecture review — keep them in sync.
  */
 
+import { activityArtHtml } from '../components/activityArt.js';
 import { audio } from './audio.js';
 import { accentNoteFor } from './accentFair.js';
 
@@ -2695,7 +2696,7 @@ export function showPlacementTest({ container, profile, onComplete }) {
       <div class="pt-wrapper" role="main" aria-label="Literacy placement screener">
         <div class="pt-header">
           <div class="pt-title-row">
-            <span class="pt-title-icon" aria-hidden="true">🧭</span>
+            <span class="pt-title-icon" aria-hidden="true">${activityArtHtml('placement', 48)}</span>
             <div>
               <h1 class="pt-title">${title}</h1>
               <p class="pt-subtitle">Oral language, then phonics, then reading, then language skills.</p>
