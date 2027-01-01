@@ -21,6 +21,7 @@
 // Category definitions are shared with Grammar MCQ — single source of truth.
 export { GRAMMAR_CATEGORIES } from './grammarCategories.js';
 import { passagesExtra } from './passagesExtra/index.js';
+import { gradeGrammarPassages } from './gradeSpecificPassages.js';
 import { MIN_QUESTIONS_PER_SCOPE, passageLead, contextualTitle } from './practiceExpansion.js';
 import { GRAMMAR_CLOZE_ACCEPTABLE_ANSWERS, attachAcceptableAnswers } from './clozeAcceptableAnswers.js';
 import { GRAMMAR_CLOZE_CLUES, attachAuthoredClues } from './clozeClues.js';
@@ -1664,7 +1665,7 @@ const basePassages = {
         wordBank: ['whose', 'who', 'where', 'which', 'that', 'whom'],
         xp: 50,
       },
-      { id: 'g-p6-rc-04', title: 'The Robotics Team', text: 'The students ___ designed the robot stayed back for extra practice. Their coach, ___ advice was always practical, guided them patiently. The workshop ___ they trained had limited space but excellent tools.', answers: ['who', 'whose', 'where'], wordBank: ['who', 'whose', 'where', 'which', 'that', 'whom'], xp: 50 },
+      { id: 'g-p6-rc-04', title: 'The Robotics Team', text: 'The two students, ___ designed the robot together, stayed back for extra practice. Their coach, ___ advice was always practical, guided them patiently. The workshop ___ they trained had limited space but excellent tools.', answers: ['who', 'whose', 'where'], wordBank: ['who', 'whose', 'where', 'which', 'that', 'whom'], xp: 50 },
       { id: 'g-p6-rc-05', title: 'An Inspiring Author', text: 'The author ___ visited our school wrote stories about resilience. The chapter ___ we discussed most was about friendship. Her notebook, ___ pages were filled with ideas, was shown to the class.', answers: ['who', 'that', 'whose'], wordBank: ['who', 'that', 'whose', 'where', 'whom', 'which'], xp: 50 },
       { id: 'g-p6-rc-06', title: 'Community Project', text: 'The park ___ we cleaned last Saturday is now much tidier. Volunteers ___ joined the effort came from many schools. The coordinator, ___ organised the schedule, thanked everyone warmly.', answers: ['that', 'who', 'who'], wordBank: ['that', 'who', 'who', 'which', 'whose', 'where'], xp: 50 },
     ],
@@ -1835,7 +1836,7 @@ const basePassages = {
   },
 };
 
-export const passages = mergePassageBanks(basePassages, passagesExtra);
+export const passages = mergePassageBanks(mergePassageBanks(basePassages, passagesExtra), gradeGrammarPassages);
 
 
 const GRAMMARMASTER_EXPANSION = {

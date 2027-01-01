@@ -305,7 +305,7 @@ function _startScope({ level = null, category = null, label = '', difficulty = _
 
   // A tutor opens with yesterday's corrections: questions missed in earlier
   // sessions that are due again lead the round (same scope only).
-  const dueReviews = getDueReviews('grammarMcq', { level, category });
+  const dueReviews = getDueReviews('grammarMcq', { level, category, currentItems: pool });
   if (dueReviews.length) {
     const reviewSeeds = new Set(dueReviews.map((review) => review.seedId));
     _items = [...dueReviews, ..._items.filter((it) => !reviewSeeds.has(it.seedId))].slice(

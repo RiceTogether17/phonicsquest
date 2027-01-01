@@ -144,7 +144,9 @@ describe('the MCQ tutoring loop', () => {
     });
 
     startRound(grammarMcq, 'P1');
-    expect(currentStem()).not.toBe(p4Item.q);
+    // A shared stem can legitimately be drawn as fresh P1 practice.
+    // The P4 spaced-review snapshot must not be labelled or served as a review.
+    expect(document.querySelector('.mcq-category-tag')?.textContent).not.toContain('Review');
   });
 
   it('teaches the word itself when a vocabulary answer is revealed', () => {

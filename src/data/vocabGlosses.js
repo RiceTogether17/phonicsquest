@@ -19,6 +19,17 @@
 // "“X” means …". One line per word; alphabetical within its group.
 
 export const WORD_GLOSSES = {
+  // Authored grade-specific practice.
+  feet: 'the body parts at the ends of the legs used for standing or walking',
+  squeak: 'a short high-pitched sound',
+  impatient: 'unwilling to wait calmly',
+  lent: 'gave something to someone temporarily',
+  recommended: 'suggested something as a good choice',
+  resentful: 'bitter or angry about something that seems unfair',
+  condensed: 'made shorter while keeping the most important information',
+  modest: 'not boasting about one’s own abilities or importance',
+  'took back': 'withdrew something previously said or given',
+  refined: 'improved something by making it more exact or effective',
   // sound verbs (animal + human sounds)
   bark: 'the short, loud sound a dog makes',
   barked: 'made the short, loud sound of a dog',

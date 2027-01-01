@@ -131,6 +131,13 @@ export function calibratedRound(
     for (const [i, row] of rows.entries()) {
       const distance = Math.abs(i / Math.max(1, rows.length - 1) - target);
       row.rank = distance + random() * 0.16;
+      // Reserve grade-focused questions only if they fit the current band's
+      // demand, especially when selecting the harder Challenge round.
+      row.focusFit =
+        difficulty === 'normal' ||
+        (difficulty === 'challenge'
+          ? i / Math.max(1, rows.length - 1) >= 0.6
+          : i / Math.max(1, rows.length - 1) <= 0.45);
       if (
         year <= 2 &&
         difficulty !== 'challenge' &&
@@ -162,15 +169,42 @@ export function calibratedRound(
     lanes.push({ rows, priority });
   }
 
+  // Reserve most of a mixed practice round for genuinely grade-specific
+  // unseen material, where the selected learning band has enough of it.
+  // Round one still begins with the weakest skill; targeted revision, narrow
+  // categories and an exhausted grade bank retain their existing fallback.
+  const focus = (row) =>
+    row.focusFit && !row.item.isReview && (row.item.gradeFocus || row.item.gradeNovel);
+  const authored = (row) => focus(row) && row.item.gradeFocus;
+  const focusGoal = Math.min(
+    Math.ceil(size * 0.7),
+    lanes.reduce((n, lane) => n + lane.rows.filter(focus).length, 0),
+  );
+  let focusCount = 0;
   const result = [];
   while (result.length < size && lanes.length) {
-    lanes.sort(
+    const reserve = result.length > 0 && focusCount < focusGoal;
+    // A grade-specific item must still be from the chosen skill and
+    // difficulty pool; the within-skill order is calibrated above.
+    const candidates = reserve ? lanes.filter((lane) => lane.rows.some(focus)) : lanes;
+    const available = candidates.length ? candidates : lanes;
+    available.sort(
       (a, b) =>
         Number(!!a.rows[0].item.isReview) - Number(!!b.rows[0].item.isReview) ||
         a.priority - b.priority,
     );
-    const lane = lanes.shift();
-    result.push(lane.rows.shift().item);
+    const lane = available[0];
+    lanes.splice(lanes.indexOf(lane), 1);
+    let index = 0;
+    if (reserve && candidates.length) {
+      // Prefer originals explicitly authored for this year over incidental
+      // novelty caused by a neighbouring year's different category list.
+      const originalIndex = lane.rows.findIndex(authored);
+      index = originalIndex >= 0 ? originalIndex : lane.rows.findIndex(focus);
+    }
+    const [selected] = lane.rows.splice(index, 1);
+    if (focus(selected)) focusCount += 1;
+    result.push(selected.item);
     if (lane.rows.length) {
       lane.priority += 0.42;
       lanes.push(lane);
@@ -219,7 +253,8 @@ export function castleOrder(list, level, done = [], exam = false, random = Math.
       return {
         p,
         rank:
-          Math.abs(percentile - target) +
+          Math.abs(percentile - target) -
+          (p.gradeFocus && (exam || !used.has(practiceSeedId(p))) ? 0.8 : 0) +
           (exam ? 0 : Number(used.has(practiceSeedId(p)))) +
           random() * 0.18,
       };
@@ -249,7 +284,9 @@ export function vaultWeights(pool, level, performance = {}, exam = false) {
         return sum + (stat?.attempts ? stat.correct / stat.attempts : 0.45);
       }, 0) / passage.answers.length;
     const weight =
-      Math.exp(-4 * Math.abs(centre - target)) * (exam ? 1 : Math.max(0.2, 1.2 - accuracy));
+      Math.exp(-4 * Math.abs(centre - target)) *
+      (passage.gradeFocus ? 3 : 1) *
+      (exam ? 1 : Math.max(0.2, 1.2 - accuracy));
     return { passage, weight };
   });
 }

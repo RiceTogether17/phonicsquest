@@ -53,6 +53,7 @@ const SNAPSHOT_FIELDS = [
   'taskInstruction',
   'reasoning',
   'contextType',
+  'gradeFocus',
 ];
 
 function _readLane() {
@@ -141,21 +142,31 @@ export function recordMcqAttempt(mode, item, correct, now = Date.now(), { promot
  * session only resurfaces P3 prepositions misses; a mixed session takes any.
  *
  * @param {'grammarMcq'|'vocabMcq'} mode
- * @param {{ level?: string|null, category?: string|null, limit?: number, now?: number }} [opts]
+ * @param {{ level?: string|null, category?: string|null, limit?: number, now?: number, currentItems?: object[] }} [opts]
  * @returns {object[]}
  */
 export function getDueReviews(
   mode,
-  { level = null, category = null, limit = REVIEWS_PER_ROUND, now = Date.now() } = {},
+  {
+    level = null,
+    category = null,
+    limit = REVIEWS_PER_ROUND,
+    now = Date.now(),
+    currentItems = [],
+  } = {},
 ) {
   const lane = _readLane();
+  const current = new Map(currentItems.map((item) => [item.seedId, item]));
   return Object.values(lane)
     .filter((entry) => entry.mode === mode && entry.item && isDue(entry, now))
     .filter((entry) => !level || entry.item.level === level)
     .filter((entry) => !category || entry.item.category === category)
     .sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0))
     .slice(0, Math.max(0, limit))
-    .map((entry) => ({ ...entry.item, isReview: true }));
+    .map((entry) => {
+      const updated = current.get(entry.item.seedId);
+      return { ...(updated?.editorialUpdate ? updated : entry.item), isReview: true };
+    });
 }
 
 /**
@@ -187,6 +198,7 @@ export function freshPractice(mode, items, previous = [], next = []) {
     if (seen.has(item.seedId)) revision.push({ ...item, isReview: true });
     else fresh.push(item);
   }
+  const prior = new Set(previous.map((item) => item.seedId));
   const adjacent = new Set([...previous, ...next].map((item) => item.seedId));
   const bySkill = new Map();
   for (const item of fresh) {
@@ -200,5 +212,13 @@ export function freshPractice(mode, items, previous = [], next = []) {
     return later === stretch ? 1 : 2;
   };
   for (const pool of bySkill.values()) pool.sort((a, b) => rank(a) - rank(b)).reverse();
-  return [...fresh.map((item) => bySkill.get(item.category).pop()), ...revision];
+  return [
+    ...fresh.map((item) => {
+      const candidate = bySkill.get(item.category).pop();
+      return previous.length && !prior.has(candidate.seedId)
+        ? { ...candidate, gradeNovel: true }
+        : candidate;
+    }),
+    ...revision,
+  ];
 }

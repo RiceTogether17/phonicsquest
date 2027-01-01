@@ -4,8 +4,9 @@
  * Renders the color-coded phoneme tiles with diacritics below the word display.
  */
 
-import { DIACRITICS, wordPicture, phonemeKeyFor } from '../data/words.js';
+import { DIACRITICS, phonemeKeyFor } from '../data/words.js';
 import { renderGiriWordCard } from './giriWordCard.js';
+import { hasWordArtwork } from './wordArtwork.js';
 
 /**
  * Map phoneme type codes to CSS class names.
@@ -191,7 +192,7 @@ export function renderWordImage(word, emojiEl, show = true, opts = {}) {
     emojiEl.replaceChildren();
     return;
   }
-  const faceUp = show && (opts.reveal || Boolean(wordPicture(word)));
+  const faceUp = show && (opts.reveal || hasWordArtwork(word));
   renderGiriWordCard(word, emojiEl, {
     showEmoji: faceUp,
     pose: faceUp ? (opts.reveal ? 'present' : 'point') : 'think',

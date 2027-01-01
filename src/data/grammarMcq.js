@@ -62,6 +62,7 @@ function extraRowsBuilder(category, subskill, explain) {
       answer: spec.answer,
       explain,
       optionExplanations: spec.optionExplanations,
+      gradeFocus: spec.gradeFocus,
     };
   };
 }
@@ -4990,7 +4991,13 @@ function buildLevel(level) {
   const sessionSeed = Math.floor(Math.random() * 10);
 
   const makeItem = (category, spec, localOffset) => {
-    const variant = contextualizeMcqQuestion(spec.q);
+    const indefinite = category === 'articles' &&
+      /^(a|an)$/i.test(spec.answer) && spec.choices.some(choice => /^the$/i.test(choice)) &&
+      !/^choose (?:a or an|the indefinite article)/i.test(spec.q);
+    const teachingStem = /^If you feel unwell, you ___ see the school nurse\.$/.test(spec.q)
+      ? `Choose the modal that gives advice: ${spec.q}`
+      : spec.q;
+    const variant = contextualizeMcqQuestion(indefinite ? `Choose a or an: ${teachingStem}` : teachingStem);
     const item = {
       id: `g-${level.toLowerCase()}-${category}-${String(localOffset + 1).padStart(3, '0')}`,
       level,
@@ -5012,6 +5019,8 @@ function buildLevel(level) {
     // generic ones built from the category rule so every wrong answer teaches.
     item.optionExplanations = spec.optionExplanations
       || makeFallbackOptionExplanations(item.answer, item.choices, GRAMMAR_TIPS[category]);
+    if (indefinite || teachingStem !== spec.q) item.editorialUpdate = true;
+    if (spec.gradeFocus) item.gradeFocus = true;
     if (spec.agreementCue) item.agreementCue = spec.agreementCue;
     if (spec.clueWords) {
       item.clueWords = spec.clueWords;
@@ -5056,6 +5065,7 @@ function buildLevel(level) {
           answer: extra.answer,
           explain,
           optionExplanations: extra.optionExplanations,
+          gradeFocus: extra.gradeFocus,
         };
         items.push(makeItem(category, spec, MIN_QUESTIONS_PER_SCOPE + k));
       });

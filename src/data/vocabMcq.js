@@ -571,13 +571,13 @@ const VOCAB_BUILDERS = {
         'useless': '"Useless" matches a failed experiment, so there is no contrast. "Although" needs something good to come out of the failure.',
         'obvious': '"Obvious" means already easy to see. It does not give the good surprise that "Although" sets up.',
       }],
-      ['The evidence was limited; nevertheless, the judge reached a ___ verdict.', 'reasonable', ['hasty', 'unfair', 'random'], {
+      ['The evidence was limited; nevertheless, the judge reached a ___ verdict that carefully considered all available facts.', 'reasonable', ['hasty', 'unfair', 'random'], {
         'reasonable': '"Reasonable" is right — "nevertheless" signals a contrast: with little evidence, a sensible verdict is a surprise.',
         'hasty': '"Hasty" means rushed. Limited evidence might lead to a rushed verdict, so there is no contrast.',
         'unfair': '"Unfair" is what limited evidence might cause. "Nevertheless" needs the opposite.',
         'random': '"Random" means without reason. Limited evidence might cause that, and "nevertheless" needs the opposite.',
       }],
-      ['She had rehearsed for months; consequently, her performance was ___.', 'outstanding', ['average', 'poor', 'rushed'], {
+      ['She had rehearsed for months; consequently, her performance was ___ and earned the highest score of the competition.', 'outstanding', ['average', 'poor', 'rushed'], {
         'outstanding': '"Outstanding" is right — "consequently" means "as a result", and months of rehearsal result in an excellent performance.',
         'average': '"Average" means ordinary. Months of rehearsal should lead to more than an ordinary result.',
         'poor': '"Poor" is the opposite of what months of rehearsal would produce.',
@@ -1795,6 +1795,10 @@ function buildLevel(level) {
         bandedSpec(baseCat, level, localIndex) || VOCAB_BUILDERS[baseCat](level, localIndex),
         localOffset,
       );
+      const previousStem = spec.q
+        .replace(' verdict that carefully considered all available facts.', ' verdict.')
+        .replace(' and earned the highest score of the competition.', '.');
+      const editorialUpdate = previousStem !== spec.q;
       const variant = contextualizeMcqQuestion(spec.q);
       const item = {
         id: `v-${level.toLowerCase()}-${baseCat}-${String(localOffset + 1).padStart(3, '0')}`,
@@ -1806,7 +1810,8 @@ function buildLevel(level) {
         difficulty: deriveMcqDifficulty({ q: spec.q, answer: spec.answer, choices: spec.choices, level }),
         // One identity per seed question: wrapper frames and pupil-name swaps
         // do not create a "new" question for review scheduling or analytics.
-        seedId: `v:${mcqSeedKey({ q: spec.q, category: toCanonicalCategory(spec.category), answer: spec.answer })}`,
+        seedId: `v:${mcqSeedKey({ q: previousStem, category: toCanonicalCategory(spec.category), answer: spec.answer })}`,
+        ...(editorialUpdate ? { editorialUpdate: true } : {}),
         q: variant.question,
         questionType: variant.questionType,
         choices: spec.choices,
@@ -1848,6 +1853,7 @@ function buildLevel(level) {
           answer: extra.answer,
           explain,
           optionExplanations: extra.optionExplanations,
+          ...(extra.gradeFocus ? { gradeFocus: true } : {}),
           ...(extra.clueWords ? { clueWords: extra.clueWords } : {}),
           contextType: inferQuestionContextType(extra.q),
         });

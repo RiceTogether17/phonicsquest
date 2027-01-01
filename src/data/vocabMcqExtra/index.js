@@ -10,6 +10,7 @@ import { LOWER_ROWS } from './lower.js';
 import { UPPER_WORD_ROWS } from './upperWords.js';
 import { UPPER_TOPIC_ROWS } from './upperTopics.js';
 import { UPPER_THEME_ROWS } from './upperThemes.js';
+import { GRADE_SPECIFIC_VOCAB } from './gradeSpecific.js';
 
 const LEVEL_ORDER = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
 
@@ -56,7 +57,7 @@ const GRADE_ROWS = {
 };
 
 /** All raw rows by plan category: [levels, q, answer, distractors, explanations, clueWords?][]. */
-export const VOCAB_EXTRA_ROWS = mergeRowSets([LOWER_ROWS, UPPER_WORD_ROWS, UPPER_TOPIC_ROWS, UPPER_THEME_ROWS, GRADE_ROWS]);
+export const VOCAB_EXTRA_ROWS = mergeRowSets([LOWER_ROWS, UPPER_WORD_ROWS, UPPER_TOPIC_ROWS, UPPER_THEME_ROWS, GRADE_ROWS, GRADE_SPECIFIC_VOCAB]);
 
 function mergeRowSets(sets) {
   const out = {};
@@ -85,11 +86,12 @@ export function levelsInRange(range) {
 export function extraVocabSpecs(category, level) {
   return (VOCAB_EXTRA_ROWS[category] || [])
     .filter(([range]) => levelsInRange(range).includes(level))
-    .map(([, q, answer, distractors, explanations, clueWords]) => {
+    .map(([range, q, answer, distractors, explanations, clueWords]) => {
       const choices = [answer, ...distractors];
       return {
         q,
         answer,
+        gradeFocus: range === level,
         distractors: [...distractors],
         ...(clueWords ? { clueWords } : {}),
         optionExplanations: Object.fromEntries(choices.map((c, i) => [c, explanations[i]])),

@@ -158,3 +158,18 @@ describe('mcqReviewLane', () => {
     expect(countDueReviews('grammarMcq')).toBe(0);
   });
 });
+
+it('refreshes an editorially corrected review without discarding its spaced progress', () => {
+  const old = item('001');
+  recordMcqAttempt('grammarMcq', old, false);
+  const corrected = { ...old, q: 'Choose a or an: I saw ___ ant.', editorialUpdate: true };
+  const [review] = getDueReviews('grammarMcq', { level: 'P3', currentItems: [corrected] });
+  expect(review.q).toBe(corrected.q);
+  expect(review.seedId).toBe(old.seedId);
+  expect(review.isReview).toBe(true);
+  expect(countDueReviews('grammarMcq')).toBe(1);
+  const [original] = getDueReviews('grammarMcq', {
+    currentItems: [{ ...corrected, editorialUpdate: false }],
+  });
+  expect(original.q).toBe(old.q);
+});

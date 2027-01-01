@@ -11,6 +11,7 @@ const MIN_PER_SKILL = 30;
 
 const norm = (text) =>
   String(text || '')
+    .replace(/^Choose a or an: /i, '')
     .toLowerCase()
     .replace(/[^a-z0-9_ ]+/g, ' ')
     .replace(/\s+/g, ' ')

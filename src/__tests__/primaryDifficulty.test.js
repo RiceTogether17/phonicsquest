@@ -118,3 +118,35 @@ it('offers a short authored start for the four early Word Vault extensions', () 
     }
   }
 });
+
+it('reserves seven grade-focused questions in normal fresh mixed rounds', () => {
+  for (const bank of [grammar, vocabulary]) {
+    for (const [level, items] of Object.entries(bank)) {
+      const round = deal(items, level, 'normal');
+      expect(round.filter((item) => item.gradeFocus).length, level).toBeGreaterThanOrEqual(7);
+      expect(round.every((item) => item.level === level)).toBe(true);
+    }
+  }
+});
+it('does not recycle already seen grade-focus items in place of fresh questions', () => {
+  const items = vocabulary.P6.map((item) => ({ ...item, isReview: !!item.gradeFocus }));
+  expect(deal(items, 'P6', 'normal').every((item) => !item.isReview)).toBe(true);
+});
+
+it('a completed grade-focused passage does not beat an unseen original', () => {
+  const focus = {
+    id: 'focus',
+    text: 'One ___ bowl.',
+    answers: ['rice'],
+    wordBank: ['rice'],
+    gradeFocus: true,
+  };
+  const unseen = {
+    id: 'other',
+    text: 'A much longer sentence about ___ bowls at the stall.',
+    answers: ['rice'],
+    wordBank: ['rice'],
+  };
+  expect(castleOrder([unseen, focus], 'P1', [], false, fixed)[0].id).toBe('focus');
+  expect(castleOrder([unseen, focus], 'P1', ['focus'], false, fixed)[0].id).toBe('other');
+});

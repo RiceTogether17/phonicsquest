@@ -135,7 +135,6 @@ export const GRAMMAR_CLOZE_ACCEPTABLE_ANSWERS = {
   'gx-p4-relativeClauses-43': [['which'], [], ['that']],
   'g-p6-rc-02': [[], [], ['which']],
   'g-p6-rc-03': [[], ['that'], []],
-  'g-p6-rc-04': [['that'], [], []],
   'g-p6-rc-05': [[], ['which'], []],
   'g-p6-rc-06': [['which'], [], []],
   'gx-p6-relativeClauses-04': [['which'], [], []],

@@ -83,10 +83,10 @@ below are the distinct material.
 
 | Module         | Selectable scopes  | Distinct items per scope     | Bank total                 |
 | -------------- | ------------------ | ---------------------------- | -------------------------- |
-| Grammar MCQ    | 148 grade/category | 30–40 questions              | 4630 questions, no repeats |
-| Vocabulary MCQ | 132 grade/category | 30–47 questions              | 4174 questions, no repeats |
-| Cloze Castle   | 97 grade/category  | 3–11 passages, 9–33 blanks   | 529 passages, 3193 rounds  |
-| Word Vault     | 84 category/grade  | 18–26 passages, 54–78 blanks | 1765 passages, 3109 rounds |
+| Grammar MCQ    | 148 grade/category | 30–42 questions              | 4730 questions, no repeats |
+| Vocabulary MCQ | 132 grade/category | 30–52 questions              | 4274 questions, no repeats |
+| Cloze Castle   | 97 grade/category  | 3–12 passages, 9–36 blanks   | 543 passages, 3206 rounds  |
+| Word Vault     | 84 category/grade  | 18–28 passages, 54–82 blanks | 1777 passages, 3121 rounds |
 | Sentence Forge | 15 grade/track     | 101–111 sentences            | 1559 sentences, no repeats |
 
 "Rounds" is how many times a child could sit down to a passage in that module
