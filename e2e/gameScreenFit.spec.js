@@ -77,10 +77,12 @@ for (const mode of ['first', 'last', 'middle']) {
     expect(instruction.y - (picture.y + picture.height)).toBeLessThanOrEqual(24);
 
     // The last control, the mic (or the action bar where speech is off),
-    // is fully on screen without scrolling.
+    // is fully inside the game pane without scrolling. The pane sits under
+    // the app header, so its bottom, not the window's, is the edge.
     const mic = page.locator('#btn-mic');
     const last = (await mic.isVisible()) ? mic : page.locator('#action-bar');
     const box = await last.boundingBox();
-    expect(box.y + box.height).toBeLessThanOrEqual(844);
+    const pane = await page.locator('#screen-game').boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(pane.y + pane.height);
   });
 }

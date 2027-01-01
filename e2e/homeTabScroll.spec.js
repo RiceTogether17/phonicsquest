@@ -64,11 +64,18 @@ test('phone: each tab opens at the top, and the stuck tab bar is flush with the 
     expect(panel.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
   }
 
-  // Scrolled down, the bar sticks at the very top with no strip above it.
+  // Scrolled down, the bar sticks at the very top of the home pane (which
+  // sits under the app header) with no strip of the panel above it.
   await page.locator('#home-tab-learn').click();
   await page.locator('#screen-home').evaluate((el) => {
     el.scrollTop = 600;
   });
-  const barTop = async () => (await page.locator('.home-tabs').boundingBox()).y;
-  await expect.poll(barTop).toBeLessThanOrEqual(1);
+  const gapAboveBar = async () => {
+    const pane = await page.locator('#screen-home').boundingBox();
+    const bar = await page.locator('.home-tabs').boundingBox();
+    return bar.y - pane.y;
+  };
+  await expect.poll(gapAboveBar).toBeLessThanOrEqual(1);
+  // ...and not pushed above the pane's edge, where it would be cut off.
+  expect(await gapAboveBar()).toBeGreaterThanOrEqual(-1);
 });
