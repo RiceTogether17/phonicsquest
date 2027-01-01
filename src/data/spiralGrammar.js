@@ -100,6 +100,9 @@
  * @property {string} focus - What the learner should master
  * @property {string[]} keyForms - Specific grammar forms taught
  * @property {string} questionDemand - What kind of question complexity is expected
+ * @property {string} [example] - Rule-card example, where this step teaches something
+ *   narrower than the category's own tip (grammarTips.js) covers
+ * @property {string} [tip] - Rule-card tip, for the same reason
  */
 
 /** @type {Record<string, Record<string, StrandLevel>>} */
@@ -560,6 +563,10 @@ export const SPIRAL_MATRIX = {
       focus: 'Use a/an with single countable nouns and some with uncountable ones',
       keyForms: ['a book', 'an egg', 'some milk', 'some bread'],
       questionDemand: 'Sentence where the noun type decides the determiner',
+      // This step teaches a/an/some, not the category's many/much/few/little,
+      // so its rule card carries its own example and tip.
+      example: '"I have a book and an egg." — "Can I have some milk?" — "We need some bread and some apples."',
+      tip: 'Ask: is it one thing I can count? Use "a", or "an" if the next word starts with a vowel sound (a book, an egg). Is it something I cannot count, like milk, rice or water? Use "some" (some milk). "Some" also works for more than one: some apples.',
     },
     P4: {
       label: 'Countable and Uncountable – Measuring Words',

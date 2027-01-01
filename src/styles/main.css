@@ -2410,6 +2410,15 @@ body.bedtime-on * {
    at the bottom of the screen — which is where the feedback ("Almost! Try
    again…"), Next, Check, Skip and Done appear, and in Count the Words one of
    the answers. A self-check is never worth hiding the lesson for. */
+/* Listening modes (First, Last and Middle Sound, Hear & Choose and others)
+   clear the word and sound rows. Left in the flow, the empty word row still
+   held its 80px min-height and both rows added a flex gap each, which put a
+   big blank strip under the picture and pushed the mic off a phone screen.
+   A row comes back as soon as a mode puts tiles in it. */
+#screen-game .word-display:empty,
+#screen-game .phoneme-row:empty {
+  display: none;
+}
 #screen-game .mic-btn {
   position: static;
   flex-shrink: 0;
@@ -12526,6 +12535,13 @@ button.sst-word:hover,
 }
 
 /* ── Home tabs: four short panels instead of one long scroll ───── */
+/* #screen-home scrolls itself and has top padding, and a sticky bar sticks
+   inside that padding. Pulling its sticking point up by the same amount
+   keeps the bar flush with the top edge, so the panel below no longer shows
+   through a strip above the tabs. Before it sticks it sits where it did. */
+#screen-home > .home-tabs {
+  top: calc(-1 * var(--space-4));
+}
 .home-tabs {
   position: sticky;
   top: 0;

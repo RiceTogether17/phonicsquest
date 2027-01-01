@@ -2195,6 +2195,8 @@ export const WORDS = [
 export const NO_FAITHFUL_PICTURE = Object.freeze(new Set([
   // A volcano, letters and a clapperboard invite competing labels in sound games.
   'ash', 'alphabet', 'action',
+  // A thumbs-down is named "thumbs down", so First Sound heard /th/ for "bad".
+  'bad',
   'mat', 'sat', 'had', 'jam', 'ham', 'dam', 'gap', 'lap', 'nap', 'rap', 'sap', 'wag', 'rag',
   'lag', 'nag', 'jab', 'tab', 'pad', 'lad', 'tax', 'wax', 'fed', 'beg', 'peg', 'den', 'bet',
   'get', 'let', 'pet', 'set', 'wet', 'vet', 'hem', 'pep', 'hex', 'vex', 'big', 'fig', 'jig',

@@ -27,6 +27,15 @@ describe('no-picture words', () => {
     expect(wordPicture(undefined)).toBe('');
   });
 
+  // A thumbs-down is named "thumbs down", so a child hunting the first sound
+  // of "bad" heard /th/. The word stays in the bank for reading and spelling.
+  it('"bad" shows no thumbs-down but stays a word to read', () => {
+    const bad = byWord('bad');
+    expect(bad.noPicture).toBe(true);
+    expect(wordPicture(bad)).toBe('');
+    expect(bad.group).toBe('short-a');
+  });
+
   it('"saw" is drawn as a saw, not a hammer', () => {
     expect(byWord('saw').emoji).toBe('🪚');
   });
