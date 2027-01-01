@@ -20,6 +20,7 @@
  * also display a status badge: Not started / Studied / Completed.
  */
 
+import { setSightArtwork } from '../components/activityArt.js';
 import { creditPractice } from '../modules/practiceCredit.js';
 import { SIGHT_QUESTS, TIER_LABELS, getQuestsByTier } from '../data/sightwords.js';
 import { lazyModule } from './lazy.js';
@@ -86,6 +87,7 @@ export function cleanupSightMatch() {
 // ── Browser (quest picker) ─────────────────────────────────────────────────
 
 async function _renderBrowser() {
+  setSightArtwork('sight-words');
   if (!_container) return;
 
   const { getStoryForQuest } = await storyWeaveMod.load();
@@ -225,6 +227,7 @@ function _startQuest(quest) {
 }
 
 function _renderGame(quest, cards) {
+  setSightArtwork('sight-match');
   if (!_container) return;
 
   let html = `

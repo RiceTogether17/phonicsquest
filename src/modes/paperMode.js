@@ -17,6 +17,7 @@
  * Deleted, along with the `paperSession` state it persisted.
  */
 
+import { activityArtHtml } from '../components/activityArt.js';
 import { PAPER_LEVELS, PAPER_TIMING } from '../data/paperPlaylists.js';
 import { store } from '../modules/store.js';
 import { P1_PRACTICE_TESTS, P1_PRACTICE_TEST_TERMS } from '../data/p1PracticeTests.js';
@@ -79,7 +80,7 @@ export function showPaperModeBrowser() {
           .map(
             ([key, m]) => `
           <button class="exam-hub-mode-btn" data-paper-mode="${key}" aria-label="${m.label}: ${m.desc}">
-            <span class="exam-hub-mode-icon" aria-hidden="true">${m.icon}</span>
+            <span class="exam-hub-mode-icon" aria-hidden="true">${activityArtHtml('exam-' + key, 66)}</span>
             <span class="exam-hub-mode-name">${m.label}</span>
             <span class="exam-hub-mode-desc">${m.desc}</span>
           </button>`,
@@ -92,6 +93,7 @@ export function showPaperModeBrowser() {
       <div class="sfq-browser-grid" role="group" aria-label="Level buttons">
         ${PAPER_LEVELS.map(
           (l) => `<button class="sfq-level-btn" data-level="${l}" aria-label="Open ${l} paper">
+          ${activityArtHtml(l.toLowerCase() + '-test', 72, 'giri-exam-grade-art')}
           <strong>${l}</strong>
           <span style="display:block;font-size:0.7em;opacity:0.8">${PAPER_TIMING[l]}</span>
         </button>`,

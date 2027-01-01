@@ -52,7 +52,7 @@ const MANIFEST_URL = `${BASE}sw-manifest.json`;
 /** Minimum shell, used when the manifest cannot be read. */
 const FALLBACK_SHELL = [BASE, `${BASE}index.html`];
 
-/** Prefixes served cache-first. Images are here but are not precached. */
+/** Prefixes served cache-first. The compact navigation images are precached; other images cache on first visit. */
 const CACHEABLE_PREFIXES = [
   `${BASE}audio/`,
   `${BASE}images/`,

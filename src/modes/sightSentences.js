@@ -34,6 +34,7 @@
  *   cleanupSightSentences()                  – tear down state and speech.
  */
 
+import { setSightArtwork } from '../components/activityArt.js';
 import { SIGHT_QUESTS } from '../data/sightwords.js';
 import { getSentencesForWord, questHasSentences } from '../data/sightSentences.js';
 import { getSightWordCode, sightWordTip } from '../data/sightWordCode.js';
@@ -161,6 +162,7 @@ export function initSightSentences(container, handlers = {}) {
 }
 
 export function showSightSentences(quest) {
+  setSightArtwork('sight-sentences');
   if (!quest || !questHasSentences(quest)) return;
   _quest = quest;
   _rounds = buildRounds(quest);

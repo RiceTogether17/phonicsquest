@@ -40,7 +40,8 @@ const MANIFEST_FILE = join(OUT_DIR, 'sw-manifest.json');
 /**
  * Directories whose every file is precached, and why each earns its bytes.
  *
- * `images/` is deliberately absent: it is 21 MB, most of it illustrations for
+ * The large `images/` tree is deliberately absent except the compact Giri
+ * navigation pack: it is 21 MB, most of it illustrations for
  * stories a given child may never open. Those stay cache-on-first-fetch, and
  * the offline promise is worded to match — every activity runs, but a picture
  * from a story never visited online may not appear.
@@ -49,6 +50,10 @@ const PRECACHE_DIRS = [
   ['assets', 'Built JS and CSS — every lazy module, so none needs the network'],
   ['audio', 'Phoneme MP3s — the app cannot teach sounds without them'],
   ['icons', 'App icons, needed by the installed PWA shell'],
+  [
+    'images/giri-activity-v1',
+    'Small activity illustrations for menus and game headers, available offline',
+  ],
 ];
 
 /** Files at the root of the build that the app needs before anything else. */
@@ -81,10 +86,13 @@ precache.sort();
 
 // Content hash of what is being cached. Vite gives assets content-hashed
 // names, so this changes exactly when the build's contents change.
-const buildId = createHash('sha256')
-  .update([...shell, ...precache].join('\n'))
-  .digest('hex')
-  .slice(0, 12);
+const buildHash = createHash('sha256').update([...shell, ...precache].join('\n'));
+// Unlike Vite chunks, the navigation artwork has stable names. Include its
+// actual bytes so an artwork-only update invalidates the offline cache.
+for (const file of precache.filter((url) => url.startsWith(BASE + 'images/giri-activity-v1/'))) {
+  buildHash.update(readFileSync(join(OUT_DIR, file.slice(BASE.length))));
+}
+const buildId = buildHash.digest('hex').slice(0, 12);
 
 const manifest = {
   buildId,

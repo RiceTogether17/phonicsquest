@@ -28,6 +28,7 @@
  *   cleanupSightLearn()                 – tear down listeners + state.
  */
 
+import { setSightArtwork } from '../components/activityArt.js';
 import { audio } from '../modules/audio.js';
 import { store } from '../modules/store.js';
 import { startLscwcDrill, cleanupLscwcDrill } from './lscwcDrill.js';
@@ -65,6 +66,7 @@ export function initSightLearn(container, handlers = {}) {
 }
 
 export function showSightLearn(quest) {
+  setSightArtwork('sight-learn');
   if (!quest) return;
   _activeQuest = quest;
   _displayWords = [...quest.words];

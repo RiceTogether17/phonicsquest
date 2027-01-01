@@ -7,6 +7,7 @@
 
 import './styles/main.css';
 import './styles/journey.css';
+import './styles/activityArt.css';
 import { app } from './app.js';
 import { store } from './modules/store.js';
 import { registerServiceWorker, initInstallPrompt } from './modules/pwa.js';

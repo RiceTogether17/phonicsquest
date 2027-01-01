@@ -124,7 +124,13 @@ describe('every module is available offline (finding 22)', () => {
     // 21 MB of story illustrations is not something to push at every child.
     // The exclusion is recorded so the wording in the UI can match it.
     expect(manifest.offline.onFirstVisit).toContain('images');
-    expect(manifest.precache.some((url) => url.startsWith('/phonicsquest/images/'))).toBe(false);
+    expect(
+      manifest.precache.some(
+        (url) =>
+          url.startsWith('/phonicsquest/images/') &&
+          !url.startsWith('/phonicsquest/images/giri-activity-v1/'),
+      ),
+    ).toBe(false);
   });
 
   it('the indicator no longer calls the app ready when only audio is cached', () => {
