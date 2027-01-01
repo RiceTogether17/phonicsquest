@@ -83,6 +83,18 @@ export function getActiveTab() {
 }
 
 /**
+ * A tab switch is a navigation moment, so the new panel starts at its top.
+ * #screen-home is itself the scroll container (.screen has overflow-y: auto),
+ * so its own scrollTop has to go back to 0. scrollIntoView() only scrolled
+ * its ancestors, which left a Learn, Extra or Grown-ups panel opening halfway
+ * down with its heading under the sticky tab bar.
+ */
+export function scrollHomeToTop() {
+  const screen = document.getElementById('screen-home');
+  if (screen) screen.scrollTop = 0;
+}
+
+/**
  * Wire up tab buttons (click + keyboard). Call once at startup, after the
  * static DOM exists.
  * @param {{ onChange?: (tab: string) => void }} [opts]
@@ -94,8 +106,7 @@ export function initHomeTabs({ onChange } = {}) {
   for (const tab of HOME_TABS) {
     _tabEl(tab)?.addEventListener('click', () => {
       selectTab(tab);
-      // A tab switch is a navigation moment — start the panel at its top.
-      document.getElementById('screen-home')?.scrollIntoView?.({ block: 'start' });
+      scrollHomeToTop();
       onChange?.(tab);
     });
   }
@@ -111,6 +122,7 @@ export function initHomeTabs({ onChange } = {}) {
     if (next) {
       ev.preventDefault();
       selectTab(next, { focus: true });
+      scrollHomeToTop();
       onChange?.(next);
     }
   });

@@ -23,6 +23,21 @@ function _announceResult(group) {
 
 /** Which groups are visible on the wheel (subset for cleaner UI) */
 const WHEEL_GROUPS = GROUP_ORDER.slice(0, 10); // 10 segments
+// The SPIN button (.spin-btn) is 72px wide, so its edge is 36px from the
+// centre. Labels start a little further out so the button never covers them.
+export const LABEL_START = 44;
+export const SPIN_BUTTON_RADIUS = 36;
+
+/**
+ * Whether a segment's text must be turned round to read the right way up.
+ * Text drawn along a radius pointing into the left half of the wheel would
+ * otherwise come out upside down.
+ * @param {number} wheelAngle the wheel's current rotation
+ * @param {number} midAngle the segment's middle, before the wheel's rotation
+ */
+export function labelIsFlipped(wheelAngle, midAngle) {
+  return Math.cos(wheelAngle + midAngle) < 0;
+}
 
 class SpinWheel {
   constructor() {
@@ -154,20 +169,29 @@ class SpinWheel {
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Label
+      // Label and icon run outward from the SPIN button. On the left half
+      // of the wheel they are turned round so a child never reads them
+      // upside down.
       ctx.save();
-      ctx.rotate(startAngle + segAngle / 2);
-      ctx.textAlign = 'center';
+      const mid = startAngle + segAngle / 2;
+      ctx.rotate(mid);
+      const flip = labelIsFlipped(this._angle, mid);
+      if (flip) ctx.rotate(Math.PI);
+      const dir = flip ? -1 : 1;
       ctx.textBaseline = 'middle';
+      ctx.textAlign = flip ? 'right' : 'left';
 
-      // Emoji icon
-      ctx.font = '24px sans-serif';
-      ctx.fillText(seg.icon, r * 0.58, 0);
-
-      // Text label
+      // Text label: starts just outside the SPIN button.
       ctx.font = 'bold 10px Nunito, sans-serif';
       ctx.fillStyle = '#fff';
-      ctx.fillText(seg.label, r * 0.38, 0);
+      ctx.fillText(seg.label, dir * LABEL_START, 0);
+      const labelEnd = LABEL_START + ctx.measureText(seg.label).width;
+
+      // Emoji icon: beyond the label, inside the rim.
+      ctx.textAlign = 'center';
+      ctx.font = '22px sans-serif';
+      const iconAt = Math.min(r - 14, Math.max(r * 0.8, labelEnd + 16));
+      ctx.fillText(seg.icon, dir * iconAt, 0);
 
       ctx.restore();
     }

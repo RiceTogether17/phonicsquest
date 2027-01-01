@@ -13,6 +13,7 @@ export const GIRI_WORD_SCENES = Object.freeze({
   "aim": ["🎯👀", "Giri took aim at the target."],
   "ate": ["🍚🥄", "Giri ate a bowl of rice."],
   "back": ["🎒🧍", "Giri carried a bag on his back."],
+  "bad": ["🍌🗑️", "The banana went bad, so Giri threw it away."],
   "bail": ["🚣🪣", "Giri used a bucket to bail water out of the boat."],
   "bait": ["🪱🎣", "Giri used a worm as bait for the fish."],
   "bark": ["🌳🪵", "Giri felt the rough bark of the tree."],

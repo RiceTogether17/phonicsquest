@@ -140,6 +140,18 @@ describe('hidden panels and programmatic dispatch', () => {
   });
 });
 
+/** jsdom has no layout, so track #screen-home's scrollTop by hand. */
+function trackScroll(el, start) {
+  let top = start;
+  Object.defineProperty(el, 'scrollTop', {
+    configurable: true,
+    get: () => top,
+    set: (v) => {
+      top = v;
+    },
+  });
+}
+
 describe('initHomeTabs', () => {
   it('restores the saved same-day tab on init', () => {
     store.set('homeTab', 'extra');
@@ -158,5 +170,25 @@ describe('initHomeTabs', () => {
     document.getElementById('home-tab-learn').click();
     expect(onChange).toHaveBeenCalledWith('learn');
     expect(homeTabs.getActiveTab()).toBe('learn');
+  });
+
+  // #screen-home is the scroll container, so a tab must reset its own
+  // scrollTop; otherwise the new panel opens halfway down, under the tab bar.
+  it('a tab click starts the new panel at the top of the home screen', () => {
+    homeTabs.initHomeTabs();
+    const screen = document.getElementById('screen-home');
+    trackScroll(screen, 640);
+    document.getElementById('home-tab-extra').click();
+    expect(screen.scrollTop).toBe(0);
+  });
+
+  it('a keyboard tab change also starts the new panel at the top', () => {
+    homeTabs.initHomeTabs();
+    const screen = document.getElementById('screen-home');
+    trackScroll(screen, 640);
+    const tablist = document.querySelector('.home-tabs');
+    tablist.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    expect(homeTabs.getActiveTab()).toBe('grownups');
+    expect(screen.scrollTop).toBe(0);
   });
 });

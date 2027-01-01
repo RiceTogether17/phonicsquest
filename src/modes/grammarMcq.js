@@ -504,19 +504,33 @@ function _renderQuestion() {
 // Per-skill breakdown for this session, sorted weakest-first so the child
 // can see at a glance which concepts to revisit. Only shown when more than
 // one category was practised (a single-skill session needs no breakdown).
+/**
+ * What a rule card teaches for a category at a level. Where the spiral
+ * defines this level's step, teach THAT: its focus is the rule for now, its
+ * key forms are the worked examples, and a step that teaches something
+ * narrower than the whole category brings its own example and tip.
+ * @param {string} category
+ * @param {string|null} [level]
+ * @returns {{ title: string, rule: string, example: string, tip: string }}
+ */
+export function ruleCardContent(category, level = null) {
+  const tip = getGrammarTip(category);
+  const meta = GRAMMAR_CATEGORIES[category] || { icon: '🧠', label: category };
+  const step = level ? getStrandLevel(category, level) : null;
+  const forms = step?.keyForms?.length ? ` · ${step.keyForms.join(', ')}` : '';
+  return {
+    title: step ? step.label : meta.label,
+    rule: step?.focus || tip.rule,
+    example: `${step?.example || tip.example}${forms}`,
+    tip: step?.tip || tip.tip || '',
+  };
+}
+
 function _renderRuleCard(category, onStart, level = null) {
   _ruleCardsShown += 1;
   _markTaught(category, level);
-  const tip = getGrammarTip(category);
   const meta = GRAMMAR_CATEGORIES[category] || { icon: '🧠', label: category };
-  // Where the spiral defines this level's step, teach THAT: its focus is the
-  // rule for now, and its key forms are the worked examples.
-  const step = level ? getStrandLevel(category, level) : null;
-  const title = step ? step.label : meta.label;
-  const rule = step?.focus || tip.rule;
-  const example = step?.keyForms?.length
-    ? `${tip.example} · ${step.keyForms.join(', ')}`
-    : tip.example;
+  const { title, rule, example, tip } = ruleCardContent(category, level);
   _container.innerHTML = `
     <div class="mcq-rule-card" role="region" aria-label="Grammar rule for ${escapeAttr(meta.label)}">
       <div class="mcq-rule-icon">${meta.icon}</div>
@@ -533,7 +547,7 @@ function _renderRuleCard(category, onStart, level = null) {
         </div>
         <div class="mcq-rule-section">
           <p class="mcq-rule-label">💡 Tip</p>
-          <p class="mcq-rule-tip">${escapeHtml(tip.tip)}</p>
+          <p class="mcq-rule-tip">${escapeHtml(tip)}</p>
         </div>
       </div>
       <div class="sfq-actions">
