@@ -553,7 +553,6 @@ function _renderReader(story) {
       <div class="story-illo" style="--level-color:${levelMeta.color};--level-bg:${levelMeta.bg}">
         <img src="${BASE}images/stories/${story.illustration}" alt="${story.title}"
              class="story-illo-mascot" draggable="false"/>
-        <div class="story-illo-steam"><span></span><span></span><span></span></div>
       </div>
 
       <!-- Meta bar -->
