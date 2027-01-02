@@ -79,7 +79,16 @@ test('First Sound says what to do, then plays the game, with no reading lesson',
   const intro = 'Listen to the word. What sound does it start with? Tap that sound.';
   expect(spoken[0]).toBe(intro);
 
-  await page.evaluate(() => (window.__spoken = []));
+  // Playwright may wait for the game screen animation before dispatching the
+  // click. A legitimate first word can play in that interval. Start the
+  // observation at the actual click (capture phase, before the app handler)
+  // rather than before Playwright waits for actionability.
+  await page.locator('#btn-hear-instruction').evaluate((button) => {
+    button.addEventListener('click', () => (window.__spoken = []), {
+      capture: true,
+      once: true,
+    });
+  });
   await page.locator('#btn-hear-instruction').click();
   await expect.poll(() => page.evaluate(() => window.__spoken)).toEqual([intro]);
 

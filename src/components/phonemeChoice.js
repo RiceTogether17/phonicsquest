@@ -30,6 +30,7 @@ import { phonemeNotation, soundKeyNotation } from '../data/words.js';
  *  a finished round keep closured references to the old buttons and stray
  *  phoneme audio bleeds into the next question. */
 let _previewTimers = [];
+let _previewGeneration = 0;
 
 /**
  * Cancel all pending choice-preview timers (and any in-flight TTS utterance).
@@ -37,6 +38,8 @@ let _previewTimers = [];
  * cleanup() and the round controller calls it on the child's first tap.
  */
 export function cancelChoicePreviews() {
+  // Invalidate a deferred autoplay whose word-audio gate has not settled.
+  _previewGeneration++;
   _previewTimers.forEach((id) => clearTimeout(id));
   _previewTimers = [];
   if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -157,7 +160,12 @@ export function renderPhonemeChoiceGrid(container, choices, opts = {}) {
   });
 
   if (autoPlay) {
-    const start = () => _previewChoicesInOrder(buttons, choices, autoPlayDelay, autoPlayStride);
+    const generation = _previewGeneration;
+    const start = () => {
+      if (generation === _previewGeneration) {
+        _previewChoicesInOrder(buttons, choices, autoPlayDelay, autoPlayStride);
+      }
+    };
     if (autoPlayAfter && typeof autoPlayAfter.then === 'function') {
       // Defer until the gate promise settles. Errors are non-fatal — start
       // the previews anyway so the child isn't left in silence.

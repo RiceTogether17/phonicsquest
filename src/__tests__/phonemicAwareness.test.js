@@ -33,7 +33,8 @@ if (!globalThis.AudioContext) {
   };
 }
 
-const { renderPhonemeChoiceGrid } = await import('../components/phonemeChoice.js');
+const { renderPhonemeChoiceGrid, cancelChoicePreviews } =
+  await import('../components/phonemeChoice.js');
 const { store } = await import('../modules/store.js');
 // Silence the audio side-effects so the test output stays clean.
 store.set('sfxEnabled', false);
@@ -136,6 +137,30 @@ describe('renderPhonemeChoiceGrid()', () => {
     });
     await vi.advanceTimersByTimeAsync(200);
     expect(container.querySelectorAll('.choice-btn--phoneme')).toHaveLength(4);
+  });
+
+  it('does not resurrect autoplay after help cancels an unresolved word gate', async () => {
+    const { audio } = await import('../modules/audio.js');
+    const spy = vi.spyOn(audio, 'speakPhoneme').mockResolvedValue();
+    let resolveGate;
+    const gate = new Promise((resolve) => {
+      resolveGate = resolve;
+    });
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    renderPhonemeChoiceGrid(container, choices, {
+      autoPlayAfter: gate,
+      autoPlayDelay: 0,
+      autoPlayStride: 10,
+    });
+    cancelChoicePreviews();
+    resolveGate();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(spy).not.toHaveBeenCalled();
+
+    container.querySelector('.choice-replay').click();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(spy.mock.calls.map(([grapheme]) => grapheme)).toEqual(['k', 'm', 's', 't']);
   });
 
   it('defers choice previews until autoPlayAfter resolves so the word and phonemes never overlap', async () => {

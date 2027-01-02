@@ -27,6 +27,7 @@ import * as mistakesDenPanel from './components/panels/mistakesDenPanel.js';
 import * as trophyRoomPanel from './components/panels/trophyRoomPanel.js';
 import { html, raw } from './utils/html.js';
 import { audio } from './modules/audio.js';
+import { cancelChoicePreviews } from './components/phonemeChoice.js';
 import { LISTENING_MODES, spokenInstructionFor } from './modules/spokenInstructions.js';
 import { gamification } from './modules/gamification.js';
 import { badges } from './modules/badges.js';
@@ -1076,7 +1077,12 @@ class App {
   _speakModeInstruction() {
     const shown = this._els.modeInstruction?.textContent || '';
     const line = spokenInstructionFor(this._mode, shown);
-    if (line) audio.speakText(line);
+    if (line) {
+      // Explicit help takes priority over automatic sound-choice previews.
+      // The child can still use Hear the sounds again once the instruction ends.
+      if (this._els.modeArea?.querySelector('.choice-grid--phoneme')) cancelChoicePreviews();
+      audio.speakText(line);
+    }
   }
 
   /**
