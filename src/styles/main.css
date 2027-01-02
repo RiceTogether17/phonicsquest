@@ -4627,12 +4627,10 @@ body:has(#screen-stories.screen.active) .mascot-float {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 .story-card-mascot {
-  width: 76%;
-  height: 76%;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   z-index: 1;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
-  margin-bottom: -4px;
 }
 .story-card-prop {
   position: absolute;
@@ -4778,12 +4776,11 @@ details.story-tool-section[open] > .story-tool-summary::before {
   border: 2px solid color-mix(in srgb, var(--level-color) 25%, transparent);
 }
 .story-illo-mascot {
-  width: 150px;
-  height: 150px;
+  width: min(100%, 240px);
+  aspect-ratio: 1;
+  height: auto;
   object-fit: contain;
   z-index: 2;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.12));
-  animation: bob 3s ease-in-out infinite;
 }
 .story-illo-prop {
   position: absolute;
@@ -7374,8 +7371,8 @@ button.sst-word:hover,
 .sst-pic {
   aspect-ratio: 1;
   padding: 0;
-  border: 4px solid var(--border);
-  border-radius: 50%;
+  border: 3px solid var(--border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--surface);
   cursor: pointer;
@@ -7389,9 +7386,7 @@ button.sst-word:hover,
   height: 100%;
   object-fit: cover;
   display: block;
-  /* The worksheet art is a circle on a square; zooming a little crops the
-     speckled fringe left round its edge when it was cut out. */
-  transform: scale(1.1);
+  /* Show the whole scene so the distinguishing object is never clipped. */
 }
 .sst-pic:hover:not(:disabled) {
   transform: scale(1.05);
